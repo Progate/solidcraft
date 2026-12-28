@@ -380,12 +380,12 @@ impl ImportCache {
                 log::info!("import was not cached: {e}");
             }
         };
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = (path, done);
             write();
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             // Listed before the thread starts, so no reader can come between them; a write
             // that cannot start drops its closure, which marks it done.

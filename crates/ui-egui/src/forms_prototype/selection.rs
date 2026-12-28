@@ -352,7 +352,7 @@ pub(super) struct RegionDrag {
 }
 impl RegionDrag {
     /// Rebase a later press after an earlier queued selection click completes.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn rebase_selection(&mut self, app: &SolveApp) {
         self.before.clone_from(&app.forms_prototype.elements);
     }
@@ -393,20 +393,20 @@ impl RegionDrag {
 pub(super) struct RegionJobs {
     latest: u64,
     error: Option<String>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pending: Option<RegionPending>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     queued: Option<RegionRequest>,
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 type RegionWork = Box<dyn FnOnce(Arc<std::sync::atomic::AtomicBool>) -> RegionResult + Send + 'static>;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct RegionRequest {
     serial: u64,
     drag: RegionDrag,
     work: RegionWork,
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct RegionPending {
     serial: u64,
     drag: RegionDrag,
@@ -415,10 +415,10 @@ struct RegionPending {
     #[cfg(test)]
     thread: Option<std::thread::JoinHandle<()>>,
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Default)]
 struct RegionStop(Arc<std::sync::atomic::AtomicBool>);
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl RegionStop {
     fn cancel(&self) {
         self.0.store(true, std::sync::atomic::Ordering::Relaxed);
@@ -427,30 +427,30 @@ impl RegionStop {
         self.0.load(std::sync::atomic::Ordering::Relaxed)
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Drop for RegionStop {
     fn drop(&mut self) {
         self.cancel();
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct WorkerPermit {
     active: Arc<std::sync::atomic::AtomicBool>,
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl WorkerPermit {
     fn acquire(active: &Arc<std::sync::atomic::AtomicBool>) -> Option<Self> {
         use std::sync::atomic::Ordering;
         active.compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire).ok().map(|_| Self { active: active.clone() })
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Drop for WorkerPermit {
     fn drop(&mut self) {
         self.active.store(false, std::sync::atomic::Ordering::Release)
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn worker_flag() -> Arc<std::sync::atomic::AtomicBool> {
     static ACTIVE: std::sync::OnceLock<Arc<std::sync::atomic::AtomicBool>> = std::sync::OnceLock::new();
     ACTIVE.get_or_init(|| Arc::new(std::sync::atomic::AtomicBool::new(false))).clone()
@@ -463,7 +463,7 @@ pub(super) fn cancel_region_work(app: &mut SolveApp) {
     let jobs = &mut app.forms_prototype.region_jobs;
     jobs.latest = jobs.latest.wrapping_add(1);
     jobs.error = None;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         jobs.queued = None;
         if let Some(pending) = &jobs.pending {
@@ -475,7 +475,7 @@ pub(super) fn drain_region(app: &mut SolveApp) {
     if app.session.forms_prototype.is_none() {
         cancel_region_work(app)
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let jobs = &mut app.forms_prototype.region_jobs;
         if jobs.pending.as_ref().is_some_and(|pending| pending.stop.cancelled())
@@ -519,7 +519,7 @@ pub(super) fn region_intent(app: &SolveApp, proj: &Proj, pos: Pos2, mods: egui::
     })
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn accept_region_intent(app: &mut SolveApp, ctx: &egui::Context, proj: &Proj, drag: RegionDrag, held: bool) {
     if drag.current(app, proj) {
         if held {
@@ -630,13 +630,13 @@ fn finish_region(app: &mut SolveApp, proj: &Proj, drag: RegionDrag, result: Regi
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn enqueue_region(app: &mut SolveApp, drag: RegionDrag, work: RegionWork) {
     cancel_region_work(app);
     let jobs = &mut app.forms_prototype.region_jobs;
     jobs.queued = Some(RegionRequest { serial: jobs.latest, drag, work });
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn launch_region(app: &mut SolveApp, ctx: &egui::Context, proj: &Proj, flag: &Arc<std::sync::atomic::AtomicBool>) {
     if app.forms_prototype.region_jobs.pending.is_some() || app.forms_prototype.region_jobs.queued.is_none() {
         return;
@@ -669,7 +669,7 @@ fn launch_region(app: &mut SolveApp, ctx: &egui::Context, proj: &Proj, flag: &Ar
         Err(error) => finish_region(app, proj, drag, Err(error.to_string())),
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn poll_region_jobs(app: &mut SolveApp, ctx: &egui::Context, proj: &Proj, flag: &Arc<std::sync::atomic::AtomicBool>, allow_launch: bool) {
     let stale = app
         .forms_prototype
@@ -713,21 +713,21 @@ pub(super) fn poll_region(app: &mut SolveApp, ctx: &egui::Context, proj: &Proj, 
     if blocked {
         cancel_region_work(app)
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     poll_region_jobs(app, ctx, proj, &worker_flag(), !blocked);
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = (ctx, proj);
 }
 pub(super) fn region_can_cancel(app: &SolveApp) -> bool {
     if app.forms_prototype.region.is_some() {
         return true;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let jobs = &app.forms_prototype.region_jobs;
         jobs.queued.is_some() || jobs.pending.as_ref().is_some_and(|pending| pending.serial == jobs.latest && !pending.stop.cancelled())
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     false
 }
 
@@ -740,7 +740,7 @@ pub(super) fn region_lost_focus(app: &SolveApp, focused: bool) -> bool {
     if let Some(drag) = &app.forms_prototype.region {
         return !drag.scripted;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let jobs = &app.forms_prototype.region_jobs;
         if let Some(queued) = &jobs.queued {
@@ -771,7 +771,7 @@ fn release_region(app: &mut SolveApp, ctx: &egui::Context, proj: &Proj, mut drag
         finish_region(app, proj, drag, Ok(found));
         return;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     match region_geometry::Query::capture(app, proj, &drag.shape) {
         Ok(query) => {
             enqueue_region(app, drag, Box::new(move |stop| query.run_cancellable(stop)));
@@ -779,7 +779,7 @@ fn release_region(app: &mut SolveApp, ctx: &egui::Context, proj: &Proj, mut drag
         }
         Err(error) => finish_region(app, proj, drag, Err(error)),
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = ctx;
         let error = tr!(app, "forms.prototype.region_browser_unavailable").to_owned();
@@ -820,34 +820,34 @@ pub(super) fn region_pointer(app: &mut SolveApp, ui: &egui::Ui, proj: &Proj, inp
     true
 }
 pub(super) fn region_busy(app: &SolveApp) -> bool {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         app.forms_prototype.region_jobs.pending.is_some() || app.forms_prototype.region_jobs.queued.is_some()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = app;
         false
     }
 }
 pub(super) fn inspect_region(app: &SolveApp) -> serde_json::Value {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let jobs = &app.forms_prototype.region_jobs;
         json!({"supported":true,"dragging":app.forms_prototype.region.is_some(),"pending":jobs.pending.is_some(),"cancelled":jobs.pending.as_ref().is_some_and(|pending|pending.stop.cancelled()),"queued":jobs.queued.is_some(),"worker_active":worker_flag().load(std::sync::atomic::Ordering::Acquire),"serial":jobs.latest,"error":jobs.error})
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         json!({"supported":false,"dragging":app.forms_prototype.region.is_some(),"error":app.forms_prototype.region_jobs.error})
     }
 }
 pub(super) fn show_region_status(app: &SolveApp, ui: &mut egui::Ui) {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = ui;
     if !region_busy(app) {
         return;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let jobs = &app.forms_prototype.region_jobs;
         let waiting = jobs.queued.is_some() || jobs.pending.as_ref().is_some_and(|pending| pending.stop.cancelled());
@@ -969,7 +969,7 @@ mod tests {
         assert_eq!(app.session.forms_prototype.as_ref().unwrap().inspect(), source);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn pending_region(app: &mut SolveApp, proj: &Proj, start: Pos2) -> std::sync::mpsc::Sender<RegionResult> {
         assert!(begin_region(app, proj, start, egui::Modifiers::NONE));
         let mut drag = app.forms_prototype.region.take().unwrap();
@@ -979,14 +979,14 @@ mod tests {
         app.forms_prototype.region_jobs.pending = Some(RegionPending { serial, drag, done, stop: RegionStop::default(), thread: None });
         tx
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn queued_drag(app: &mut SolveApp, proj: &Proj, start: Pos2) -> RegionDrag {
         assert!(begin_region(app, proj, start, egui::Modifiers::NONE));
         let mut drag = app.forms_prototype.region.take().unwrap();
         drag.extend(start + egui::vec2(60.0, 50.0));
         drag
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn only_control_channel_regions_can_settle_without_window_focus() {
         for scripted in [false, true] {
@@ -1014,7 +1014,7 @@ mod tests {
             assert!(!region_busy(&app));
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn asynchronous_regions_reject_stale_camera_viewport_filter_source_selection_and_options() {
         for mutation in 0..10 {
@@ -1051,7 +1051,7 @@ mod tests {
             assert!(app.forms_prototype.region_jobs.pending.is_none());
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn asynchronous_region_errors_invalid_ids_and_cancellation_are_atomic() {
         for result in [Err("classifier refused".into()), Ok([Element::Vertex(1), Element::Vertex(usize::MAX)].into_iter().collect())] {
@@ -1080,7 +1080,7 @@ mod tests {
         assert!(!region_busy(&app));
         assert!(app.forms_prototype.region_jobs.error.is_none());
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn one_region_worker_drains_old_work_and_runs_only_the_latest_queued_request() {
         let (mut app, proj, start) = region_app();
@@ -1133,7 +1133,7 @@ mod tests {
         assert!(!region_busy(&app));
         assert_eq!(app.session.forms_prototype.as_ref().unwrap().inspect(), source);
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn cancelled_region_query_never_returns_a_partial_selection() {
         let (app, proj, _) = region_app();
@@ -1143,7 +1143,7 @@ mod tests {
         assert_eq!(query.run_cancellable(stop).unwrap_err(), "Form selection cancelled");
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn resetting_editor_state_does_not_release_a_running_region_worker_permit() {
         let (mut app, proj, start) = region_app();

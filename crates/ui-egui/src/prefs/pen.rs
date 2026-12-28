@@ -57,7 +57,7 @@ fn device(app: &mut SolveApp, ui: &mut egui::Ui) {
                     } else {
                         // The desktop reads pens only through the X11 reader (docs/input-sources.md): elsewhere
                         // the line says this build doesn't, and where it runs, that a pen may come as a finger.
-                        let status = if cfg!(target_arch = "wasm32") {
+                        let status = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
                             tr!(app, "ui.pen_none")
                         } else if app.desktop_pen_reader {
                             tr!(app, "ui.pen_none_native")
@@ -74,13 +74,13 @@ fn device(app: &mut SolveApp, ui: &mut egui::Ui) {
             }
         });
         crate::scenario::publish_rect("prefs:pen_device_card", card.response.rect);
-        if cfg!(target_arch = "wasm32") || caps.pen {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) || caps.pen {
             ui_kit::text(ui, tr!(app, "ui.pen_discovery_hint"), ui_kit::Text::Hint("pen_discovery_hint"));
         }
         // On the desktop, once the platform has reported a pen: where a pen still arrives as a
         // finger (Windows), Pencil mode would take it for one (docs/input-sources.md). Once it is
         // on, it stays offered, so it can always be turned off.
-        if cfg!(target_arch = "wasm32") || caps.pen || app.preferences.pencil_mode {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) || caps.pen || app.preferences.pencil_mode {
             super::sketch::check(ui, "pencil_mode", "prefs.pencil_mode", Some("prefs.pencil_navigation_tip"), &mut app.preferences.pencil_mode);
         }
         right_click(app, ui);

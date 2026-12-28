@@ -121,7 +121,7 @@ pub(super) fn get(app: &SolveApp, edge: [usize; 2]) -> Option<&Curve> {
     let key = [edge[0].min(edge[1]), edge[0].max(edge[1])];
     prepared.edges.get(&key).and_then(|&index| prepared.curves.get(index))
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn compute(session: &solidcraft_engine::Session, tolerance: f64) -> Result<Prepared, String> {
     Prepared::new(solidcraft_engine::forms_prototype::insertion_curves(session, tolerance, &[]).map_err(|error| error.to_string())?)
 }
@@ -135,7 +135,7 @@ fn poll(app: &mut SolveApp) {
         app.forms_prototype.curves.ready = Some((key, result));
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn start(app: &mut SolveApp, ctx: &egui::Context) {
     if current(app) || app.forms_prototype.curves.pending.is_some() {
         return;
@@ -162,7 +162,7 @@ fn start(app: &mut SolveApp, ctx: &egui::Context) {
 }
 pub(super) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
     poll(app);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if app.forms_prototype.drag.is_none()
         && app.forms_prototype.gizmo_drag.is_none()
         && !extrusion::active(app)
@@ -176,9 +176,9 @@ pub(super) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
 }
 pub(super) fn prepare_explicit(app: &mut SolveApp, ctx: &egui::Context) {
     poll(app);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     start(app, ctx);
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     if !current(app)
         && let Some(key) = source(app)
     {
@@ -193,7 +193,7 @@ pub(super) fn prepare_explicit(app: &mut SolveApp, ctx: &egui::Context) {
 
 /// Reuse only guide curves belonging to the currently accepted CAD source.
 /// Bounds are already stored on those curves; no fitting or matching runs here.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn prepare_accepted(app: &SolveApp) -> Option<Result<Prepared, String>> {
     let exact = live_cad::selection_geometry(app)?;
     let solidcraft_engine::doc::forms::SelectionGuides::Subdivision(curves) = &exact.guides else {
@@ -209,7 +209,7 @@ fn prepare_accepted(app: &SolveApp) -> Option<Result<Prepared, String>> {
 /// Native source picking waits for its shared worker. Browsers reuse only the
 /// exact guides of the currently accepted CAD preview.
 pub(super) fn exact_picking(app: &SolveApp) -> bool {
-    source(app).is_some() && (cfg!(not(target_arch = "wasm32")) || current(app)) && live_cad::mesh(app).is_some()
+    source(app).is_some() && (cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) || current(app)) && live_cad::mesh(app).is_some()
 }
 pub(super) fn projection(proj: &Proj) -> Projection {
     Projection { matrix: proj.vp.0, origin: [proj.rect.left(), proj.rect.top()], size: [proj.rect.width(), proj.rect.height()] }
@@ -261,7 +261,7 @@ pub(super) fn poll_for_test(app: &mut SolveApp) {
     poll(app);
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 /// Tests: wait for the source curves (see [`super::wait_for_workers`]).
 pub(super) fn wait_for_worker(app: &mut SolveApp) {
     if let Some(pending) = app.forms_prototype.curves.pending.as_mut() {

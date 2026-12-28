@@ -399,7 +399,7 @@ pub(crate) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
         }
         // Start one large visible scan's triangle index ahead of the pointer. Starting
         // every scan here would let their BVH builders allocate scratch at the same time.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some((scan, _)) = world
             .bodies
             .iter()
@@ -587,7 +587,7 @@ fn threads() -> bool {
     if NO_THREADS.with(std::cell::Cell::get) {
         return false;
     }
-    !cfg!(target_arch = "wasm32")
+    !cfg!(all(target_arch = "wasm32", target_os = "unknown"))
 }
 
 #[cfg(test)]

@@ -4662,7 +4662,7 @@ fn trim_dialog_shows_why_ok_is_disabled() {
     h.app.start("surface.trim");
     h.frames(3);
     assert!(crate::scenario::rect_of("dialog:trim_missing_input").is_some());
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         // Review captures use the existing real viewport renderer; normal regression runs need no GPU.
         if std::env::var_os("SOLIDCRAFT_REQUIRE_GPU").is_none() {

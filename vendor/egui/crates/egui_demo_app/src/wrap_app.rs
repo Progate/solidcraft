@@ -3,7 +3,7 @@ use egui_demo_lib::{DemoWindows, is_mobile};
 #[cfg(feature = "glow")]
 use eframe::glow;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 use core::any::Any;
 
 use crate::DemoApp;
@@ -106,7 +106,7 @@ pub enum Anchor {
 }
 
 impl Anchor {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn all() -> Vec<Self> {
         vec![
             Self::Demo,
@@ -120,7 +120,7 @@ impl Anchor {
         ]
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn from_str_case_insensitive(anchor: &str) -> Option<Self> {
         let anchor = anchor.to_lowercase();
         Self::all().into_iter().find(|x| x.to_string() == anchor)
@@ -293,7 +293,7 @@ impl eframe::App for WrapApp {
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         if let Some(anchor) = frame
             .info()
             .web_info
@@ -305,7 +305,7 @@ impl eframe::App for WrapApp {
             self.state.selected_anchor = anchor;
         }
 
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::F11)) {
             let fullscreen = ui.input(|i| i.viewport().fullscreen.unwrap_or(false));
             ui.send_viewport_cmd(egui::ViewportCommand::Fullscreen(!fullscreen));
@@ -345,7 +345,7 @@ impl eframe::App for WrapApp {
         }
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn as_any_mut(&mut self) -> Option<&mut dyn Any> {
         Some(&mut *self)
     }
@@ -522,12 +522,12 @@ impl WrapApp {
                 .open(&mut open)
                 .show(ctx, |ui| {
                     for file in &self.dropped_files {
-                        #[cfg(not(target_arch = "wasm32"))]
+                        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                         let info = file.path().display().to_string();
 
                         // The size and mime-type are free to read; the contents are not,
                         // so we never touch them here.
-                        #[cfg(target_arch = "wasm32")]
+                        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
                         let info = {
                             let Some(web_file) = file.web_file() else {
                                 continue;

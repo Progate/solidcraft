@@ -53,7 +53,7 @@ pub(crate) struct Written {
 /// with something already in the folder takes a `_N` suffix instead. Without overwrite an existing
 /// case-folded name is refused before any write.
 pub(super) fn write(path: &str, options: &StepOptions, folder: &Path, overwrite: bool, validation: solidcraft_kernel::Validation) -> Result<Written> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return Err(bad(CMD, "saving split files needs a disk; it is not available in the web app"));
     }
     if !is_step_file(path) {

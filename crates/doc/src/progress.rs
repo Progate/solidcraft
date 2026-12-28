@@ -290,9 +290,9 @@ impl Evaluation {
                     cur.progress.work_total.store(0, Ordering::Relaxed);
                 }
                 while index == cur.progress.hold.load(Ordering::Relaxed) && !cur.progress.is_cancelled() {
-                    #[cfg(not(target_arch = "wasm32"))]
+                    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                     std::thread::sleep(std::time::Duration::from_millis(1));
-                    #[cfg(target_arch = "wasm32")]
+                    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
                     std::hint::spin_loop();
                 }
             }

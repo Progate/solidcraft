@@ -3149,7 +3149,7 @@ fn the_summary_row_stays_above_the_waiting_rows_when_one_unfolds() {
     assert_eq!(places, (1..=MAX_WAITING_SHOWN).map(|n| n.to_string()).collect::<Vec<_>>(), "in queue order: {shown:?}");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn form_validation_harness(prepared: bool) -> (Harness, std::sync::Arc<solidcraft_engine::forms_prototype::validation::Input>) {
     let mut h = Harness::new();
     h.app.home.open = false;
@@ -3163,14 +3163,14 @@ fn form_validation_harness(prepared: bool) -> (Harness, std::sync::Arc<solidcraf
     (h, input)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn request_form_validation(h: &mut Harness, method: &str, params: serde_json::Value) -> std::sync::mpsc::Receiver<serde_json::Value> {
     let (req, reply) = crate::ControlRequest::new(method, params);
     assert!(h.app.offload_control(&egui::Context::default(), req).is_none());
     reply
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn form_cad_control_reads_pin_the_prepared_input_without_waiting_or_mutating_later_edits() {
     let (mut h, input) = form_validation_harness(true);
@@ -3196,7 +3196,7 @@ fn form_cad_control_reads_pin_the_prepared_input_without_waiting_or_mutating_lat
     assert_eq!(h.app.session.param_check, solidcraft_engine::schema::ParamCheck::Off);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn form_cad_control_waiting_preparation_refuses_changed_sources_documents_and_producer_errors() {
     for case in 0..3 {
@@ -3232,7 +3232,7 @@ fn form_cad_control_waiting_preparation_refuses_changed_sources_documents_and_pr
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn form_cad_control_waiting_for_slots_keeps_the_original_ready_arc_and_ui_requests_answer() {
     let (mut h, input) = form_validation_harness(true);
@@ -3265,7 +3265,7 @@ fn form_cad_control_waiting_for_slots_keeps_the_original_ready_arc_and_ui_reques
     assert_eq!(solidcraft_engine::recovery::capture_bytes(&h.app.session).unwrap(), after);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn form_cad_control_awaiting_queue_is_bounded_and_cancelled_chats_never_launch() {
     use std::sync::{
@@ -3303,7 +3303,7 @@ fn form_cad_control_awaiting_queue_is_bounded_and_cancelled_chats_never_launch()
     h.app.finish_control_answers_for_test().unwrap();
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn form_cad_control_ticket_cancellation_drops_a_waiting_read() {
     let (mut h, input) = form_validation_harness(true);
@@ -3328,7 +3328,7 @@ fn form_cad_control_ticket_cancellation_drops_a_waiting_read() {
     h.app.finish_control_answers_for_test().unwrap();
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn cancelled_form_cad_control_workers_drain_before_releasing_their_answer_slots() {
     use std::sync::{
@@ -3361,7 +3361,7 @@ fn cancelled_form_cad_control_workers_drain_before_releasing_their_answer_slots(
     assert_eq!(reply.recv().unwrap()["ok"], true);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn form_cad_control_spawn_failure_and_scope_metadata_errors_never_run_synchronously() {
     let (mut h, _) = form_validation_harness(true);
@@ -3397,7 +3397,7 @@ fn form_cad_control_spawn_failure_and_scope_metadata_errors_never_run_synchronou
     assert_eq!(solidcraft_engine::recovery::capture_bytes(&h.app.session).unwrap(), before);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn form_cad_control_checks_keep_canonical_schema_levels_and_headless_compatibility() {
     use solidcraft_engine::schema::ParamCheck;
@@ -3442,7 +3442,7 @@ fn form_cad_control_checks_keep_canonical_schema_levels_and_headless_compatibili
     assert!(h.app.control_answering.is_empty());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn form_cad_control_honours_the_scoped_host_check_once_and_restores_effective_parameters() {
     use solidcraft_engine::schema::ParamCheck;

@@ -160,10 +160,10 @@ pub fn note(frame: &mut PointerFrame, event: PointerEvent) -> bool {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub use web::install;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod web {
     use std::cell::RefCell;
     use std::rc::Rc;

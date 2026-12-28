@@ -124,7 +124,7 @@ impl CpuTextureCache {
         })
     }
     /// Prepared texels and binding tables are shared; each worker owns only its hit.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn fork_ready(&self) -> Result<Self> {
         if !self.ready {
             return Err(invalid("CPU worker requires completely prepared texture maps"));

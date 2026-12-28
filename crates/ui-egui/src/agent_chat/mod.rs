@@ -15,22 +15,22 @@
 //!   Allow or Deny.
 
 // The web build shows only a note: the process side is desktop only.
-#![cfg_attr(target_arch = "wasm32", allow(dead_code, unused_imports))]
+#![cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code, unused_imports))]
 
 pub mod acp;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod acp_client;
 pub mod agents;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod api_client;
 pub mod attach;
 pub mod backend;
 pub(crate) mod bridge;
 pub mod context;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod discover;
 mod entity_links;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod export;
 pub mod gate;
 mod hole_review;
@@ -38,10 +38,10 @@ mod markdown;
 mod markdown_view;
 pub(crate) mod overview;
 mod panel;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod paste;
 mod pills;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod process;
 mod select_all;
 pub mod settings;
@@ -65,12 +65,12 @@ use solidcraft_ui_text::tr_by_id;
 
 pub(crate) const HOLE_REVIEW_COMMAND: &str = hole_review::COMMAND;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) use panel::finish_native_window;
 pub(crate) use panel::finish_shared;
 pub(crate) use panel::owns_keyboard_input;
 pub(crate) use panel::prepare_shared;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) use panel::request_export;
 pub(crate) use panel::request_new_chat;
 pub use panel::reveal;
@@ -175,7 +175,7 @@ struct Decode {
 }
 
 /// How a picture can be drawn now.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub enum Shown {
     /// Still being decoded: a repaint comes when it is in.
     Loading,
@@ -194,7 +194,7 @@ impl Picture {
     }
 
     /// The picture as a texture, decoded in the background on first use.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn texture(&self, ctx: &egui::Context) -> Shown {
         use std::sync::atomic::Ordering;
         if let Some(done) = self.decode.texture.get() {
@@ -218,7 +218,7 @@ impl Picture {
 
 /// Decode a picture in any format the app reads, within limits (it came through the attachment
 /// checks already; a hostile header still can't ask for gigabytes here).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn decode_picture(bytes: &[u8]) -> Option<egui::ColorImage> {
     let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format().ok()?;
     let mut limits = image::Limits::default();
@@ -700,7 +700,7 @@ struct ModelRevert {
     saved: Option<String>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct ServiceTierChoice {
     agent_id: String,
     endpoint: String,
@@ -750,7 +750,7 @@ struct ManualEdits {
     to: Option<String>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 static NEXT_CONVERSATION_SCROLL_ID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
 #[derive(Default)]
@@ -798,7 +798,7 @@ pub struct AgentChat {
     /// Cached index of linkable entities in the active design and open tabs.
     entity_index_cache: entity_links::EntityIndexCache,
     /// Per-block layout heights, off-screen focus/selection tracking, and scroll targets (#chatscroll).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     transcript_cache: panel::TranscriptLayoutCache,
     /// What was lit last, and for which entries in which design (a hash): the pointer resting on a
     /// pill asks every frame.
@@ -817,7 +817,7 @@ pub struct AgentChat {
     /// The number the next quote pill gets.
     next_quote: u32,
     /// Transient UI state for the floating Quote button over selected Assistant reply text.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     quote_anchor: panel::QuoteAnchor,
     /// Where in the box (character) the pick being made goes; the end when unknown.
     pick_at: Option<usize>,
@@ -856,7 +856,7 @@ pub struct AgentChat {
     /// New chat is waiting for the user's yes (a message is running or queued).
     pub confirm_new: bool,
     /// The export dialog is open, with this choice for including tool details.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     export_tools: Option<bool>,
     /// What the panel recorded this frame, run after it is drawn (`panel::run`).
     pub actions: Vec<panel::PanelAction>,
@@ -926,7 +926,7 @@ pub struct AgentChat {
     /// Config `(option_id, value)` pairs already sent from saved Preferences for the active session.
     applied_saved_configs: std::collections::BTreeSet<(String, String)>,
     /// An endpoint's tier override for this conversation.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     api_service_tier: Option<ServiceTierChoice>,
     /// An API endpoint's models, kept per endpoint (its base URL) for the next connection.
     models_cache: std::collections::HashMap<String, Vec<acp::ModelInfo>>,
@@ -972,25 +972,25 @@ pub struct AgentChat {
     picking: Option<bool>,
     /// This launch connects the agent started last once the installed agents are known ([`begin`]).
     connect_at_start: bool,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) detection: Option<discover::Detection>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     detecting: Option<Receiver<discover::Detection>>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pending_model_probes: Vec<agents::Entry>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     active_model_probe: Option<ModelProbe>,
     /// Stable per-conversation scroll owner and last `ScrollArea` state, carried with `AgentChat`
     /// across tab swaps so switching design tabs never resets or rewinds scroll (#28309).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     conversation_scroll_id: u64,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) scroll_state: Option<egui::scroll_area::State>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) last_scroll_area_id: Option<egui::Id>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct ModelProbe {
     agent_id: String,
     is_acp: bool,
@@ -1010,7 +1010,7 @@ impl Drop for AgentChat {
 /// What the chat panel asks of the conversation while drawing, from the chat's own state.
 impl AgentChat {
     /// Stable per-conversation identity for syncing `ScrollArea` state across tab hosts (#28309).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn ensure_conversation_scroll_id(&mut self) -> u64 {
         if self.conversation_scroll_id == 0 {
             self.conversation_scroll_id = NEXT_CONVERSATION_SCROLL_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
@@ -1020,7 +1020,7 @@ impl AgentChat {
 
     /// Forget saved transcript scroll state when starting a fresh conversation (#28309).
     pub(crate) fn reset_scroll(&mut self) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.conversation_scroll_id = 0;
             self.scroll_state = None;
@@ -1090,7 +1090,7 @@ impl AgentChat {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn service_tier(&self, entry: &agents::Entry) -> agents::ServiceTier {
         self.api_service_tier
             .as_ref()
@@ -1139,7 +1139,7 @@ impl AgentChat {
         std::mem::swap(&mut self.connect_at_start, &mut other.connect_at_start);
         // A sign-in proven in one tab holds for that agent in every tab (#9293).
         std::mem::swap(&mut self.login_results, &mut other.login_results);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             std::mem::swap(&mut self.detection, &mut other.detection);
             std::mem::swap(&mut self.detecting, &mut other.detecting);
@@ -1148,7 +1148,7 @@ impl AgentChat {
         }
         // Hit regions must be measured again for the incoming conversation.
         self.panel_rect = None;
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.quote_anchor.clear();
             other.quote_anchor.clear();
@@ -1171,7 +1171,7 @@ impl AgentChat {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn disconnect_document_async(&mut self, session: &mut solidcraft_engine::Session) -> Option<std::thread::JoinHandle<()>> {
         finish_turn(self, session);
         self.clear_config();
@@ -1188,7 +1188,7 @@ impl AgentChat {
     }
 
     pub(crate) fn disconnect_endpoint(&mut self, session: &mut solidcraft_engine::Session, id: &str) -> bool {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         settings::forget_card_listing(&mut self.settings, id);
         if self.running_id == id {
             self.disconnect_document(session, false);
@@ -1199,7 +1199,7 @@ impl AgentChat {
     }
 
     fn clear_model_probes(&mut self, wait: bool) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.pending_model_probes.clear();
             if let Some(mut probe) = self.active_model_probe.take() {
@@ -1207,7 +1207,7 @@ impl AgentChat {
                 probe.backend.shutdown(wait);
             }
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let _ = wait;
     }
 
@@ -1296,7 +1296,7 @@ impl AgentChat {
         self.attachments.iter().filter(|f| !f.by_place()).count() + self.loading.len()
     }
     /// Read a file for the next message on a worker thread, in the window's language.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn load(
         &mut self,
         name: String,
@@ -1371,7 +1371,7 @@ impl AgentChat {
     fn remove_item(&mut self, at: usize) {
         if at < self.items.len() {
             self.items.remove(at);
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             self.transcript_cache.invalidate_from(self.evicted_items + at as u64);
         }
         if at < self.times.len() {
@@ -1490,7 +1490,7 @@ impl AgentChat {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn stop_backend_async(&mut self) -> Option<std::thread::JoinHandle<()>> {
         self.prepare_stop_backend().and_then(|mut b| b.shutdown_async())
     }
@@ -1640,11 +1640,11 @@ impl AgentChat {
                     if output.is_some() {
                         *o = output;
                     }
-                    #[cfg(not(target_arch = "wasm32"))]
+                    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                     if payload_changed {
                         self.transcript_cache.bump_tool_payload(self.evicted_items + idx as u64);
                     }
-                    #[cfg(target_arch = "wasm32")]
+                    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
                     let _ = (idx, payload_changed);
                 } else {
                     self.push(Item::Tool { id, title: title.unwrap_or_default(), kind: kind.unwrap_or_default(), status, input, output });
@@ -1862,7 +1862,7 @@ struct Question {
 
 /// The AI features are on (the master switch in Settings → AI) and this is the desktop app.
 pub fn shown(app: &SolveApp) -> bool {
-    app.preferences.ai_features && cfg!(not(target_arch = "wasm32"))
+    app.preferences.ai_features && cfg!(not(all(target_arch = "wasm32", target_os = "unknown")))
 }
 
 /// The Assistant button in the application bar is shown (honours the existing preference).
@@ -1944,12 +1944,12 @@ pub(crate) fn assistant_tip(app: &SolveApp, mark: AssistantMark) -> String {
 
 /// Set once by a program that runs the CLI itself when started with `--cli` (the SolidCraft app:
 /// one executable is the window and the CLI on every platform).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 static RUNS_CLI: std::sync::OnceLock<()> = std::sync::OnceLock::new();
 
 /// This program runs the CLI when started with `--cli`, so the agent chat starts it, not a
 /// `solidcraft-cli` file, as the agent's MCP server. Call before the window opens.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn set_runs_cli() {
     let _ = RUNS_CLI.set(());
 }
@@ -1958,7 +1958,7 @@ pub fn set_runs_cli() {
 /// `SOLIDCRAFT_CLI` when set, else this app's own executable with `--cli` (it is the CLI; no file
 /// beside it to find or lose), else a `solidcraft-cli` found by [`find_cli`] (a host that is not
 /// the app, such as tests).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn bridge_cli() -> Option<(std::path::PathBuf, Vec<String>)> {
     if let Some(p) = cli_override() {
         return Some((p, Vec::new()));
@@ -1972,7 +1972,7 @@ pub(crate) fn bridge_cli() -> Option<(std::path::PathBuf, Vec<String>)> {
 }
 
 /// `SOLIDCRAFT_CLI`, when it names a file.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn cli_override() -> Option<std::path::PathBuf> {
     solidcraft_engine::geom::env::var("CLI").map(std::path::PathBuf::from).filter(|p| p.is_file())
 }
@@ -1980,7 +1980,7 @@ fn cli_override() -> Option<std::path::PathBuf> {
 /// `solidcraft-cli` next to this program, else on the search path: the command an assistant
 /// outside SolidCraft is given (Help > Connect, the AI connect switch), which must outlive this
 /// window.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn find_cli() -> Option<std::path::PathBuf> {
     let name = if cfg!(windows) { "solidcraft-cli.exe" } else { "solidcraft-cli" };
     if let Some(p) = cli_override() {
@@ -1999,26 +1999,26 @@ fn working_dir() -> std::path::PathBuf {
     let d = solidcraft_engine::recovery::data_dir()
         .map(|d| d.join("agent-chat").join("work"))
         .unwrap_or_else(|| std::env::temp_dir().join("solidcraft-agent-chat"));
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let _ = std::fs::create_dir_all(&d);
     d
 }
 
 /// How long news from an agent may wait for its frame. A streamed answer comes in many small
 /// chunks, tens a second for minutes: one frame per chunk repaints the window for each of them.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const AGENT_WAKE: std::time::Duration = std::time::Duration::from_millis(100);
 
 /// Wakes the window for news from an agent: one frame within [`AGENT_WAKE`]. egui keeps the soonest
 /// repaint asked for, so every chunk that arrives before that frame shares it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn agent_wake(ctx: &egui::Context) -> Box<dyn Fn() + Send + Sync> {
     let ctx = ctx.clone();
     Box::new(move || ctx.request_repaint_after(AGENT_WAKE))
 }
 
 /// Start the agent: the chat's control endpoint for its MCP bridge if needed, the process.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn connect(app: &mut SolveApp, ctx: &egui::Context) {
     disconnect(app);
     let entry = agents::current(app);
@@ -2031,7 +2031,7 @@ pub fn connect(app: &mut SolveApp, ctx: &egui::Context) {
 /// the agent of a tab behind the shown one): the agent `entry` the caller picked for it, and the
 /// window's endpoint starter, which a hidden tab's conversation does not hold itself. The caller
 /// has disconnected the conversation first.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn connect_on(
     chat: &mut AgentChat,
     preferences: &mut crate::prefs::Prefs,
@@ -2191,7 +2191,7 @@ pub fn begin(app: &mut SolveApp) {
 /// them). A missing agent is not swapped for another: the chat says so and shows Connection
 /// failed, whose Retry starts the agent the switcher shows. Nothing waits on it: discovery and
 /// the agent run in the background, and an agent connected by hand meanwhile stays.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn connect_at_start(app: &mut SolveApp, ctx: &egui::Context) {
     if !app.agent_chat.connect_at_start {
         return;
@@ -2223,7 +2223,7 @@ fn connect_at_start(app: &mut SolveApp, ctx: &egui::Context) {
 }
 
 /// Queue background probes for configured agents whose models or ACP config options are not yet cached.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn probe_missing_agents(app: &mut SolveApp) {
     if app.agent_chat.active_model_probe.is_some() || !app.agent_chat.pending_model_probes.is_empty() {
         return;
@@ -2245,7 +2245,7 @@ pub(crate) fn probe_missing_agents(app: &mut SolveApp) {
 
 /// Return additional configured harnesses whose models or options should be preloaded at startup because
 /// `agent_connect_at_start` is enabled and cached metadata is still missing.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 pub(crate) fn startup_probe_targets(entries: &[agents::Entry], primary_id: &str, preferences: &crate::prefs::Prefs) -> Vec<agents::Entry> {
     if !preferences.agent_connect_at_start {
         return Vec::new();
@@ -2261,7 +2261,7 @@ pub(crate) fn startup_probe_targets(entries: &[agents::Entry], primary_id: &str,
         .collect()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn start_model_probe(entry: &agents::Entry, services: &crate::Services, ctx: &egui::Context) -> Option<Box<dyn ChatBackend>> {
     let key = if entry.kind.is_api() && entry.key { services.secrets.as_ref()?.get(&entry.id).ok()? } else { None };
     let start = backend::StartContext { cwd: working_dir(), bridge: None, tools: None, wake: agent_wake(ctx) };
@@ -2295,7 +2295,7 @@ fn start_model_probe(entry: &agents::Entry, services: &crate::Services, ctx: &eg
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn poll_model_probes(app: &mut SolveApp, ctx: &egui::Context) {
     const PROBE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(20);
     const CONFIG_GRACE: std::time::Duration = std::time::Duration::from_millis(600);
@@ -2400,7 +2400,7 @@ pub fn disconnect(app: &mut SolveApp) {
 
 /// Revoking an endpoint's HTTP consent also stops its conversations in other document tabs.
 pub(super) fn disconnect_endpoint(app: &mut SolveApp, id: &str) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     settings::forget_card_listing(&mut app.agent_chat.settings, id);
     if app.agent_chat.running_id == id {
         disconnect(app);
@@ -2410,7 +2410,7 @@ pub(super) fn disconnect_endpoint(app: &mut SolveApp, id: &str) {
 
 /// Begin shutting down every active agent across all tabs and return join handles to wait on
 /// concurrently while other exit cleanup runs (#25422).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn begin_shutdown(app: &mut SolveApp) -> Vec<std::thread::JoinHandle<()>> {
     end_turn(app);
     let mut handles = Vec::new();
@@ -2433,14 +2433,14 @@ pub fn begin_shutdown(app: &mut SolveApp) -> Vec<std::thread::JoinHandle<()>> {
 /// The app is quitting: end the agent and its helpers before the window goes, waiting in parallel
 /// across all tabs (#25422).
 pub fn shutdown(app: &mut SolveApp) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     for handle in begin_shutdown(app) {
         let _ = handle.join();
     }
     // Chats disconnected earlier may still be stopping their helpers: wait for those too (#23311).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     process::finish_cleanups();
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         end_turn(app);
         app.agent_chat.disconnect_document(&mut app.session, true);
@@ -3227,7 +3227,7 @@ pub fn quote_selection(app: &mut SolveApp, ctx: &egui::Context, text: &str) {
     }
     ctx.plugin::<egui::text_selection::LabelSelectionState>().lock().clear_selection();
     let chat = &mut app.agent_chat;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     chat.quote_anchor.clear();
     chat.next_quote = chat.next_quote.max(chat.quotes.iter().map(|q| q.id).max().unwrap_or(0)) + 1;
     let id = chat.next_quote;
@@ -3238,7 +3238,7 @@ pub fn quote_selection(app: &mut SolveApp, ctx: &egui::Context, text: &str) {
     chat.caret_to = Some(pills::insert(&mut chat.input, at, &marker));
     chat.input_chars = chat.input.chars().count();
     chat.quotes.push(QuotePill { id, label, full_text: trimmed.to_string() });
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     ctx.memory_mut(|m| m.request_focus(panel::input_id()));
     ctx.request_repaint();
 }
@@ -3420,11 +3420,11 @@ fn submit(
         State::Ready => start_turn_with(app, text, image, at, files, Some(request), interrupted.then_some(INTERRUPT_NOTE)),
         s => {
             app.agent_chat.queued = Some((text, image, at, files, request));
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             if !s.running() {
                 connect(app, ctx);
             }
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             let _ = (s, ctx);
         }
     }
@@ -3541,7 +3541,7 @@ pub fn new_chat(app: &mut SolveApp) {
     } else if let Some(tab) = background_target {
         crate::documents::release_background_forms_for_tab(app, tab);
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let saved_tier_choice =
         agents::current(app).filter(|e| e.id == app.agent_chat.running_id && e.base_url == app.agent_chat.running_endpoint).and_then(|e| {
             let tier = app.preferences.agent_service_tiers.get(&e.id).copied().filter(|t| e.service_tiers().contains(t))?;
@@ -3549,7 +3549,7 @@ pub fn new_chat(app: &mut SolveApp) {
         });
     let chat = &mut app.agent_chat;
     chat.confirm_new = false;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         chat.export_tools = None;
     }
@@ -3577,11 +3577,11 @@ pub fn new_chat(app: &mut SolveApp) {
     chat.ended = None;
     chat.seen = None;
     chat.seen_design = None;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     chat.transcript_cache.clear();
     chat.discard_end |= running;
     chat.model_revert = None;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let tier = saved_tier_choice.as_ref().map_or(agents::ServiceTier::Default, |c| c.tier);
         chat.api_service_tier = saved_tier_choice;
@@ -3859,7 +3859,7 @@ pub fn attach_path(app: &mut SolveApp, path: &str) -> std::result::Result<String
     } else {
         // A picture is decoded and a PDF read off the window thread: a large one takes long enough
         // to stop it.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if matches!(attach::kind(p), attach::Kind::Picture | attach::Kind::Pdf) {
             // A missing file is said at once; reading and decoding wait for the worker.
             if !p.is_file() {
@@ -3904,13 +3904,13 @@ pub fn attach_rgba(app: &mut SolveApp, width: usize, height: usize, rgba: &[u8])
     let name = format!("pasted picture {n}.png");
     app.agent_chat.pasted = n;
     // Encoded off the window thread, as a decoded picture is.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let rgba = rgba.to_vec();
         let named = name.clone();
         app.agent_chat.load(name, move || attach::from_rgba(named, width, height, &rgba))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let file = attach::from_rgba(name, width, height, rgba)?;
         Ok(app.agent_chat.add_file(file))
@@ -3918,7 +3918,7 @@ pub fn attach_rgba(app: &mut SolveApp, width: usize, height: usize, rgba: &[u8])
 }
 
 /// Attach the picture on the clipboard, if it holds one.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn paste_picture(app: &mut SolveApp) -> std::result::Result<String, String> {
     let image = arboard::Clipboard::new().and_then(|mut c| c.get_image()).map_err(|_| tr!("ui.agent_chat_no_picture").to_string())?;
     attach_rgba(app, image.width, image.height, &image.bytes)
@@ -4194,7 +4194,7 @@ const PLAN_KEPT: std::time::Duration = std::time::Duration::from_secs(7 * 24 * 6
 
 /// Make Claude Code's plan folder, and delete the plans in it not changed for [`PLAN_KEPT`]: every
 /// plan Claude Code writes stays there, and nothing else reads them once the conversation is over.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn tidy_plans(plans: &std::path::Path, now: std::time::SystemTime) {
     let _ = std::fs::create_dir_all(plans);
     let Ok(entries) = std::fs::read_dir(plans) else { return };
@@ -5230,7 +5230,7 @@ fn poll_background_chats(app: &mut SolveApp, ctx: &egui::Context) {
 
 pub fn poll(app: &mut SolveApp, ctx: &egui::Context) {
     settings::poll_tests(&mut app.agent_chat);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(rx) = &app.agent_chat.detecting
         && let Ok(d) = rx.try_recv()
     {
@@ -5355,7 +5355,7 @@ pub fn poll(app: &mut SolveApp, ctx: &egui::Context) {
     if app.agent_chat.open {
         app.agent_chat.unread_done = false;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         settings::poll_capabilities(app, ctx);
         settings::poll_listing(app, ctx);
@@ -5376,7 +5376,7 @@ pub fn poll(app: &mut SolveApp, ctx: &egui::Context) {
 }
 
 /// Look for installed agents in the background (cached; Refresh looks again).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn refresh(app: &mut SolveApp, ctx: &egui::Context) {
     if app.agent_chat.detecting.is_some() {
         return;
@@ -5474,7 +5474,7 @@ fn select_model_or_custom_on(chat: &mut AgentChat, preferences: &mut crate::pref
 
 /// Switch a running idle session whose active model is outside `agent_visible_models` onto the first
 /// allowed model so changing Preferences takes effect immediately in the Assistant header.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 pub(crate) fn sync_visible_model_selection(app: &mut SolveApp, agent_id: &str) {
     sync_visible_model_selection_on(&mut app.agent_chat, &mut app.preferences, agent_id);
 }
@@ -5640,7 +5640,7 @@ fn legacy_mode_config_option(modes: &[(String, String)], current: &str) -> acp::
 
 /// Live (when `agent_id` is running) or cached non-model harness configuration options for `agent_id`,
 /// with any saved override in `agent_config_values` reflected as `current_value`.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 pub(super) fn effective_config_options(app: &SolveApp, agent_id: &str) -> Vec<acp::ConfigOption> {
     let mut options: Vec<acp::ConfigOption> = if app.agent_chat.state().running() && app.agent_chat.running_id == agent_id {
         if let Some(live) = &app.agent_chat.config_options {
@@ -5720,7 +5720,7 @@ fn apply_saved_config_options_on(chat: &mut AgentChat, preferences: &crate::pref
 }
 
 /// Persist and (when active) send a harness configuration option chosen in Preferences -> Assistant.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 pub(super) fn set_agent_config_option(app: &mut SolveApp, agent_id: &str, option_id: &str, value: &str) {
     record_saved_config_value(&mut app.preferences, agent_id, option_id, value);
     if app.agent_chat.state().running() && app.agent_chat.running_id == agent_id {
@@ -5733,7 +5733,7 @@ pub(super) fn set_agent_config_option(app: &mut SolveApp, agent_id: &str, option
 }
 
 /// Persist and (when active) send an API endpoint's service tier chosen in Preferences -> Assistant.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn set_agent_service_tier(app: &mut SolveApp, entry: &agents::Entry, tier: agents::ServiceTier) {
     if !entry.service_tiers().contains(&tier) {
         return;
@@ -5835,7 +5835,7 @@ pub fn model_provider(m: &acp::ModelInfo) -> Option<(String, String)> {
 /// models from two or more providers the label is the name at the provider, the group the
 /// provider and the tooltip the id (or the description where the label already is the id);
 /// otherwise the name as it is, no group, and the description.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 pub fn model_rows(models: &[acp::ModelInfo]) -> Vec<(String, Option<String>, String)> {
     let mut providers: Vec<String> = Vec::new();
     for m in models {
@@ -5896,7 +5896,7 @@ pub fn shown_provider(app: &SolveApp) -> Option<String> {
 
 /// The models the header's model picker lists, each with the name it shows: with a provider picker,
 /// the shown provider's models without the provider in front; otherwise every model as it is named.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 pub fn listed_models(app: &SolveApp) -> Vec<(acp::ModelInfo, String)> {
     let allowed = visible_models_for(&app.preferences, &app.agent_chat.running_id);
     let models = filter_visible_models(&app.agent_chat.models, allowed, app.agent_chat.custom_models_accepted());
@@ -5915,7 +5915,7 @@ pub fn listed_models(app: &SolveApp) -> Vec<(acp::ModelInfo, String)> {
 
 /// Every model the header's picker lists, with its label, the group it folds under and its tooltip
 /// ([`model_rows`]).
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 pub fn grouped_models(app: &SolveApp) -> Vec<(acp::ModelInfo, String, Option<String>, String)> {
     let allowed = visible_models_for(&app.preferences, &app.agent_chat.running_id);
     app.agent_chat.grouped_models_filtered(allowed)
@@ -5986,7 +5986,7 @@ pub fn set_config_option(app: &mut SolveApp, id: &str, value: &str) {
 }
 
 /// Set the tier for the selected endpoint's next turn. A disconnected chat applies it on connect.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[allow(dead_code)]
 fn set_service_tier(app: &mut SolveApp, tier: agents::ServiceTier) {
     let Some(entry) = agents::current(app) else { return };
@@ -6197,7 +6197,7 @@ pub fn control(app: &mut SolveApp, ctx: &egui::Context, p: &Value) -> Result<Val
     if let Some(pick) = p.get("picker").and_then(Value::as_bool) {
         app.agent_chat.picking = Some(pick);
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         if p.get("refresh").and_then(Value::as_bool) == Some(true) {
             refresh(app, ctx);
@@ -6274,7 +6274,7 @@ pub fn status(app: &SolveApp) -> Value {
             Item::Notice { text, error, .. } => json!({"notice": text, "error": error}),
         })
         .collect();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let detection = c.detection.as_ref().map(|d| {
         json!({
             "found": d.found.iter().map(|f| json!({"id": f.id, "name": f.name, "argv": f.argv, "version": f.version, "login": f.login.id(), "problem": f.problem})).collect::<Vec<_>>(),
@@ -6282,7 +6282,7 @@ pub fn status(app: &SolveApp) -> Value {
             "ms": d.took_ms,
         })
     });
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let detection: Option<Value> = None;
     let pid = c.backend.as_ref().and_then(|b| b.pid());
     let mut state = json!({

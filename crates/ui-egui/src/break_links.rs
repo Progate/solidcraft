@@ -23,7 +23,7 @@ pub(crate) struct BreakLinks {
     /// Asked for in a component's menu, where a failure is said as any menu command's is.
     menu: bool,
     /// The files whoever asked may read, for the worker and for a link that starts later.
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     files: ThreadContext,
 }
 
@@ -80,7 +80,7 @@ fn at(app: &SolveApp, serial: u64) -> Option<usize> {
 }
 
 /// The files the operation `serial` may read.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn files(app: &SolveApp, serial: u64) -> Option<ThreadContext> {
     app.breaking_links.get(at(app, serial)?).map(|links| links.files.clone())
 }

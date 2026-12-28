@@ -257,7 +257,7 @@ impl AppState {
     }
     /// The installed plugins' folder, if this platform has one.
     pub fn plugins_dir(&self) -> Option<PathBuf> {
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return None;
         }
         self.plugins_dir.clone().or_else(|| crate::recovery::data_dir().map(|p| p.join("plugins")))
@@ -306,7 +306,7 @@ impl AppState {
     }
 
     /// Discovery must not replace a package path explicitly selected by inspection.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn register_discovered(&mut self, id: String, path: String) {
         self.packages.entry(id).or_insert(path);
     }
@@ -320,7 +320,7 @@ pub fn parse_manifest(text: &[u8], folder: &str) -> Result<Manifest> {
 /// Parse a manifest with its package's layout files, through the caller's file scope.
 pub fn parse_package_manifest(text: &[u8], folder: &str, dir: &Path) -> Result<Manifest> {
     let manifest = craft_plugin::parse_manifest_with_layouts(text, folder, "SolidCraft", env!("CARGO_PKG_VERSION"), |file| {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let check = |at: &Path| -> craft_plugin::Result<()> {
                 solidcraft_io::vfs::check(&at.to_string_lossy()).map_err(|e| layout_file_error(file, &e.to_string()))?;
@@ -1163,7 +1163,7 @@ pub(crate) use events::{record_changed_link_reads, record_link_change, record_li
 pub mod folders;
 mod form;
 pub mod github;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod github_http;
 pub mod grant_store;
 pub use form::form_errors;
@@ -1171,14 +1171,14 @@ mod import;
 pub mod import_consent;
 pub mod install;
 pub mod messages;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod package;
 mod panels;
 pub use panels::{PanelPackage, PanelSnapshot, check_retained_data, sync_panels};
 pub mod run_failures;
 pub mod storage;
 pub mod user_storage;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use package::{remove, store_grants, validate_grants};
 
 pub use export::{describe as describe_exporters, export_file, exporter_for, exporters};

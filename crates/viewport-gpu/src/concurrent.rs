@@ -14,40 +14,40 @@
 //!   and OpenGL works through one context. There, and in the browser, which has no threads, each
 //!   job runs when it is joined, one after another, as before.
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 use std::marker::PhantomData;
 
 /// The name of the threads jobs run on (in crash reports and debuggers).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const WORKER: &str = "viewport pipelines";
 
 /// Jobs on `device`, collected before [`scope`] returns.
 pub struct Jobs<'scope, 'env> {
     device: &'env wgpu::Device,
     /// The threads' scope; `None` where jobs run on the calling thread.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     threads: Option<&'scope std::thread::Scope<'scope, 'env>>,
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     threads: PhantomData<&'scope ()>,
 }
 
 /// Work handed to [`Jobs::spawn`].
 pub struct Job<'scope, T, F> {
     work: F,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     worker: Option<std::thread::ScopedJoinHandle<'scope, Option<T>>>,
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     worker: PhantomData<(&'scope (), T)>,
 }
 
 /// Runs `f` with a [`Jobs`] on `device`; every job is joined before this returns.
 pub fn scope<'env, R>(device: &'env wgpu::Device, f: impl for<'scope> FnOnce(&Jobs<'scope, 'env>) -> R) -> R {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let threaded = threads_allowed(device);
         std::thread::scope(|s| f(&Jobs { device, threads: threaded.then_some(s) }))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         f(&Jobs { device, threads: PhantomData })
     }
@@ -55,14 +55,14 @@ pub fn scope<'env, R>(device: &'env wgpu::Device, f: impl for<'scope> FnOnce(&Jo
 
 /// `device` makes pipelines on several threads at once (see the module); the shader of the GPU
 /// plan evaluation compiles on a thread of its own by the same rule (`view::TessLater`).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn threads_allowed(device: &wgpu::Device) -> bool {
     threaded(device.adapter_info().backend, dx12_compiles_with_fxc)
 }
 
 /// Backends whose devices make pipelines on several threads at once; D3D12 when `fxc` says it
 /// compiles with FXC.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn threaded(backend: wgpu::Backend, fxc: impl FnOnce() -> bool) -> bool {
     match backend {
         wgpu::Backend::Vulkan | wgpu::Backend::Metal => true,
@@ -72,7 +72,7 @@ fn threaded(backend: wgpu::Backend, fxc: impl FnOnce() -> bool) -> bool {
 }
 
 /// D3D12 compiles with FXC: the compiler every instance starts with ([`crate::dx12_compiler`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn dx12_compiles_with_fxc() -> bool {
     matches!(crate::dx12_compiler(), wgpu::Dx12Compiler::Fxc)
 }
@@ -80,7 +80,7 @@ fn dx12_compiles_with_fxc() -> bool {
 impl<'scope, 'env> Jobs<'scope, 'env> {
     /// Start `work` on a thread of its own (or later, on the calling thread: see the module).
     /// `work` may run twice, so it only builds what it returns.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn spawn<T, F>(&self, work: F) -> Job<'scope, T, F>
     where
         T: Send + 'scope,
@@ -92,7 +92,7 @@ impl<'scope, 'env> Jobs<'scope, 'env> {
     }
 
     /// Run `work` when it is joined: the browser has no threads.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     pub fn spawn<T, F: Fn() -> T>(&self, work: F) -> Job<'scope, T, F> {
         let _ = self.device;
         Job { work, worker: PhantomData }
@@ -101,9 +101,9 @@ impl<'scope, 'env> Jobs<'scope, 'env> {
 
 impl<T, F: Fn() -> T> Job<'_, T, F> {
     /// What the job built: on its thread, or now on this one (see the module).
-    #[cfg_attr(target_arch = "wasm32", allow(unused_mut))] // Only native jobs have a thread to take.
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(unused_mut))] // Only native jobs have a thread to take.
     pub fn join(mut self) -> T {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(built) = self.worker.take().and_then(|w| w.join().ok().flatten()) {
             return built;
         }
@@ -113,7 +113,7 @@ impl<T, F: Fn() -> T> Job<'_, T, F> {
 
 /// A job dropped unjoined still waits for its thread: the scope would otherwise panic at its end
 /// if that thread had panicked.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl<T, F> Drop for Job<'_, T, F> {
     fn drop(&mut self) {
         if let Some(worker) = self.worker.take() {
@@ -124,7 +124,7 @@ impl<T, F> Drop for Job<'_, T, F> {
 
 /// `work`'s result, or `None` when it raised a GPU error on this thread (logged: the job runs
 /// again on the calling thread, where the error may not recur).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn checked<T>(device: &wgpu::Device, work: impl Fn() -> T) -> Option<T> {
     let scopes = crate::error_scopes(device);
     let built = work();
@@ -137,7 +137,7 @@ fn checked<T>(device: &wgpu::Device, work: impl Fn() -> T) -> Option<T> {
     }
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
 

@@ -1440,7 +1440,7 @@ fn computes_on_ok(d: &Dialog) -> bool {
 /// adoption, keeping the computing state visible. Convert Mesh and Reduce Mesh have no preview
 /// but take seconds on a large mesh: computed on the window thread, the window froze until they
 /// were done; beside it, the window goes on and Cancel stops them.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn begin_applying(app: &SolveApp, d: &Dialog) -> Option<Applying> {
     let wait = app.apply_off_thread?;
     if !computes_on_ok(d) && !matches!(d.kind, Kind::MeshReduce { .. } | Kind::MeshConvert { .. }) && d.editing.is_none() {
@@ -1460,7 +1460,7 @@ pub(crate) fn begin_applying(app: &SolveApp, d: &Dialog) -> Option<Applying> {
     }))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn start_applying(
     cmds: Vec<(String, Value)>,
     quality: solidcraft_engine::doc::display_quality::DisplayQuality,
@@ -1501,17 +1501,17 @@ fn start_applying(
     Applying { done: rx, ready, seen: false, started, cmds, progress, quality }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn warm_applying(app: &SolveApp, prepared: solidcraft_engine::ComputedCommands, cmds: Vec<(String, Value)>, started: f64) -> Option<Applying> {
     Some(start_applying(cmds, display_quality(app), started, std::time::Duration::ZERO, move || Ok(prepared)))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn warm_applying(_app: &SolveApp, _prepared: solidcraft_engine::ComputedCommands, _cmds: Vec<(String, Value)>, _started: f64) -> Option<Applying> {
     None
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn begin_applying(_app: &SolveApp, _d: &Dialog) -> Option<Applying> {
     None
 }
@@ -2762,7 +2762,7 @@ impl Dialog {
             | Kind::Gusset(_)
             | Kind::TabSlot(_) => return true,
             Kind::Part(_) | Kind::PartSize(_) | Kind::InsertDrawing(_) | Kind::InsertAirfoil(_) => return true,
-            Kind::PartingDraft { .. } => return !cfg!(target_arch = "wasm32"),
+            Kind::PartingDraft { .. } => return !cfg!(all(target_arch = "wasm32", target_os = "unknown")),
             Kind::Pulley(_) => return true,
             // Nothing shows until the plane is picked (the grid has no place before it), or for an
             // Opening the rim's first edge: until the rim closes, the preview's refusal is the tool's
@@ -2770,10 +2770,10 @@ impl Dialog {
             Kind::Tspline(_) => return self.inputs.first().is_some_and(|i| !i.items.is_empty()),
             Kind::TsplineEdit(_) => return false,
             // Web previews run synchronously; a modelled thread can take seconds.
-            Kind::Thread { .. } => return !cfg!(target_arch = "wasm32") && self.extra.get("modeled").and_then(Value::as_bool).unwrap_or(false),
+            Kind::Thread { .. } => return !cfg!(all(target_arch = "wasm32", target_os = "unknown")) && self.extra.get("modeled").and_then(Value::as_bool).unwrap_or(false),
             // A spline of many teeth takes seconds too: its preview is for the desktop, where it is worked out
             // on a thread of its own.
-            Kind::ShaftSpline(_) => return !cfg!(target_arch = "wasm32"),
+            Kind::ShaftSpline(_) => return !cfg!(all(target_arch = "wasm32", target_os = "unknown")),
             _ => {}
         }
         matches!(
@@ -8972,7 +8972,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
         Kind::ShaftSpline(_) => built.unwrap_or_else(|| apply_commands(app, &d).is_ok()),
         // A browser worker can refuse a display transfer limit while OK can still build the
         // gear. Helical gears were accepted without a browser preview before this path.
-        Kind::Gear(g) if cfg!(target_arch = "wasm32") && g.helix_angle != 0.0 => apply_commands(app, &d).is_ok(),
+        Kind::Gear(g) if cfg!(all(target_arch = "wasm32", target_os = "unknown")) && g.helix_angle != 0.0 => apply_commands(app, &d).is_ok(),
         // A drawing whose Resolution was just changed is being measured again, and the Simplify
         // distance is still the one fitted at the old resolution: OK waits for the new fit
         // ([`dialogs_insert_drawing::remeasure`]), so it cannot send a distance that does not fit.

@@ -169,11 +169,11 @@ fn clipboard_text() -> Option<String> {
     {
         TEST_CLIPBOARD.with(|c| c.borrow().clone())
     }
-    #[cfg(all(not(test), not(target_arch = "wasm32")))]
+    #[cfg(all(not(test), not(all(target_arch = "wasm32", target_os = "unknown"))))]
     {
         arboard::Clipboard::new().and_then(|mut c| c.get_text()).ok().filter(|t| !t.is_empty())
     }
-    #[cfg(all(not(test), target_arch = "wasm32"))]
+    #[cfg(all(not(test), all(target_arch = "wasm32", target_os = "unknown")))]
     {
         None
     }

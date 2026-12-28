@@ -1417,7 +1417,7 @@ fn hidden_edge_clicks_feed_fillet_before_and_after_opening_the_dialog() {
         }
         h.step(&json!({"click":[pos.x,pos.y]})).unwrap();
         if preselect {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             save_hidden_edge_evidence(&h, "hidden-edge-selected");
             assert!(matches!(h.app.session.selection.first(), Some(Sel::Edge {body,..}) if body == "Target"));
             h.app.start("solid.fillet");
@@ -1440,7 +1440,7 @@ fn hidden_edge_clicks_feed_fillet_before_and_after_opening_the_dialog() {
         let expected = 1000.0 - 10.0 * (1.0 - std::f64::consts::FRAC_PI_4);
         assert!((volume("Target") - expected).abs() < 0.02, "radius-1 fillet on a length-10 edge: {}", volume("Target"));
         assert!((volume("Cover") - 9000.0).abs() < 1e-6, "the cover must stay intact");
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if preselect {
             h.app.session.selection.clear();
             save_hidden_edge_evidence(&h, "hidden-edge-fillet");
@@ -1449,7 +1449,7 @@ fn hidden_edge_clicks_feed_fillet_before_and_after_opening_the_dialog() {
 }
 
 /// Optional real viewport captures for local review, using the same GPU pipeline as the app.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn save_hidden_edge_evidence(h: &Harness, name: &str) {
     let Ok(dir) = std::env::var("SOLIDCRAFT_HIDDEN_EDGE_EVIDENCE") else { return };
     let size = 768;

@@ -21,7 +21,7 @@ pub fn available_memory_bytes() -> Option<u64> {
     if let Some(forced) = OVERRIDE.with(Cell::get) {
         return forced;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let Ok(mut system) = sysinfo::System::new() else {
             return None;
@@ -52,7 +52,7 @@ pub fn available_memory_bytes() -> Option<u64> {
             Some(system.available_memory().min(cgroup_free.unwrap_or(u64::MAX)))
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         None
     }

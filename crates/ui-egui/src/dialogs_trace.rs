@@ -213,7 +213,7 @@ fn start(app: &crate::SolveApp, p: &Value, key: &str) -> Tracing {
     #[cfg(test)]
     STARTED.with(|n| n.set(n.get() + 1));
     let tracing = Tracing { key: key.to_string(), answer: Default::default(), stop: Default::default() };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if app.apply_off_thread.is_some() {
         let (scratch, p, answer) = (app.session.scratch_until(tracing.stop.clone()), p.clone(), tracing.answer.clone());
         #[cfg(test)]

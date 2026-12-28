@@ -74,7 +74,7 @@ fn file_stem(name: &str) -> String {
 fn already_there(file: &Path) -> bool {
     let path = file.to_string_lossy();
     solidcraft_io::vfs::exists(&path)
-        || (cfg!(not(target_arch = "wasm32")) && solidcraft_io::vfs::check(&path).is_ok() && std::fs::symlink_metadata(file).is_ok())
+        || (cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) && solidcraft_io::vfs::check(&path).is_ok() && std::fs::symlink_metadata(file).is_ok())
 }
 
 /// The folder new files go in: `folder` when given, else the design's own; refused for a design
@@ -184,7 +184,7 @@ fn split_all(s: &mut Session, p: &Value) -> Result<Value> {
         // (browser storage too), a link there (even a dangling one), or a lookup that fails is
         // left alone.
         let absent = !solidcraft_io::vfs::exists(&path)
-            && (cfg!(target_arch = "wasm32") || matches!(std::fs::symlink_metadata(&file), Err(e) if e.kind() == std::io::ErrorKind::NotFound));
+            && (cfg!(all(target_arch = "wasm32", target_os = "unknown")) || matches!(std::fs::symlink_metadata(&file), Err(e) if e.kind() == std::io::ErrorKind::NotFound));
         if absent {
             created.push(file)
         } else {

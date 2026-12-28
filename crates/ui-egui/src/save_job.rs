@@ -217,7 +217,7 @@ pub fn start(app: &mut SolveApp, command: &'static str, mut params: Value) -> bo
     let save_as = params.get("path").and_then(Value::as_str).filter(|_| command == "file.save_as").map(str::to_owned);
     // A save keeps print faces only when the user keeps them (#11512).
     crate::print_face_ui::sync(&mut app.session, &app.preferences);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if app.saving.is_none() && app.file_picker.is_none() && !app.file_load_holds() {
         let mut copy = app.session.scratch();
         // The copy has no file: the command saves to this session's (and names the design after it).
@@ -985,7 +985,7 @@ pub fn start_all(app: &mut SolveApp) -> bool {
     if app.services.persist_design.is_some() {
         return start_all_host(app, targets, skipped, &params);
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let (tx, rx) = std::sync::mpsc::channel();
         let progress = std::sync::Arc::new(solidcraft_engine::doc::progress::Progress::default());
@@ -1029,7 +1029,7 @@ pub fn start_all(app: &mut SolveApp) -> bool {
         }
         false
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let mut saved_paths = Vec::new();
         let mut errors = Vec::new();
@@ -2454,7 +2454,7 @@ mod tests {
         assert_eq!(h.app.status.as_ref().map(|(text, _, error)| (text.as_str(), *error)), Some(("Model cache not saved.", true)));
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn completed_save_for_another_tab_is_not_adopted_by_the_active_design() {
         let mut h = crate::scenario::Harness::new();

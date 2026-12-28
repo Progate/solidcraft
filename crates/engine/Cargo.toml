@@ -190,7 +190,7 @@ rustls = { workspace = true, default-features = false, features = ["ring", "std"
 [target.'cfg(any(target_arch = "x86_64", target_arch = "aarch64"))'.dev-dependencies]
 craft-plugin-wasm = { workspace = true, features = ["test-support"] }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dev-dependencies]
 wat = { workspace = true }
 
 # Most integration tests share one binary, tests/integration.rs, which takes each file in tests/ as

@@ -173,7 +173,7 @@ pub(crate) fn start_open(app: &mut SolveApp, path: String) {
 
 fn start_read(app: &mut SolveApp, command: &str, path: String, destination: Destination) {
     let dropped = app.starting_drop;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let mut copy = app.session.scratch();
         let given = json!({"path": path.clone(), "format": if command.ends_with("dxf") { "dxf" } else { "svg" }, "fit": true});
@@ -360,7 +360,7 @@ fn remeasure(app: &mut SolveApp, p: &mut Place) {
         return;
     }
     let given = json!({"path": p.path, "format": "svg", "dpi": p.dpi, "fit": true});
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let mut copy = app.session.scratch();
         let asked = given.clone();

@@ -398,7 +398,7 @@ fn opened(app: &mut SolveApp, reply: Result<Value, String>, fallback: String) {
 
 /// Run `command` on `copy` on a worker, watched by `progress`; the reply comes on the returned
 /// channel once `hold` returns (which only tests make wait).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn measure_beside(
     mut copy: solidcraft_engine::Session,
     command: &str,
@@ -420,7 +420,7 @@ fn measure_beside(
 }
 
 /// No threads on the web: measured here.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn measure_beside(
     _copy: solidcraft_engine::Session,
     _command: &str,

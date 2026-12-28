@@ -977,7 +977,7 @@ fn class_vertices(gpu: &GpuScene, class: crate::gpu::TriClass) -> Vec<u8> {
     out
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod async_path_host {
     use super::*;
     use solidcraft_engine::render::job;
@@ -1397,7 +1397,7 @@ mod async_path_host {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn opaque_pbr_product_gpu_and_cpu_share_color_and_material_semantics() {
     use solidcraft_engine::render::job::{CancelToken, ImageRequest, ImageTask, TaskPoll};
@@ -1491,7 +1491,7 @@ fn opaque_pbr_product_gpu_and_cpu_share_color_and_material_semantics() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn product_preview_lights_decode_simple_colours_as_the_cpu_image_does() {
     use solidcraft_viewport::StandardView;
@@ -1837,7 +1837,7 @@ fn render_preview_tab_surfaces_preserve_scene_backplates_and_viewport_overrides(
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 /// Exercise the registered GPU host through the UI, including mapped output and glass.
 fn progressive_image_controls_route_to_the_registered_host() {
@@ -2155,7 +2155,7 @@ fn product_material_edits_keep_the_blocks_vertices() {
 /// in no block, every placement has its own palette slot, a colour edit keeps the shared
 /// triangles, and the picture is the one drawn with every copy built (pixel for pixel, but for
 /// a few on edges). Skipped without a GPU adapter for the picture.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn placed_copies_are_drawn_as_instances_of_their_shared_mesh() {
     use solidcraft_viewport::StandardView;
@@ -2219,7 +2219,7 @@ fn placed_copies_are_drawn_as_instances_of_their_shared_mesh() {
 /// A part with a PBR material placed several times is drawn as PBR instances of its shared
 /// mesh, each placement's material read through its palette slot, and the picture is the one
 /// drawn with every copy built. Skipped without a GPU adapter for the picture.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn pbr_placements_are_drawn_as_instances_with_their_material() {
     use solidcraft_viewport::StandardView;
@@ -2895,7 +2895,7 @@ fn image_method_requests_never_fall_back_or_mix_cpu_and_gpu_options() {
     assert!(image_params(&h.app).is_err());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn new_render_setups_use_available_cpu_progressive_without_saving_or_starting() {
     use solidcraft_engine::render::job::{CpuHost, CpuProgressiveOptions};
@@ -2925,7 +2925,7 @@ fn new_render_setups_use_available_cpu_progressive_without_saving_or_starting() 
 }
 
 #[test]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn unsaved_render_defaults_survive_model_edits_and_preserve_local_drafts() {
     use solidcraft_engine::render::job::{CpuHost, CpuProgressiveOptions};
     let mut h = Harness::new();
@@ -2972,7 +2972,7 @@ fn unsaved_render_defaults_survive_model_edits_and_preserve_local_drafts() {
     assert!(h.app.render_workspace.view.raytrace.progressive.is_none());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn first_numeric_edit_persists_the_unsaved_image_route_once_without_saving_navigation() {
     use solidcraft_engine::doc::render_settings::RenderSetup;
@@ -3215,7 +3215,7 @@ fn explicit_fixed_cpu_sampling_survives_method_switches_reselection_and_saved_re
     assert!(h.app.render_workspace.view.job.is_none());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_cpu_controls_check_and_start_the_same_capture_and_keep_it_exportable() {
     use solidcraft_engine::render::job::{CpuHost, Phase};
@@ -5210,7 +5210,7 @@ fn product_preview_exact_payload_preserves_mixed_surfaces_and_refuses_overflow()
     assert!(Arc::ptr_eq(&scene.meshes[0].mesh, &source));
 }
 
-#[cfg(all(not(target_arch = "wasm32"), target_pointer_width = "64"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), target_pointer_width = "64"))]
 #[test]
 fn full_detail_preview_source_can_exceed_legacy_128_mib_without_mesh_reduction() {
     use cad_values::Vec3;
@@ -5393,7 +5393,7 @@ fn missing_linear_master_is_never_reconstructed_from_a_finished_png() {
     assert_eq!(h.app.session.render_job_handle(id).unwrap().frame().unwrap().unwrap().png(), bytes);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod linear_format_choices {
     use super::*;
     use solidcraft_engine::render::job;
@@ -6424,7 +6424,7 @@ fn render_workspace_pick_filter_rejects_invalid_requests_atomically() {
     assert!(h.app.session.undo.is_empty());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn render_workspace_product_pass_draws_only_requested_face_or_body_overlay() {
     let mut app = nav_app(true, "fusion", crate::prefs::OrbitAround::ViewCentre);
@@ -7097,7 +7097,7 @@ fn render_workspace_shots_save_prompt_and_size_dropdown_use_existing_commands() 
     assert_eq!(h.app.session.undo.len(), undo);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn render_workspace_shots_thumbnails_bound_invalidate_and_never_replace_results_or_history() {
     use std::time::{Duration, Instant};
@@ -7587,7 +7587,7 @@ fn auto_opened_image_cancel_returns_to_model_and_preserves_previous_or_explicit_
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 /// Hold a GPU job in preparation to verify the window, shared keys and failure cleanup.
 fn gpu_preparation_shows_shader_warning_then_reports_job_failure() {
@@ -9009,7 +9009,7 @@ fn scene_and_output_section_all_shots_use_pointer_queue_actions_and_keep_saved_c
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn all_shots_batch_waits_for_live_cleanup_and_keeps_the_captured_current_settings() {
     let Some(mut h) = live_cpu_fixture() else { return };
@@ -9077,7 +9077,7 @@ fn render_results_batch_output_footer_only_starts_on_click_and_cancel_drops_wait
     assert_eq!(before, (h.app.session.undo.len(), h.app.session.redo.len(), h.app.session.revision));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn live_cpu_fixture() -> Option<Harness> {
     use solidcraft_engine::render::job::{CpuHost, CpuProgressiveOptions};
     let mut h = Harness::new();
@@ -9095,7 +9095,7 @@ fn live_cpu_fixture() -> Option<Harness> {
     Some(h)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn wait_live_complete(h: &mut Harness, now: f64) -> serde_json::Value {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
     loop {
@@ -9110,7 +9110,7 @@ fn wait_live_complete(h: &mut Harness, now: f64) -> serde_json::Value {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn automatic_live_cpu_pixels_refresh_without_replacing_final_export_or_saved_settings() {
     use solidcraft_engine::render::job::{JobId, Phase};
@@ -9172,7 +9172,7 @@ fn automatic_live_cpu_pixels_refresh_without_replacing_final_export_or_saved_set
     assert_eq!(h.app.session.render_retained_results().unwrap().len(), 1);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn live_navigation_shows_the_model_until_pixels_match_the_camera() {
     let Some(mut h) = live_cpu_fixture() else { return };
@@ -9201,7 +9201,7 @@ fn live_navigation_shows_the_model_until_pixels_match_the_camera() {
     assert!(!live::has_picture(&h.app));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn live_navigation_uses_the_shaded_preview_with_custom_environment_lighting() {
     let Some(mut h) = live_cpu_fixture() else { return };
@@ -9229,7 +9229,7 @@ fn live_navigation_uses_the_shaded_preview_with_custom_environment_lighting() {
         if solidcraft_viewport_egui::picture(&cb.callback).is_some_and(|p| p.kind == solidcraft_viewport_egui::PictureKind::Viewport))));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn returning_to_model_preview_clears_live_pixels_and_resumes_only_on_request() {
     use solidcraft_engine::render::job::{JobId, Phase};
@@ -9294,7 +9294,7 @@ fn returning_to_model_preview_clears_live_pixels_and_resumes_only_on_request() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn returning_to_model_preview_drains_a_pending_live_capture_without_displaying_it() {
     let Some(mut h) = live_cpu_fixture() else { return };
@@ -9317,7 +9317,7 @@ fn returning_to_model_preview_drains_a_pending_live_capture_without_displaying_i
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn cancelled_first_manual_cpu_checkpoint_resumes_live_without_retaining_or_exporting_it() {
     use solidcraft_engine::render::job::Phase;
@@ -9357,7 +9357,7 @@ fn cancelled_first_manual_cpu_checkpoint_resumes_live_without_retaining_or_expor
     assert_eq!((h.app.session.undo.len(), h.app.session.redo.len()), history);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn live_edits_coalesce_and_pause_drains_late_capture_without_document_or_result_changes() {
     let Some(mut h) = live_cpu_fixture() else { return };
@@ -9398,7 +9398,7 @@ fn live_edits_coalesce_and_pause_drains_late_capture_without_document_or_result_
     assert_eq!(h.app.session.render_job_host().unwrap().admitted_bytes(), 0);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn current_live_pixels_use_only_the_depth_correct_feedback_callback_and_stale_pixels_have_none() {
     let Some(mut h) = live_cpu_fixture() else { return };
@@ -9458,7 +9458,7 @@ fn current_live_pixels_use_only_the_depth_correct_feedback_callback_and_stale_pi
     assert_eq!(count(&stale.shapes), (0, 0), "old-camera pixels cannot receive current-camera target feedback");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn live_image_target_outlines_keep_new_material_and_lighting_visible_without_clearing_selection() {
     use cad_values::Vec3;
@@ -9519,7 +9519,7 @@ fn live_image_target_outlines_keep_new_material_and_lighting_visible_without_cle
     assert!(!crate::viewport::build_highlight(&h.app).merged().tris.is_empty(), "Design keeps its existing selected face fill");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn live_image_imported_mesh_keeps_selected_and_hovered_face_and_body_feedback() {
     use cad_values::Vec3;
@@ -9769,7 +9769,7 @@ fn live_image_imported_mesh_keeps_selected_and_hovered_face_and_body_feedback() 
     assert!(missing_pixels.is_empty(), "live-image reference mesh feedback never reached displayed pixels: {missing_pixels:?}");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn live_capture_aspect_matches_product_navigation_and_frame_without_changing_output_size() {
     let Some(mut h) = live_cpu_fixture() else { return };
@@ -9815,7 +9815,7 @@ fn live_capture_aspect_matches_product_navigation_and_frame_without_changing_out
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn final_image_waits_for_live_capture_cleanup_and_keeps_the_click_time_request() {
     let Some(mut h) = live_cpu_fixture() else { return };
@@ -9849,7 +9849,7 @@ fn final_image_waits_for_live_capture_cleanup_and_keeps_the_click_time_request()
     let _ = handle.cancel();
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn waiting_final_can_be_cancelled_and_refuses_changed_source_instead_of_rendering_a_new_scene() {
     for changed in [false, true] {
@@ -9886,7 +9886,7 @@ fn waiting_final_can_be_cancelled_and_refuses_changed_source_instead_of_renderin
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn fixed_cpu_live_sampling_is_a_separate_progressive_copy_and_inspection_does_not_launch_it() {
     let Some(mut h) = live_cpu_fixture() else { return };
@@ -9908,7 +9908,7 @@ fn fixed_cpu_live_sampling_is_a_separate_progressive_copy_and_inspection_does_no
     assert_eq!(h.app.render_workspace.view.raytrace.primary_samples, 4);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn fixed_cpu_live_reflection_attempts_use_the_film_without_changing_final_sampling() {
     use solidcraft_engine::render::job::ReflectionMode;
@@ -9939,7 +9939,7 @@ fn fixed_cpu_live_reflection_attempts_use_the_film_without_changing_final_sampli
     assert!(h.app.session.doc.render.setups.is_empty());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn new_document_final_keeps_the_old_live_capture_cleanup_barrier() {
     let Some(mut h) = live_cpu_fixture() else { return };
@@ -10115,7 +10115,7 @@ fn cpu_gradient_backdrop_and_retained_master_controls_preserve_the_cpu_method() 
     assert!(h.app.render_workspace.view.job.is_none());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_cpu_output_ui_capture_keeps_common_effects_and_exports_its_actual_raw_master() {
     use solidcraft_engine::render::job::{JobId, Phase};
@@ -10477,7 +10477,7 @@ fn cpu_fixed_lens_intent_requires_explicit_progressive_adoption_and_zero_can_be_
     assert_eq!(h.app.cam.fov, 0.0, "removing a lens never navigates or saves the current camera");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn fresh_cpu_default_frame_perspective_then_first_dof_edit_saves_visible_job_once_offline() {
     use egui::{Event, Modifiers, PointerButton};
@@ -10556,7 +10556,7 @@ fn fresh_cpu_default_frame_perspective_then_first_dof_edit_saves_visible_job_onc
     assert_eq!(h.app.cam, camera);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn clicked_cpu_alpha_saves_reopens_and_exports_exact_straight_png_with_unchanged_raw_master() {
     use solidcraft_engine::doc::render_settings::RenderJob;
@@ -10761,17 +10761,17 @@ fn cpu_common_glass_controls_preserve_unsupported_effects_and_all_cpu_options() 
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn clicked_cpu_glass_render_save_reopen_hydrates_and_previews_edits_without_changing_mass() {
     cpu_glass_ui_save_reopen_workflow(false);
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn clicked_cpu_general_closed_glass_path_render_save_reopen_keeps_geometry_mass_and_reviewed_numbers() {
     cpu_glass_ui_save_reopen_workflow(true);
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn cpu_glass_ui_save_reopen_workflow(general: bool) {
     use solidcraft_engine::render::job::{CpuHost, Phase};
     let mut h = Harness::new();
@@ -10987,7 +10987,7 @@ fn saved_zero_thickness_glass_hydration_never_creates_a_prospective_edit_on_pain
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn cold_saved_cpu_lens_hydrates_its_camera_and_render_reentry_preserves_the_dirty_render_view() {
     use solidcraft_engine::render::job::{CpuHost, CpuProgressiveOptions, ThinLens};
@@ -11096,7 +11096,7 @@ fn live_source_labels_use_captured_executor_names_instead_of_the_selected_method
     assert_eq!(live::source_text(&h.app, "test-image-executor", false), expected, "unrecognised captures cannot claim CPU or GPU transport");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn live_source_badge_follows_real_pixels_and_its_settings_gear_opens_output_without_editing() {
     fn draw(h: &mut Harness, events: Vec<egui::Event>, width: f32) -> Vec<egui::epaint::ClippedShape> {
@@ -11357,7 +11357,7 @@ fn cpu_path_adoption_keeps_fixed_and_selected_optical_intent_when_unsupported() 
     assert!(Arc::ptr_eq(&document, &h.app.session.doc));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn inspector_focus_never_changes_the_saved_output_camera_live_aspect_or_normalized_picking_frame() {
     use solidcraft_engine::render::job::{CpuProgressiveOptions, ThinLens};
@@ -11476,7 +11476,7 @@ fn rendered_output_frame_ignores_transient_guides_but_legacy_keeps_its_contextua
     assert_eq!((h.app.session.undo.len(), h.app.session.redo.len()), history);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn live_framing_rounds_unrepresentable_coprime_sizes_within_the_same_ceiling_and_refuses_invalid_authored_size() {
     let Some(mut h) = live_cpu_fixture() else { return };
@@ -12454,7 +12454,7 @@ fn light_stage_describes_world_coordinates_without_inert_frame_settings_or_edits
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn cpu_subsurface_real_glass_pointer_enable_render_save_undo_and_cold_hydration_keep_optical_intent() {
     use solidcraft_engine::render::job::{CpuHost, Integrator, Phase};
@@ -12939,7 +12939,7 @@ fn cpu_volume_editor_fixture(path: bool, extinction: Option<f64>) -> Harness {
     h
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn cpu_atmosphere_pointer_fields_preserve_saved_camera_and_roundtrip_with_one_undo_each() {
     use solidcraft_engine::doc::render_settings::RenderJob;
@@ -13119,7 +13119,7 @@ fn authored_atmosphere_method_switch_is_explicit_atomic_and_preserves_common_lig
     assert_eq!(h.app.session.undo.len(), undo + 2);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn clicked_cpu_atmosphere_start_captures_saved_box_and_reopens_identical_png_and_linear_master() {
     use solidcraft_engine::render::job::{CpuHost, Phase};
@@ -13389,7 +13389,7 @@ fn atmosphere_and_celestial_pointer_adoption_is_one_transaction_with_complete_co
     assert_eq!(history, (cold.app.session.revision, cold.app.session.undo.len(), cold.app.session.redo.len()));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn clicked_cpu_atmosphere_sun_sky_start_and_cold_saved_capture_keep_identical_png_and_raw_master() {
     use solidcraft_engine::doc::render_settings::RenderJob;
@@ -13504,7 +13504,7 @@ fn celestial_and_volume_conversion_does_not_reactivate_a_dormant_sun_in_a_disabl
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn native_preparation_fixture(
     disconnect_retirement: bool,
 ) -> (Harness, solidcraft_engine::render::job::CpuHost, std::sync::mpsc::SyncSender<()>, std::sync::mpsc::Receiver<bool>, std::sync::mpsc::Receiver<()>)
@@ -13533,7 +13533,7 @@ fn native_preparation_fixture(
     (h, host, gate, ready_receiver, retired_receiver)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn native_preparation_wait(h: &mut Harness) {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
     while prepare::busy(&h.app) {
@@ -13543,13 +13543,13 @@ fn native_preparation_wait(h: &mut Harness) {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn native_preparation_start_worker(h: &mut Harness, ready: &std::sync::mpsc::Receiver<bool>) {
     prepare::tick(&mut h.app, &h.ctx);
     assert!(ready.recv_timeout(std::time::Duration::from_secs(30)).unwrap(), "the real capsule must be proved before the deterministic delay");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_check_defers_original_control_reply_until_worker_releases_real_capture() {
     use crate::control::ControlRequest;
@@ -13591,7 +13591,7 @@ fn native_check_defers_original_control_reply_until_worker_releases_real_capture
     assert_eq!((h.app.session.revision, h.app.session.undo.len(), h.app.session.redo.len()), history);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_render_commits_only_real_registry_identity_and_retirement_does_not_cancel_it() {
     use solidcraft_engine::render::job::Phase;
@@ -13631,7 +13631,7 @@ fn native_render_commits_only_real_registry_identity_and_retirement_does_not_can
     assert_eq!(host.admitted_bytes(), 0, "normal app teardown releases real retained ownership");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_preparation_rejects_changed_sources_and_keeps_capture_until_worker_ack() {
     use crate::control::ControlRequest;
@@ -13686,7 +13686,7 @@ fn native_preparation_rejects_changed_sources_and_keeps_capture_until_worker_ack
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_preparation_actual_cancel_keeps_billed_owner_until_worker_cleanup() {
     let (mut h, host, gate, ready, retired) = native_preparation_fixture(false);
@@ -13709,7 +13709,7 @@ fn native_preparation_actual_cancel_keeps_billed_owner_until_worker_cleanup() {
     assert!(ribbon::action_ready(&h.app, "render.start").is_ok());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_preparation_disconnected_retirement_holds_unavailable_owner_across_document_reset() {
     use crate::control::ControlRequest;
@@ -13743,7 +13743,7 @@ fn native_preparation_disconnected_retirement_holds_unavailable_owner_across_doc
     assert_eq!(host.admitted_bytes(), 0, "true app teardown runs ordinary destructors");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_preparation_window_drop_returns_undelivered_capture_to_its_same_worker() {
     let (mut h, host, gate, ready, retired) = native_preparation_fixture(false);
@@ -13758,7 +13758,7 @@ fn native_preparation_window_drop_returns_undelivered_capture_to_its_same_worker
     assert_eq!(host.admitted_bytes(), 0, "closed ready receiver destroys the returned capsule on its original worker");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_preparation_keeps_request_vfs_scope_on_proof_and_window_commit() {
     use crate::control::ControlRequest;
@@ -13793,7 +13793,7 @@ fn native_preparation_keeps_request_vfs_scope_on_proof_and_window_commit() {
     assert_eq!(host.admitted_bytes(), 0);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_control_does_not_synchronously_hide_render_preparation_inside_engine_batch() {
     use crate::control::ControlRequest;
@@ -13821,7 +13821,7 @@ fn native_control_does_not_synchronously_hide_render_preparation_inside_engine_b
     assert_eq!(host.admitted_bytes(), 0);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_preparation_failed_input_delivery_retains_source_until_true_teardown() {
     let (mut h, host, _gate, _ready, _retired) = native_preparation_fixture(false);
@@ -13845,7 +13845,7 @@ fn native_preparation_failed_input_delivery_retains_source_until_true_teardown()
     assert!(model.upgrade().is_none());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn headless_render_checks_retain_the_existing_strict_synchronous_api() {
     let (mut h, host, _gate, ready, _retired) = native_preparation_fixture(false);
@@ -13859,7 +13859,7 @@ fn headless_render_checks_retain_the_existing_strict_synchronous_api() {
     assert!(h.app.render_workspace.view.job.is_none());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn native_batch_fixture(
     disconnect: bool,
 ) -> (
@@ -13884,7 +13884,7 @@ fn native_batch_fixture(
     (h, host, gate, ready, retired, [first, second])
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn native_batch_wait(h: &mut Harness, predicate: impl Fn(&SolveApp) -> bool) {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
     loop {
@@ -13897,7 +13897,7 @@ fn native_batch_wait(h: &mut Harness, predicate: impl Fn(&SolveApp) -> bool) {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn native_batch_ready(h: &mut Harness, ready: &std::sync::mpsc::Receiver<bool>) {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
     loop {
@@ -13915,7 +13915,7 @@ fn native_batch_ready(h: &mut Harness, ready: &std::sync::mpsc::Receiver<bool>) 
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn native_batch_reply(h: &mut Harness, reply: &std::sync::mpsc::Receiver<serde_json::Value>) -> serde_json::Value {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
     loop {
@@ -13932,7 +13932,7 @@ fn native_batch_reply(h: &mut Harness, reply: &std::sync::mpsc::Receiver<serde_j
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn native_batch_complete(host: &solidcraft_engine::render::job::CpuHost, job: &solidcraft_engine::render::job::JobHandle) {
     for _ in 0..10_000 {
         if job.status().unwrap().progress.phase.terminal() {
@@ -13943,7 +13943,7 @@ fn native_batch_complete(host: &solidcraft_engine::render::job::CpuHost, job: &s
     assert_eq!(job.status().unwrap().progress.phase, solidcraft_engine::render::job::Phase::Completed);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_batch_defers_first_reply_then_uses_one_common_request_and_each_exact_saved_camera() {
     use crate::control::ControlRequest;
@@ -14004,7 +14004,7 @@ fn native_batch_defers_first_reply_then_uses_one_common_request_and_each_exact_s
     assert_eq!(host.admitted_bytes(), 0);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_batch_scene_all_shots_pointer_prepares_without_submitting_during_paint() {
     let (mut h, host, gate, ready, retired, _) = native_batch_fixture(false);
@@ -14031,7 +14031,7 @@ fn native_batch_scene_all_shots_pointer_prepares_without_submitting_during_paint
     assert_eq!((h.app.session.undo.len(), h.app.session.redo.len()), history);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_batch_control_cancel_before_first_job_is_truthful_and_waits_for_cleanup() {
     use crate::control::ControlRequest;
@@ -14065,7 +14065,7 @@ fn native_batch_control_cancel_before_first_job_is_truthful_and_waits_for_cleanu
     assert_eq!(h.app.cam, camera);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_batch_finishes_in_exact_inactive_owner_and_close_cancels_its_claim_without_adoption() {
     use crate::control::ControlRequest;
@@ -14112,7 +14112,7 @@ fn native_batch_finishes_in_exact_inactive_owner_and_close_cancels_its_claim_wit
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_batch_plan_credit_releases_only_after_background_plan_retirement() {
     use crate::control::ControlRequest;
@@ -14141,7 +14141,7 @@ fn native_batch_plan_credit_releases_only_after_background_plan_retirement() {
     assert_eq!(host.admitted_bytes(), 0);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_batch_and_individual_check_share_one_preparation_lane_without_deadlock() {
     use crate::control::ControlRequest;
@@ -14186,7 +14186,7 @@ fn native_batch_and_individual_check_share_one_preparation_lane_without_deadlock
     assert_eq!(host.admitted_bytes(), 0);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn native_batch_probe(h: &mut Harness, ready: &std::sync::mpsc::Receiver<bool>) -> bool {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
     loop {
@@ -14204,7 +14204,7 @@ fn native_batch_probe(h: &mut Harness, ready: &std::sync::mpsc::Receiver<bool>) 
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_batch_replacement_keeps_first_priority_and_cancels_old_epoch_only_after_successful_proof() {
     use crate::control::ControlRequest;
@@ -14289,7 +14289,7 @@ fn native_batch_replacement_keeps_first_priority_and_cancels_old_epoch_only_afte
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_batch_document_close_drains_first_proof_and_raw_replacement_without_minting_either() {
     use crate::control::ControlRequest;
@@ -14325,7 +14325,7 @@ fn native_batch_document_close_drains_first_proof_and_raw_replacement_without_mi
     assert_eq!((h.app.session.revision, h.app.session.undo.len(), h.app.session.redo.len()), history);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_batch_disconnected_retirement_holds_credit_and_never_cleanup_cancels_a_committed_job() {
     use crate::control::ControlRequest;
@@ -14358,7 +14358,7 @@ fn native_batch_disconnected_retirement_holds_credit_and_never_cleanup_cancels_a
     assert_eq!(host.admitted_bytes(), 0, "only true app teardown runs the unavailable owners' destructors");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_batch_no_job_cancel_preserves_schema_scope_and_embedding_host_refusals() {
     use crate::control::ControlRequest;
@@ -14395,7 +14395,7 @@ fn native_batch_no_job_cancel_preserves_schema_scope_and_embedding_host_refusals
     assert_eq!(host.admitted_bytes(), 0);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_batch_fixed_owner_slots_include_closed_documents_until_retirement() {
     use crate::control::ControlRequest;
@@ -14990,7 +14990,7 @@ fn render_displayed_receipt_tracks_actual_cooperative_preview_then_final_without
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn render_displayed_receipt_uses_the_immutable_live_texture_source_not_the_current_selected_job() {
     let Some(mut h) = live_cpu_fixture() else { return };
@@ -16316,7 +16316,7 @@ fn advanced_glass_pointer_edit_keeps_saved_dispersion_film_and_independent_optic
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn advanced_glass_live_request_host(h: &mut Harness, method: ImageMethod) -> bool {
     use solidcraft_engine::render::{RenderFeature, job};
     if method == ImageMethod::CpuRaytrace {
@@ -16350,7 +16350,7 @@ fn advanced_glass_live_request_host(h: &mut Harness, method: ImageMethod) -> boo
     true
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn caustic_quality_survives_cpu_gpu_ui_save_load_and_changes_the_paused_live_request_identity() {
     use solidcraft_engine::render::job::CausticOptions;
@@ -16764,7 +16764,7 @@ fn render_quality_widgets_preserve_legacy_samples_and_bound_new_pointer_selectio
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn render_quality_cpu_worker_controls_and_8k_supersampling_are_saved_ui_choices() {
     let mut cpu = render_quality_controls_fixture(ImageMethod::CpuRaytrace, 8);
@@ -16818,7 +16818,7 @@ fn render_quality_cpu_worker_controls_and_8k_supersampling_are_saved_ui_choices(
     assert_eq!((gpu.app.render_workspace.view.draft.width, gpu.app.render_workspace.view.draft.height), (7680, 4320));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn render_quality_denoise_mask_displays_categorical_receipt_exports_and_returns_to_image() {
     use solidcraft_engine::render::job::{CpuHost, Phase};

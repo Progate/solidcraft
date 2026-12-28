@@ -132,27 +132,27 @@ pub fn build(
     log_uncaptured_errors(&rs.device, report);
     // The evaluation shader compiles beside the window, which does not wait for it: on D3D12 it
     // takes seconds, most of the start (#4860). Bodies are built on the CPU until it is ready.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let later = gpu_meshing
         .then(|| solidcraft_viewport_gpu::view::TessLater::start(&rs.adapter, &rs.device, &rs.queue, solidcraft_viewport_gpu::SHADER, force_cpu));
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let tess = if gpu_meshing {
         solidcraft_viewport_gpu::view::tessellation(&rs.adapter, &rs.device, &rs.queue, solidcraft_viewport_gpu::SHADER, force_cpu)
     } else {
         None
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let tess = None;
     let (scene, window) = (GpuTarget { tess: tess.is_some(), ..scene }, GpuTarget { tess: tess.is_some(), ..window });
     #[allow(unused_mut)] // Only native hosts hand the renderer a later evaluation.
     let mut res = Renderer::with_window_target(&rs.device, scene, window, tess);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let ready = later.map(|later| {
         let ready = later.ready();
         res.tessellate_later(later);
         ready
     });
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let ready = None;
     // What the renderer can do (order-independent transparency), not only what was asked for.
     let target = res.target();
@@ -170,7 +170,7 @@ pub fn adopt(rs: &egui_wgpu::RenderState, built: Built) -> (GpuTarget, DrawStats
 
 /// For a host about to end the process: wait up to `within` for the GPU plan evaluation still
 /// compiling, if any; whether it has ended. A driver's compile cut off can crash it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn finish_tessellation(rs: &egui_wgpu::RenderState, within: std::time::Duration) -> bool {
     // The renderer is not kept locked while this waits.
     let later = rs.renderer.write().callback_resources.get_mut::<Renderer>().and_then(Renderer::take_tessellation);

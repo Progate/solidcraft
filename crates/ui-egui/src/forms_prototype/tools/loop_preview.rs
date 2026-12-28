@@ -5,7 +5,7 @@ type Curves = Vec<Vec<Vec3>>;
 type Command = Result<solidcraft_engine::ComputedCommands, String>;
 type Geometry = Result<Curves, String>;
 /// How long the position on a refined Form's edge holds still before its preview starts (seconds): one takes seconds.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const REST_SECONDS: f64 = 0.15;
 
 pub(super) fn unavailable(app: &SolveApp) -> Option<&'static str> {
@@ -64,13 +64,13 @@ pub(super) struct State {
     pending: Option<Pending>,
     ready: Option<(Key, Geometry, Option<[f64; 2]>)>,
     waiting: bool,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     since: f64,
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     worker_gate: Arc<std::sync::atomic::AtomicBool>,
 }
 
-#[cfg(all(not(test), not(target_arch = "wasm32")))]
+#[cfg(all(not(test), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn worker_gate() -> Arc<std::sync::atomic::AtomicBool> {
     static ACTIVE: std::sync::OnceLock<Arc<std::sync::atomic::AtomicBool>> = std::sync::OnceLock::new();
     ACTIVE.get_or_init(Default::default).clone()
@@ -181,9 +181,9 @@ pub(super) fn hover(app: &mut SolveApp, ctx: &egui::Context, seed: Seed) {
     let state = &mut app.forms_prototype.tools.loop_preview;
     let changed = state.desired.as_ref() != Some(&desired);
     state.desired = Some(desired.clone());
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let now = ctx.input(|i| i.time);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if changed {
         state.since = now;
     }
@@ -206,7 +206,7 @@ pub(super) fn hover(app: &mut SolveApp, ctx: &egui::Context, seed: Seed) {
         }
         return;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if app.forms_prototype.tools.loop_preview.pending.is_none() {
         let rest = app.forms_prototype.tools.loop_preview.since + REST_SECONDS - now;
         let refined = app.session.forms_prototype.as_ref().is_some_and(|form| form.hierarchy.is_some());
@@ -222,7 +222,7 @@ pub(super) fn hover(app: &mut SolveApp, ctx: &egui::Context, seed: Seed) {
     }
 }
 
-#[cfg(any(not(target_arch = "wasm32"), test))]
+#[cfg(any(not(all(target_arch = "wasm32", target_os = "unknown")), test))]
 fn compute(copy: solidcraft_engine::Session, parameters: serde_json::Value, stopped: &str) -> (Geometry, Command) {
     let prepared = copy.compute_commands(&[("form.prototype.insert_loop".into(), parameters)], None);
     match prepared {
@@ -256,7 +256,7 @@ fn compute(copy: solidcraft_engine::Session, parameters: serde_json::Value, stop
 }
 /// A plain split moves the surface, so measure the cut on the result. The kernel finds the cut on its cage edge and
 /// measures the chords.
-#[cfg(any(not(target_arch = "wasm32"), test))]
+#[cfg(any(not(all(target_arch = "wasm32", target_os = "unknown")), test))]
 fn measure(command: &Command, seed: Seed) -> Option<[f64; 2]> {
     use solidcraft_kernel::{api::record::brep::Curve, curves::arc_length, form_maths::segment_proximity};
     let (Seed::Edge([low, high], fraction), Ok(prepared)) = (seed, command) else { return None };
@@ -279,7 +279,7 @@ fn measure(command: &Command, seed: Seed) -> Option<[f64; 2]> {
     let from = |end| length(end, cut).or_else(|| at(1.0 - fraction).and_then(|other| Some(length(end, other)? + length(other, cut)?)));
     Some([from(low)?, from(high)?])
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn start(app: &mut SolveApp, ctx: &egui::Context, key: Key) {
     #[cfg(test)]
     let gate = app.forms_prototype.tools.loop_preview.worker_gate.clone();
@@ -309,7 +309,7 @@ fn start(app: &mut SolveApp, ctx: &egui::Context, key: Key) {
     }
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(super) fn occupy_worker_for_test(app: &SolveApp) -> Option<finish::WorkerPermit> {
     finish::WorkerPermit::acquire(app.forms_prototype.tools.loop_preview.worker_gate.clone())
 }
@@ -361,14 +361,14 @@ pub(super) fn has_pending_for_test(app: &SolveApp) -> bool {
     app.forms_prototype.tools.loop_preview.pending.is_some()
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 /// Tests: wait for the loop's preview (see [`crate::forms_prototype::wait_for_workers`]).
 pub(in crate::forms_prototype) fn wait_for_worker(app: &mut SolveApp) {
     if let Some(pending) = app.forms_prototype.tools.loop_preview.pending.as_mut().filter(|pending| !pending.finished) {
         crate::forms_prototype::wait_for_answer(&mut pending.geometry);
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(in crate::forms_prototype) fn in_flight(app: &SolveApp) -> bool {
     let state = &app.forms_prototype.tools.loop_preview;
     state.waiting || state.pending.as_ref().is_some_and(|pending| !pending.finished)

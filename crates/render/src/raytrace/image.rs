@@ -175,11 +175,11 @@ pub fn admit(scene: &ProductScene, request: &ImageRequest, options: &RaytraceOpt
 }
 
 fn selected_workers(options: &RaytraceOptions) -> u16 {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         parallel::worker_count(options)
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = options;
         1
@@ -195,11 +195,11 @@ fn admit_layout_with_workers(scene: &ProductScene, request: &ImageRequest, optio
     if !(1..=job::MAX_CPU_THREADS).contains(&workers) {
         return Err(JobError::new(ErrorCode::InvalidRequest, "CPU worker admission requires 1..64 workers"));
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if options.threads != 0 && options.threads != workers {
         return Err(JobError::new(ErrorCode::InvalidRequest, "CPU worker admission differs from the explicit selection"));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     if workers != 1 || options.threads > 1 {
         return Err(JobError::new(
             ErrorCode::HostUnavailable,
@@ -442,9 +442,9 @@ fn admit_layout_with_workers(scene: &ProductScene, request: &ImageRequest, optio
         0
     };
     let caustics_bytes = options.caustics.map_or(Ok(0), caustics::Task::required_bytes)?;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let parallel_bytes = parallel::Pool::required_bytes(options, request.textures.is_some(), workers)?;
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let parallel_bytes = 0;
     let extra = BvhBuilder::required_bytes(n, n, limits(options.budget))
         .map_err(error)?
@@ -687,12 +687,12 @@ mod transport;
 use transport::TransportContext;
 #[path = "image_direct.rs"]
 mod direct;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[path = "image_parallel.rs"]
 mod parallel;
 
 pub struct ImageTask {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     parallel: Vec<parallel::Pool>,
     denoise_diagnostics: Option<job::DenoiseDiagnostics>,
     denoise_mask: Option<Vec<u8>>,
@@ -1009,7 +1009,7 @@ impl ImageTask {
             caustics.push(caustics::Task::new(options)?);
         }
         Ok(Self {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             parallel: Vec::new(),
             denoise_diagnostics: None,
             denoise_mask: None,
@@ -1301,7 +1301,7 @@ impl ImageTask {
 
     fn release_completed_work(&mut self) -> job::Result<()> {
         self.done = true;
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.parallel = Vec::new();
         }
@@ -1494,14 +1494,14 @@ impl ImageTask {
                     !map.ready() || (self.pixel == 0 && self.progressive.as_ref().is_some_and(|p| map.refresh_due(p.film.samples())))
                 })
             {
-                #[cfg(not(target_arch = "wasm32"))]
+                #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                 let parallel_photons = parallel::admitted_workers(&self.admission)? > 1
                     && self.caustics.first().is_some_and(|map| map.parallel_ready() && map.parallel_sources(self))
                     && !self.scene.meshes.is_empty();
-                #[cfg(target_arch = "wasm32")]
+                #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
                 let parallel_photons = false;
                 if parallel_photons {
-                    #[cfg(not(target_arch = "wasm32"))]
+                    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                     parallel::photons(self)?;
                 } else {
                     caustics::step(self)?;
@@ -1550,12 +1550,12 @@ impl ImageTask {
                     )?;
                     self.pixel += 1;
                 } else {
-                    #[cfg(not(target_arch = "wasm32"))]
+                    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                     let parallel_camera = parallel::admitted_workers(&self.admission)? > 1;
-                    #[cfg(target_arch = "wasm32")]
+                    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
                     let parallel_camera = false;
                     if parallel_camera {
-                        #[cfg(not(target_arch = "wasm32"))]
+                        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                         parallel::camera(self)?;
                     } else if self.options.path.is_some() {
                         indirect_image::step(self)?;

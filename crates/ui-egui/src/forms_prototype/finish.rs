@@ -1,27 +1,27 @@
 //! Prepare expensive Form commands away from the native window thread.
 use super::*;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) struct WorkerPermit(std::sync::Arc<std::sync::atomic::AtomicBool>);
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl WorkerPermit {
     pub(super) fn acquire(gate: std::sync::Arc<std::sync::atomic::AtomicBool>) -> Option<Self> {
         use std::sync::atomic::Ordering;
         gate.compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire).ok().map(|_| Self(gate))
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Drop for WorkerPermit {
     fn drop(&mut self) {
         self.0.store(false, std::sync::atomic::Ordering::Release);
     }
 }
-#[cfg(all(not(test), not(target_arch = "wasm32")))]
+#[cfg(all(not(test), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn worker_gate() -> std::sync::Arc<std::sync::atomic::AtomicBool> {
     static ACTIVE: std::sync::OnceLock<std::sync::Arc<std::sync::atomic::AtomicBool>> = std::sync::OnceLock::new();
     ACTIVE.get_or_init(Default::default).clone()
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn permit(_app: &SolveApp) -> Option<WorkerPermit> {
     #[cfg(test)]
     let gate = _app.forms_prototype.finish_worker_gate.clone();
@@ -61,7 +61,7 @@ pub(super) fn command(app: &mut SolveApp, ctx: &egui::Context, id: &'static str,
         return;
     }
     app.status = None;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(form) = &app.session.forms_prototype {
         // The worker owns this permit. Editor cancellation may discard its
         // receiver, but cannot release capacity or trigger another scratch copy.
@@ -164,7 +164,7 @@ pub(super) fn flush_for_test(app: &mut SolveApp) -> Result<(), String> {
     tick(app);
     Ok(())
 }
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 /// Tests: wait for the Form command on its worker (see [`super::wait_for_workers`]).
 pub(super) fn wait_for_worker(app: &mut SolveApp) {
     if let Some(pending) = app.forms_prototype.pending.as_mut() {
@@ -175,7 +175,7 @@ pub(super) fn wait_for_worker(app: &mut SolveApp) {
 mod tests {
     use super::*;
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn form_command_capacity_survives_receiver_drop_and_editor_reset() {
         let mut app = SolveApp::new(Default::default(), Default::default());
@@ -238,7 +238,7 @@ mod tests {
         assert_eq!(app.session.forms_prototype.as_ref().unwrap().inspect()["undo"], 1);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn form_command_permit_releases_when_a_worker_unwinds_or_a_spawn_closure_is_dropped() {
         let gate = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
@@ -257,7 +257,7 @@ mod tests {
         assert!(WorkerPermit::acquire(gate).is_some());
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn discarded_numeric_extrusion_worker_cannot_change_source_selection_or_pivot() {
         let mut app = SolveApp::new(Default::default(), Default::default());
@@ -287,7 +287,7 @@ mod tests {
         assert_eq!(app.forms_prototype.pivot, pivot);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn numeric_extrusion_worker_rejects_changed_document_even_with_the_same_form_revision() {
         let mut app = SolveApp::new(Default::default(), Default::default());
@@ -315,7 +315,7 @@ mod tests {
         assert_eq!(app.forms_prototype.selected, selected);
         assert_eq!(app.forms_prototype.pivot, pivot);
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn deferred_exact_insertion_waits_for_all_clicks_then_accepts_one_worker_checkpoint() {
         let mut app = SolveApp::new(Default::default(), Default::default());
@@ -417,7 +417,7 @@ mod tests {
         assert_eq!(app.session.forms_prototype.as_ref().unwrap().finish_options.tolerance.as_deref(), Some("0.02 mm"));
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn dimension_worker_preserves_the_live_editor_and_refuses_stale_results() {
         for stale in [false, true] {

@@ -67,7 +67,7 @@ impl FileStamp {
 /// The stamp of the file at `path` now (`None`: it doesn't exist or can't be read; always `None`
 /// in the browser). A symbolic link is followed, as a save follows it.
 pub fn stamp(path: &str) -> Option<FileStamp> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return None;
     }
     FileStamp::from_metadata(&std::fs::metadata(path).ok()?)
@@ -76,7 +76,7 @@ pub fn stamp(path: &str) -> Option<FileStamp> {
 /// The file at `path` is not the one stamped `known`: something else wrote it since. A file that
 /// is gone counts as unchanged (saving puts it back and replaces nobody's work).
 pub fn changed_since(path: &str, known: &FileStamp) -> bool {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return false;
     }
     let meta = match std::fs::metadata(path) {
@@ -106,7 +106,7 @@ pub fn lock_path(path: &Path) -> PathBuf {
 
 /// Seconds since the Unix epoch (0 in the browser, which keeps no lock files).
 pub fn now_secs() -> u64 {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return 0;
     }
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
@@ -330,9 +330,9 @@ impl Lock {
 
 /// The computer's name ("this computer" when it has none).
 pub fn host_name() -> String {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let name = gethostname::gethostname().to_string_lossy().trim().to_string();
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let name = String::new();
     if name.is_empty() { "this computer".into() } else { name }
 }
@@ -349,7 +349,7 @@ fn process_running(pid: u32) -> Option<bool> {
 
 /// The process with this id, if one is running, and what identifies it: its start time and
 /// program name, as the system lists them.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn process_state(pid: u32) -> ProcessState {
     use sysinfo::{Pid, ProcessRefreshKind, ProcessStatus, ProcessesToUpdate, System};
     if pid == 0 {
@@ -368,7 +368,7 @@ pub fn process_state(pid: u32) -> ProcessState {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn process_state(_pid: u32) -> ProcessState {
     ProcessState::Unknown
 }
@@ -408,7 +408,7 @@ pub fn read(path: &Path) -> Option<Lock> {
 
 /// The lock in the lock file `file` itself, read as [`read`] reads one.
 pub fn read_file(file: &Path) -> Option<Lock> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return None;
     }
     let meta = std::fs::symlink_metadata(file).ok().filter(std::fs::Metadata::is_file)?;
@@ -493,7 +493,7 @@ pub fn is_lock_name(name: &str) -> bool {
 /// [`MAX_LISTED_LOCKS`] were there. Only regular files count: a link or folder with such a name
 /// is not a lock and is skipped. Empty in the browser, which keeps no lock files.
 pub fn lock_files_in(folder: &Path) -> std::io::Result<(Vec<FoundLock>, bool)> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return Ok((Vec::new(), false));
     }
     let mut found = Vec::new();

@@ -192,7 +192,7 @@ pub(crate) fn run(app: &mut SolveApp, item: &Item, p: &Value, bodies: &[String],
             // cadmpeg's Rhino writer needs a temporary file, which the browser has not.
             let formats: Vec<&str> = ["step", "stp", "igs", "stl", "3mf", "obj", "osd", "glb", "usd", "usda", "usdc", "usdz", "3dm"]
                 .into_iter()
-                .filter(|f| *f != "3dm" || !cfg!(target_arch = "wasm32"))
+                .filter(|f| *f != "3dm" || !cfg!(all(target_arch = "wasm32", target_os = "unknown")))
                 .collect();
             let bodies = bodies.to_vec();
             app.pick_save(&format!("{name}.step"), &formats, move |app, path| {

@@ -12,7 +12,7 @@ pub(crate) mod open_steps;
 #[path = "file_split_step.rs"]
 pub(crate) mod split_step;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[path = "file_send.rs"]
 mod send;
 
@@ -27,7 +27,7 @@ use super::CommandSpec;
 use super::print_face;
 use crate::params::{bad, bool_, num, str_, string_list};
 use crate::schema::apps::{AppInfo, AppsParams, AppsResult, SendToAppParams, SendToAppResult};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use crate::schema::file::GpgKeyInfo;
 use crate::schema::file::{
     ExportResult, GpgKeysParams, GpgKeysResult, NewerFileReport, OpenElsewhere, OpenReply, OpenResult, OpenedDesign, OpenedDrawing, OpenedFile,
@@ -489,7 +489,7 @@ pub fn use_import_cache_dir(dir: std::path::PathBuf) {
 }
 
 pub(super) fn import_cache() -> Option<solidcraft_io::ImportCache> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return None;
     }
     if let Some(dir) = IMPORT_CACHE_DIR.get() {
@@ -513,7 +513,7 @@ pub(super) fn import_cache() -> Option<solidcraft_io::ImportCache> {
 pub fn use_step_import_store() {
     let cache = import_cache().filter(|_| solidcraft_geom::env::var_os("NO_MODEL_CACHE").is_none());
     let store = cache.as_ref().and_then(solidcraft_io::ImportCache::step_store);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if store.is_some()
         && let Some(cache) = cache
     {
@@ -848,7 +848,7 @@ impl DesignSnapshot {
 /// `diagnostics.profile` reports it.
 pub(super) fn add_step(s: &mut Session, path: &str, name: Option<&str>, options: &StepOptions, keep_link: bool) -> Result<Value> {
     let profiled = solidcraft_profile::enabled().then(solidcraft_profile::mark);
-    let keep_link = keep_link && !cfg!(target_arch = "wasm32") && super::component_link::is_step_source(path);
+    let keep_link = keep_link && !cfg!(all(target_arch = "wasm32", target_os = "unknown")) && super::component_link::is_step_source(path);
     let warning = memory_warning(path);
     let bytes =
         solidcraft_io::limits::read(path, solidcraft_io::limits::Kind::Step).map_err(|e| EngineError::Other(solidcraft_io::vfs::named(path, &e)))?;
@@ -2049,7 +2049,7 @@ fn add_kicad_with(
     keep_link: bool,
     paths: &KicadPaths,
 ) -> Result<Value> {
-    let keep_link = keep_link && !cfg!(target_arch = "wasm32");
+    let keep_link = keep_link && !cfg!(all(target_arch = "wasm32", target_os = "unknown"));
     let KicadRead { imported, board_path, bytes, refused } = read_board(path, options, paths)?;
     let feature = imported.feature;
     let feature_name = name.filter(|n| !n.trim().is_empty()).unwrap_or(&feature.name).to_string();
@@ -2385,13 +2385,13 @@ fn kicad_project_variables_of(bytes: &[u8]) -> Vec<(String, String)> {
 /// KiCad's own variable table — `environment.vars` in `kicad_common.json` — from the newest
 /// KiCad configured here: `~/.config/kicad/<version>` on Linux (`$XDG_CONFIG_HOME` when set),
 /// `%APPDATA%\kicad\<version>` on Windows, `~/Library/Preferences/kicad/<version>` on macOS.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn kicad_configured_variables() -> Vec<(String, String)> {
     // The browser has no KiCad installed and no folders to list.
     Vec::new()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn kicad_configured_variables() -> Vec<(String, String)> {
     let mut roots = Vec::new();
     #[cfg(target_os = "windows")]
@@ -2445,7 +2445,7 @@ fn kicad_configured_variables() -> Vec<(String, String)> {
 /// The `environment.vars` table of a `kicad_common.json`, as text. Anything unexpected in the
 /// file (a missing table, a number or `null` where a path belongs) simply is not a variable.
 /// (The browser reads no KiCad settings, so there this is only the tests' entry point.)
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 fn kicad_variables_of(bytes: &[u8]) -> Vec<(String, String)> {
     let Ok(json) = serde_json::from_slice::<Value>(bytes) else { return Vec::new() };
     let Some(vars) = json.get("environment").and_then(|e| e.get("vars")).and_then(Value::as_object) else { return Vec::new() };
@@ -3172,9 +3172,9 @@ fn material_library_advice(path: &str) -> Option<EngineError> {
 /// Whether `path`, one the caller may read, names nothing at all: not a file that is there and
 /// cannot be reached.
 fn nothing_at(path: &str) -> bool {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     return matches!(std::fs::metadata(path), Err(error) if error.kind() == std::io::ErrorKind::NotFound);
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     return !solidcraft_io::vfs::exists(path);
 }
 
@@ -3594,7 +3594,7 @@ fn check_design_name(cmd: &str, path: &str) -> Result<()> {
 /// too; only a folder the system reports as not found counts, never one it refuses to show
 /// (a permission error is left to the write's own error). A scoped save is refused first by
 /// `vfs::check`, which names the folder (#33816).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn missing_save_folder(path: &str) -> Option<String> {
     let given = std::path::Path::new(path);
     let mut target = given.to_path_buf();
@@ -3634,7 +3634,7 @@ fn write(
     // A folder that is gone (a scratch folder the system cleared, a drive taken away) is named,
     // rather than answered with the bare operating-system error of the write (#33816). A host's
     // save (a browser's) writes nothing here: its folders are the host's own, not this disk's.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if !host_saving(s)
         && let Some(folder) = missing_save_folder(path)
     {
@@ -4157,7 +4157,7 @@ fn write_bytes(
 }
 
 /// Write the container with one GnuPG-signed provenance record appended to the session's chain.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn write_signed_container(
     s: &Session,
     chain: &solidcraft_io::ProvenanceChain,
@@ -4183,7 +4183,7 @@ fn write_signed_container(
 }
 
 /// The browser cannot run GnuPG.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn write_signed_container(
     _s: &Session,
     _chain: &solidcraft_io::ProvenanceChain,
@@ -4220,7 +4220,7 @@ fn gpg_keys(_s: &mut Session, _p: &Value) -> Result<Value> {
     gpg_keys_result()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn gpg_keys_result() -> Result<Value> {
     let Some(gpg) = crate::gpg::Gpg::find() else {
         return serde_json::to_value(GpgKeysResult { available: false, keys: Vec::new() }).map_err(|e| bad("file.gpg_keys", e.to_string()));
@@ -4233,7 +4233,7 @@ fn gpg_keys_result() -> Result<Value> {
     serde_json::to_value(GpgKeysResult { available: true, keys }).map_err(|e| bad("file.gpg_keys", e.to_string()))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn gpg_keys_result() -> Result<Value> {
     serde_json::to_value(GpgKeysResult { available: false, keys: Vec::new() }).map_err(|e| bad("file.gpg_keys", e.to_string()))
 }
@@ -6818,7 +6818,7 @@ fn export_sdf(s: &Session, cmd: &str, path: &str, p: &Value) -> Result<Value> {
     let full_folder = || {
         let full = folder_reached(&folder);
         let text = full.to_string_lossy().to_string();
-        if !cfg!(target_arch = "wasm32") && full.is_absolute() && !text.contains("://") {
+        if !cfg!(all(target_arch = "wasm32", target_os = "unknown")) && full.is_absolute() && !text.contains("://") {
             Ok(text)
         } else {
             Err(bad(cmd, format!("`mesh_uris: {mesh_uris}` names the files by the model folder's full path, and {} has none", folder.display())))
@@ -7310,12 +7310,12 @@ fn save_mesh(s: &mut Session, p: &Value) -> Result<Value> {
     // on its print faces whatever this says.
     let lay = lay_on_print_faces(p, cmd, format)?;
     if let Some(spec) = str_(p, "slicer") {
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = (spec, parts);
             return Err(bad(cmd, "a slicer can't be started from the browser"));
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         return send::send(
             s,
             send::Send {
@@ -7346,19 +7346,19 @@ fn save_mesh(s: &mut Session, p: &Value) -> Result<Value> {
 
 /// The browser build can't start a program.
 fn starts_programs(_: &Session) -> std::result::Result<(), String> {
-    if cfg!(target_arch = "wasm32") { Err("a slicer can't be started from the browser".into()) } else { Ok(()) }
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { Err("a slicer can't be started from the browser".into()) } else { Ok(()) }
 }
 
 /// Save the bodies to this user's slicer folder and start the slicer with the file. The file
 /// name stays the same for the same design and bodies, so sending again replaces it.
 fn send_to_slicer(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "file.send_to_slicer";
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (s, p);
         Err(bad(cmd, "a slicer can't be started from the browser"))
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let format = match str_(p, "format").map(str::to_ascii_lowercase).as_deref() {
             None | Some("3mf") => Format::THREE_MF,
@@ -7398,7 +7398,7 @@ fn send_to_slicer(s: &mut Session, p: &Value) -> Result<Value> {
 /// Send to Slicer's `objects` (#35939): `component`, the default, sends the bodies of one placed
 /// component as one object, where they are to each other (#27495); `body` sends each body as an
 /// object of its own, which the slicer can arrange apart. Only a 3MF has objects.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn separate_objects(p: &Value, cmd: &str, format: Format) -> Result<bool> {
     match p.get("objects") {
         None | Some(Value::Null) => Ok(false),
@@ -7412,7 +7412,7 @@ fn separate_objects(p: &Value, cmd: &str, format: Format) -> Result<bool> {
 }
 
 /// Validate the optional file stem for both send commands.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn send_name<'a>(p: &'a Value, cmd: &str) -> Result<Option<&'a str>> {
     match p.get("name") {
         None | Some(Value::Null) => Ok(None),
@@ -7425,7 +7425,7 @@ fn send_name<'a>(p: &'a Value, cmd: &str) -> Result<Option<&'a str>> {
 }
 
 /// A folder to keep the sent file in, in place of the send folder; an agent reaches only its own folders.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn copy_param(p: &Value, cmd: &str) -> Result<Option<send::Copy>> {
     // The folder as given: a blank one is no folder, but a name with spaces at its end is a name.
     match str_(p, "copy_to").filter(|d| !d.trim().is_empty()) {
@@ -7441,12 +7441,12 @@ fn copy_param(p: &Value, cmd: &str) -> Result<Option<send::Copy>> {
 
 /// The browser build can't start a program: Send to App offers the download instead.
 fn starts_apps(_: &Session) -> std::result::Result<(), String> {
-    if cfg!(target_arch = "wasm32") { Err(crate::apps::WEB_REFUSAL.into()) } else { Ok(()) }
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { Err(crate::apps::WEB_REFUSAL.into()) } else { Ok(()) }
 }
 
 /// A copy of the design as a `.sc` file's bytes, for the folder `at` is in: the file the user has
 /// open is never written, so an app that edits the copy can't change it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn design_copy_bytes(s: &Session, cmd: &str, at: &str) -> Result<Vec<u8>> {
     if s.moved_uncaptured() {
         return Err(bad(
@@ -7460,12 +7460,12 @@ fn design_copy_bytes(s: &Session, cmd: &str, at: &str) -> Result<Vec<u8>> {
 /// Send the design, or some bodies of it, to an app the user added, and start it with the file.
 fn send_to_app(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "file.send_to_app";
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (s, p);
         Err(bad(cmd, crate::apps::WEB_REFUSAL))
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let spec = str_(p, "target").ok_or_else(|| bad(cmd, "give `target` (see file.apps)"))?;
         let app = crate::apps::resolve(spec).ok_or_else(|| {
@@ -7925,7 +7925,7 @@ mod tests {
 
     /// A save into a folder that was deleted since the design was saved names the folder, not
     /// just the operating-system error (#33816).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_save_into_a_deleted_folder_names_the_folder() {
         let dir = std::env::temp_dir().join(format!("solidcraft-save-gone-{}", std::process::id()));
@@ -7942,7 +7942,7 @@ mod tests {
 
     /// A host's save (a browser's) into one of the host's own folders is prepared: the folder is not
     /// looked for on this disk, where the same path is still refused (#33816).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_host_save_does_not_look_for_its_folder_on_this_disk() {
         let mut s = Session::default();
@@ -7973,7 +7973,7 @@ mod tests {
     /// An agent that opened a board can read the models of KiCad's 3D library, which lie outside
     /// its folders, and nothing else outside them: not another file type in the library, not a
     /// library file reached through `..`, not a model in a folder the machine does not name.
-    #[cfg(all(unix, not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn an_agent_reads_the_models_of_kicads_library_beside_the_board_it_opened() {
         use solidcraft_io::vfs::{PathScope, scoped};
@@ -8946,7 +8946,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// each, where each body is, so the slicer can arrange a lid and its housing apart; without it
     /// they are one object (the test above). A print face then lays only its own body. The
     /// command takes `body` for a 3MF only, and refuses any other value.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn bodies_of_one_component_sent_as_objects_of_their_own_are_an_object_each() {
         // Each object's name, with the Z it spans.

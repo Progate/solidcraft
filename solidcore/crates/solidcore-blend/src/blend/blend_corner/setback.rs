@@ -3336,7 +3336,7 @@ fn overlap_or_past_rails(
 /// that counts or observes polls (an unjoined speculative trial would otherwise race on the
 /// shared fuel or poll total). Either way the result is the same.
 fn beside_threads(k: &Kernel) -> bool {
-    !cfg!(target_arch = "wasm32")
+    !cfg!(all(target_arch = "wasm32", target_os = "unknown"))
         && !k
             .cancel_token()
             .is_some_and(crate::kernel::CancelToken::counts_polls)
@@ -4718,7 +4718,7 @@ mod tests {
 
         // A plain cancel token counts no polls, so it does not suppress the worker.
         k.set_cancel_token(CancelToken::new());
-        let expected = !cfg!(target_arch = "wasm32")
+        let expected = !cfg!(all(target_arch = "wasm32", target_os = "unknown"))
             && std::thread::available_parallelism().map_or(1, usize::from) >= 2;
         assert_eq!(beside_threads(&k), expected);
     }

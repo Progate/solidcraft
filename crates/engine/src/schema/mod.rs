@@ -46,7 +46,7 @@
 pub mod assembly_stability;
 #[doc(hidden)]
 pub mod check;
-#[cfg_attr(target_arch = "wasm32", path = "record_wasm.rs")]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), path = "record_wasm.rs")]
 mod record;
 #[doc(hidden)]
 pub mod types;

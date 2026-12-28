@@ -5,7 +5,7 @@
 //! for the values the coloured property takes over what is kept: the ramp's automatic range.
 
 use std::collections::HashMap;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::sync::Condvar;
 use std::sync::{Arc, Mutex};
 
@@ -131,7 +131,7 @@ struct Inner {
 struct Shared {
     inner: Mutex<Inner>,
     /// Wakes the worker thread (the browser build answers on the window thread instead).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     asked: Condvar,
 }
 
@@ -139,7 +139,7 @@ struct Shared {
 #[derive(Clone, Default)]
 pub(crate) struct Tracks {
     shared: Arc<Shared>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     worker: Arc<std::sync::OnceLock<()>>,
 }
 
@@ -174,7 +174,7 @@ impl Tracks {
         self.shared.inner.lock().is_ok_and(|i| !i.asked.contains_key(key) && i.answers.contains_key(key))
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn work(&self, ctx: &egui::Context) {
         self.shared.asked.notify_one();
         self.worker.get_or_init(|| {
@@ -184,7 +184,7 @@ impl Tracks {
         });
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn work(&self, ctx: &egui::Context) {
         let mut prepared = None;
         while answer_one(&self.shared, &mut prepared) {}
@@ -213,7 +213,7 @@ fn answer_one(shared: &Shared, prepared: &mut Option<Prepared>) -> bool {
 }
 
 /// The worker: answers asks as they come, until the card is gone.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn work(shared: &std::sync::Weak<Shared>, ctx: &egui::Context) {
     let mut prepared = None;
     loop {

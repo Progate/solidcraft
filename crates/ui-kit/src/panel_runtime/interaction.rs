@@ -989,7 +989,7 @@ impl HostInteraction {
     }
 
     /// The panel and the screen point where its desktop window would open.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn window_landing(&self) -> Option<(&InstanceId, Point)> {
         let preview = self.preview.as_ref().filter(|preview| preview.rejection.is_none() && self.candidate.is_some())?;
         Some((self.move_source()?, preview.window?))
@@ -998,7 +998,7 @@ impl HostInteraction {
     /// The host showed the desktop window for the landing at `requested`, at
     /// `shown`, kept on its monitor. Ignored unless `requested` is the current
     /// Window landing.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn confirm_window_shown(&mut self, requested: Point, shown: LogicalRect) {
         if self.window_landing().is_some_and(|(_, origin)| origin == requested) && shown.validate().is_ok() {
             self.window_shown = Some(shown);

@@ -197,7 +197,7 @@ impl TrackpadCoast {
     const GAP: f64 = 0.1;
 
     fn start(&mut self, now: f64) {
-        let lifted = self.lifted.take().filter(|(at, ..)| !cfg!(target_arch = "wasm32") && now >= *at && now - *at <= Self::GAP);
+        let lifted = self.lifted.take().filter(|(at, ..)| !cfg!(all(target_arch = "wasm32", target_os = "unknown")) && now >= *at && now - *at <= Self::GAP);
         *self = TrackpadCoast { keeps: lifted.map(|(_, orbit, _)| orbit), pans: lifted.is_some_and(|(.., pans)| pans), ..Default::default() };
     }
 

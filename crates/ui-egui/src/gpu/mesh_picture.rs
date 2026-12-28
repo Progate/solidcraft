@@ -87,7 +87,7 @@ impl MeshPictures {
         target: wgpu::TextureFormat,
         options: egui_wgpu::RendererOptions,
     ) -> Option<Self> {
-        if target.is_srgb() || cfg!(target_arch = "wasm32") {
+        if target.is_srgb() || cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return None;
         }
         // One sample, no depth: the picture is a plain texture, and egui's pass needs neither.
@@ -185,7 +185,7 @@ impl MeshPictures {
     /// halved, when the device can't make it. It is sampled between its pixels, for a sheet that shows it
     /// stretched while it zooms (#37713); shown pixel for pixel, that is its own pixels.
     fn texture(&self, size: [u32; 2], old: Option<MeshPicture>) -> Option<MeshPicture> {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let scope = self.device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
         let texture = self.device.create_texture(&wgpu::TextureDescriptor {
             label: Some("mesh picture"),
@@ -197,7 +197,7 @@ impl MeshPictures {
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_SRC,
             view_formats: &[],
         });
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if pollster::block_on(scope.pop()).is_some() {
             let pixels = u64::from(size[0]) * u64::from(size[1]);
             self.max_pixels.store(pixels / 2, Ordering::Relaxed);
@@ -281,7 +281,7 @@ impl egui_wgpu::CallbackTrait for Draw {
         }
         let Some(Offscreen(renderer)) = resources.get_mut::<Offscreen>() else { return Vec::new() };
         // The device's answer to the draw: popped in the opposite order.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let (memory, validation) = (device.push_error_scope(wgpu::ErrorFilter::OutOfMemory), device.push_error_scope(wgpu::ErrorFilter::Validation));
         let screen = egui_wgpu::ScreenDescriptor { size_in_pixels: self.size, pixels_per_point: self.ppp };
         let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("mesh picture") });
@@ -308,7 +308,7 @@ impl egui_wgpu::CallbackTrait for Draw {
         // A draw the device refused never lands, and the cap drops below half its pixels, as for a
         // refused texture: the next frame's ask for it is refused, and the sheet paints its meshes
         // rather than this texture as wgpu left it.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let invalid = pollster::block_on(validation.pop()).is_some();
             let short = pollster::block_on(memory.pop()).is_some();
@@ -330,7 +330,7 @@ impl egui_wgpu::CallbackTrait for Draw {
 /// A window renderer and its device for tests: it draws into a non-sRGB target, as egui prefers,
 /// with texel (0, 0) of its font texture white, as egui's atlas has it.
 #[cfg(test)]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) mod test_window {
     use super::super::offscreen_device;
     use super::super::test_support::read_egui_pixels;
@@ -433,7 +433,7 @@ pub(crate) mod test_window {
 }
 
 #[cfg(test)]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod tests {
     use super::super::test_support::read_egui_pixels;
     use super::test_window::{OPTIONS, Window};

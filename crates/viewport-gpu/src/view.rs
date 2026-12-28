@@ -34,15 +34,15 @@ pub mod ground_shadow;
 mod motions;
 use motions::MotionTable;
 pub use motions::{MAX_MOTIONS, MOTIONS_PER_ROW, MotionRows, Motions, UNMOVED, UNMOVED_SLOT};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod msaa_check;
 mod oit;
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod opaque_overdraw_measurement;
 mod pass_times;
 pub use pass_times::PassTimes;
 mod product_highlights;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use msaa_check::MsaaCheck;
 
 /// Triangle vertex: position (3 × f32), normal (3 × f32), palette index (u32) at
@@ -3388,7 +3388,7 @@ impl Batches {
             set_hover_flag(&mut self.instanced, d, row, false);
         }
         let lod_px = match coarse_lod_px {
-            Some(0.0) if cfg!(target_arch = "wasm32") => 0.0,
+            Some(0.0) if cfg!(all(target_arch = "wasm32", target_os = "unknown")) => 0.0,
             other => other.unwrap_or(LOD_PX).clamp(LOD_PX, 8.0),
         };
         if std::mem::take(&mut self.gpu_cull_stale) {
@@ -3776,7 +3776,7 @@ pub struct Renderer {
     tess: Option<crate::TessGpu>,
     /// The tessellation compute pipeline while it compiles beside the window ([`TessLater`]):
     /// `tess` once it is ready.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     tess_later: Option<TessLater>,
     /// While a section is shown (when the depth buffer has a stencil), in place of `tri`: the
     /// faces behind the plane counted where the cap shows, the cap in its colour and at the
@@ -5184,7 +5184,7 @@ impl Renderer {
                 glass_near_instanced: (glass_near_smooth, glass_near_flat),
                 trans_instanced: (trans_smooth, trans_flat),
                 tess,
-                #[cfg(not(target_arch = "wasm32"))]
+                #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                 tess_later: None,
                 access_bgl,
                 access_bind,
@@ -5565,14 +5565,14 @@ pub fn tessellation(adapter: &wgpu::Adapter, device: &wgpu::Device, queue: &wgpu
 /// wait for it: D3D12 compiles the evaluation shader in seconds, most of the viewport's start
 /// (#4860). Bodies are built on the CPU until [`TessLater::ready`] holds it, and stay so where it
 /// never does (a device that cannot build it), as they are where [`tessellation`] gives `None`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub struct TessLater {
     ready: Arc<std::sync::OnceLock<crate::TessGpu>>,
     /// Joined when dropped, so the app does not exit in the middle of the driver's compile.
     worker: Option<std::thread::JoinHandle<()>>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl TessLater {
     /// Start compiling [`tessellation`]'s pipeline (`shader`, `force_cpu`) for `device`.
     pub fn start(adapter: &wgpu::Adapter, device: &wgpu::Device, queue: &wgpu::Queue, shader: &'static str, force_cpu: bool) -> TessLater {
@@ -5621,7 +5621,7 @@ impl TessLater {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Drop for TessLater {
     fn drop(&mut self) {
         if let Some(worker) = self.worker.take() {
@@ -5698,7 +5698,7 @@ fn picture_key(cb: &Frame, temporal_occlusion: bool) -> u64 {
         format!("{ground:?}").hash(&mut h);
     }
     cb.coarse_lod_px.map(f32::to_bits).hash(&mut h);
-    effective_lod_px(cb, cfg!(target_arch = "wasm32")).map(f32::to_bits).hash(&mut h);
+    effective_lod_px(cb, cfg!(all(target_arch = "wasm32", target_os = "unknown"))).map(f32::to_bits).hash(&mut h);
     cb.edge_px.to_bits().hash(&mut h);
     temporal_occlusion.hash(&mut h);
     // A drag's layer: the scene it holds and where it is drawn.
@@ -6010,7 +6010,7 @@ impl Renderer {
             cb.edge_px,
             // Browser levels are new and only for adaptive movement. Retain the
             // complete shared mesh for the settled frame and for captures.
-            effective_lod_px(cb, cfg!(target_arch = "wasm32")),
+            effective_lod_px(cb, cfg!(all(target_arch = "wasm32", target_os = "unknown"))),
             hidden,
             cb.hover_body.as_deref(),
         );
@@ -6182,20 +6182,20 @@ impl Renderer {
     }
 
     /// Evaluate planned bodies with `later`'s pipeline once it has compiled (#4860).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn tessellate_later(&mut self, later: TessLater) {
         self.tess_later = Some(later);
     }
 
     /// The compile [`Renderer::tessellate_later`] was given, if it still waits for it.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn take_tessellation(&mut self) -> Option<TessLater> {
         self.tess_later.take()
     }
 
     /// [`Renderer::tess`] from [`Renderer::tess_later`] once that has compiled.
     fn take_ready_tessellation(&mut self) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(tess) = self.tess_later.as_ref().and_then(|later| later.ready.get()) {
             self.tess = Some(tess.clone());
             self.tess_later = None;
@@ -7503,7 +7503,7 @@ mod tests {
     /// Once a scene upload has been refused, subsequent buffer uploads short-circuit without
     /// calling into the device (no cascading invalid-buffer errors), and `Batches::take` does not
     /// tight-loop retrying the same refused scene key on every repaint frame (#23651).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn upload_short_circuits_after_refusal_and_skips_same_failed_key() {
         use super::*;
@@ -7589,7 +7589,7 @@ mod tests {
     /// On an adapter without `INDIRECT_FIRST_INSTANCE`, unchanged `InstancedMesh` buffers stay in
     /// `Batches::instanced_tris` across streaming updates and empty/non-empty hover/selection
     /// lists instead of being wiped and re-uploaded every tick.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn instanced_tris_retained_incrementally_without_indirect_first_instance() {
         use super::*;
@@ -7922,7 +7922,7 @@ mod tests {
         assert_eq!(SharedTris::new(&smooth).indices.len(), 6);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn rejected_geometry_allocation_returns_without_panicking() {
         let Ok((_, device, _)) = crate::open_headless(crate::test_env::policy()) else {
@@ -7973,7 +7973,7 @@ mod tests {
     }
 
     /// An app that ends waits for the plan evaluation's compile, but not for one that hangs.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn ending_waits_for_the_plan_evaluation_only_so_long() {
         let compiling = |worker| super::TessLater { ready: Default::default(), worker };

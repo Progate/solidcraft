@@ -246,7 +246,7 @@ fn resolve_links(path: &Path) -> std::io::Result<PathBuf> {
 /// The path an atomic save writes after following any final symlinks. In the
 /// browser the path is a storage key and has no symlinks.
 pub fn atomic_write_path(path: &Path) -> std::io::Result<PathBuf> {
-    if cfg!(target_arch = "wasm32") { Ok(path.to_path_buf()) } else { resolve_links(path) }
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { Ok(path.to_path_buf()) } else { resolve_links(path) }
 }
 
 /// Give the file that replaces `old` the permissions `old` had (a private `0600` design must not
@@ -725,7 +725,7 @@ pub fn write_atomic(path: &Path, bytes: &[u8], backup: bool) -> std::io::Result<
 /// Whether `path` is a file marked read-only on disk: no write permission for anyone on Unix, the
 /// read-only attribute on Windows. Never in the browser, where the host stores files.
 pub fn is_read_only_on_disk(path: &Path) -> bool {
-    !cfg!(target_arch = "wasm32") && fs::metadata(path).is_ok_and(|m| m.is_file() && m.permissions().readonly())
+    !cfg!(all(target_arch = "wasm32", target_os = "unknown")) && fs::metadata(path).is_ok_and(|m| m.is_file() && m.permissions().readonly())
 }
 
 /// Save a design with its backup. Capture the stamp of the file just written, before another
@@ -738,7 +738,7 @@ pub fn write_design_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<Option<
 
 fn write_atomic_with(path: &Path, bytes: &[u8], backup: bool, written: impl FnOnce(&fs::File)) -> std::io::Result<()> {
     // In the browser the host stores files (one write is already atomic there).
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         let _ = backup;
         return crate::vfs::write(&path.to_string_lossy(), bytes);
     }
@@ -753,7 +753,7 @@ fn write_atomic_with(path: &Path, bytes: &[u8], backup: bool, written: impl FnOn
 /// (or copied where links are unavailable), so replacing a staged file never alters the old
 /// one. Only after every write succeeds is the completed directory moved into place.
 /// Existing links and special files are refused; unrelated regular files are preserved.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn write_files_atomic(path: &Path, files: &[crate::safe_zip::File], overwrite: bool) -> std::io::Result<()> {
     use std::io::{Error, ErrorKind};
     crate::vfs::check(&path.to_string_lossy())?;
@@ -840,7 +840,7 @@ pub fn write_files_atomic(path: &Path, files: &[crate::safe_zip::File], overwrit
 }
 
 /// What was seen of one entry: its path, size, modification time and staged content digest.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct Seen {
     path: PathBuf,
@@ -871,7 +871,7 @@ pub(crate) fn content_digest(mut file: impl std::io::Read) -> std::io::Result<[u
 
 /// Visit every entry below `source` without following links, with bounded traversal and stack
 /// use, as `(folder relative to source, entry)`. A link or special file is refused.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn walk(source: &Path, mut each: impl FnMut(&Path, &fs::DirEntry, bool) -> std::io::Result<()>) -> std::io::Result<()> {
     use std::io::{Error, ErrorKind};
     let mut pending = vec![(source.to_path_buf(), PathBuf::new())];
@@ -902,7 +902,7 @@ fn walk(source: &Path, mut each: impl FnMut(&Path, &fs::DirEntry, bool) -> std::
 
 /// Copy the directory structure of `source` into the empty `destination`, and return what was
 /// seen of it (sorted), so a change made meanwhile can be told.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn stage_existing(source: &Path, destination: &Path) -> std::io::Result<Vec<Seen>> {
     copy_permissions(destination, &fs::metadata(source)?.permissions())?;
     let mut seen = Vec::new();
@@ -929,7 +929,7 @@ fn stage_existing(source: &Path, destination: &Path) -> std::io::Result<Vec<Seen
 }
 
 /// What is in the folder `root` now, in the form [`stage_existing`] returns it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn seen_in(root: &Path) -> std::io::Result<Vec<Seen>> {
     let mut seen = Vec::new();
     walk(root, |relative, entry, directory| {
@@ -948,7 +948,7 @@ fn seen_in(root: &Path) -> std::io::Result<Vec<Seen>> {
 
 /// Give `path` the permissions of the folder it copies. A share that refuses a permission change
 /// (EPERM, or not supported) keeps its own, as saving a file there does.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn copy_permissions(path: &Path, permissions: &fs::Permissions) -> std::io::Result<()> {
     match set_path_permissions(path, permissions) {
         Err(e) if refused_by_the_drive(&e) => {
@@ -982,7 +982,7 @@ pub fn write_atomic_no_follow_private(path: &Path, bytes: &[u8]) -> std::io::Res
 }
 
 fn write_atomic_no_follow_mode(path: &Path, bytes: &[u8], still: impl FnOnce() -> std::io::Result<()>, private: bool) -> std::io::Result<()> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         still()?;
         return crate::vfs::write(&path.to_string_lossy(), bytes);
     }
@@ -1027,7 +1027,7 @@ fn write_atomic_no_follow_mode(path: &Path, bytes: &[u8], still: impl FnOnce() -
 /// can leave a short file there. Any other refusal is reported, after the waits a save gives a file
 /// another program holds on Windows.
 pub fn create_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         let name = path.to_string_lossy();
         if crate::vfs::exists(&name) {
             return Err(std::io::Error::new(std::io::ErrorKind::AlreadyExists, "destination already exists"));
@@ -1069,7 +1069,7 @@ pub fn create_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
 /// stays, with both names kept, and the move is refused. If `from` can't go, `to` goes again and
 /// the move is refused.
 pub(crate) fn move_no_replace(from: &Path, to: &Path) -> std::io::Result<()> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         // The browser's store is one map on one thread: the check, read, write and remove can't interleave.
         let (from, to) = (from.to_string_lossy(), to.to_string_lossy());
         if crate::vfs::exists(&to) {
@@ -1141,7 +1141,7 @@ fn refused_by_the_drive(error: &std::io::Error) -> bool {
 /// rename Windows refuses while another program holds the file is tried again, as a save's is
 /// ([`rename_with_retry`]). The temporary file is moved, or removed when the rename is refused (the
 /// last refusal's `TempPath` is dropped).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn rename_no_replace(tmp: &Path, path: &Path) -> std::io::Result<()> {
     let mut pending = Some(tempfile::TempPath::try_from_path(tmp).inspect_err(|_| {
         let _ = fs::remove_file(tmp);
@@ -1163,7 +1163,7 @@ fn rename_no_replace(tmp: &Path, path: &Path) -> std::io::Result<()> {
 }
 
 /// The browser's host stores files itself; [`create_atomic`] never gets here.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn rename_no_replace(tmp: &Path, _: &Path) -> std::io::Result<()> {
     let _ = fs::remove_file(tmp);
     Err(std::io::ErrorKind::Unsupported.into())
@@ -1286,7 +1286,7 @@ mod tests {
     /// refused, as before hard links were used), taking turns. The file saved is
     /// `SOLIDCRAFT_SAVE_BENCH_FILE` (a design), in a new folder in `SOLIDCRAFT_SAVE_BENCH_DIR`
     /// (on the drive to measure; else the temporary folder). Run with `--ignored --nocapture`.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn folder_exports_stage_all_files_and_preserve_existing_files_on_failure() {
         let dir = std::env::temp_dir().join(format!("sc-folder-export-{}", std::process::id()));
@@ -1321,7 +1321,7 @@ mod tests {
         fs::remove_dir_all(dir).unwrap();
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_folder_export_keeps_what_another_program_saved_meanwhile_and_stops() {
         let dir = fresh_dir("folder-late");
@@ -1342,7 +1342,7 @@ mod tests {
         fs::remove_dir_all(dir).unwrap();
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_folder_export_detects_same_size_same_mtime_replacements() {
         // Check both an unrelated file and a file the export intends to overwrite.
@@ -1369,7 +1369,7 @@ mod tests {
         }
     }
 
-    #[cfg(all(unix, not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn a_folder_export_works_where_the_filesystem_refuses_chmod() {
         let dir = fresh_dir("folder-chmod");

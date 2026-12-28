@@ -18,14 +18,14 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
                     response
                 });
             });
-            if cfg!(not(target_arch = "wasm32")) {
+            if cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) {
                 ui_kit::settings_form(ui, labels, |ui| {
                     if ui_kit::button(ui, tr!(app, "prefs.security.choose_key"), ui_kit::Button::Normal).clicked() {
                         list_signing_keys(app);
                     }
                 });
             }
-            if cfg!(not(target_arch = "wasm32")) {
+            if cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) {
                 match app.prefs_window.signing_keys.clone() {
                     SigningKeys::Idle => {}
                     SigningKeys::Loading => {
@@ -95,7 +95,7 @@ fn list_signing_keys(app: &mut SolveApp) {
         return;
     }
     app.prefs_window.signing_keys = SigningKeys::Loading;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let (tx, rx) = std::sync::mpsc::channel();
         let spawned = std::thread::Builder::new().name("gpg-keys".into()).spawn(move || {
@@ -115,7 +115,7 @@ fn list_signing_keys(app: &mut SolveApp) {
 
 /// Take up the worker's answer when it arrives.
 fn tick(app: &mut SolveApp) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if app.prefs_window.signing_keys_rx.is_some() {
         let answer = match app.prefs_window.signing_keys_rx.as_ref().and_then(|rx| rx.try_recv().ok()) {
             Some(answer) => answer,
@@ -124,7 +124,7 @@ fn tick(app: &mut SolveApp) {
         app.prefs_window.signing_keys_rx = None;
         app.prefs_window.signing_keys = SigningKeys::Ready(answer);
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = app;
 }
 

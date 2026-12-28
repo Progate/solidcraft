@@ -14,7 +14,7 @@ pub type Data = BTreeMap<String, Value>;
 /// Same native settings directory as the desktop's preferences, including its isolation override.
 /// The CLI and headless MCP use this too; a plugins-folder override does not move preferences.
 pub fn settings_dir() -> Option<PathBuf> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return None;
     }
     if let Some(path) = std::env::var_os("SOLIDCRAFT_SETTINGS_DIR") {

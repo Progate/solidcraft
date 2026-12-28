@@ -283,7 +283,7 @@ fn sheet_choices(app: &SolveApp, ui: &mut egui::Ui, form: &mut ExportForm) -> bo
 pub(super) fn panel(app: &mut SolveApp, ui: &mut egui::Ui) -> bool {
     let mut form = app.drawing_workspace.export.take().unwrap_or_else(|| opening_form(app));
     let sheets = app.session.drawing("drawing.inspect").map(|d| d.sheets.len()).unwrap_or_default();
-    let has_folder = !cfg!(target_arch = "wasm32") && app.services.pick_folder.is_some();
+    let has_folder = !cfg!(all(target_arch = "wasm32", target_os = "unknown")) && app.services.pick_folder.is_some();
     let (cancel, go, batch) = super::inset(ui, |ui| {
         let labels = FORMATS.map(|(label, _, _)| tr(label));
         let r = ui_kit::choice_row(ui, tr!("ui.drawing_export.format"), "drawing:export:format", &mut form.format, &labels);
@@ -645,7 +645,7 @@ pub(super) mod tests {
         assert!(bounded.len() < 180 && bounded.ends_with(".png"));
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn synthetic_drawing(h: &mut Harness, count: usize) -> Vec<u64> {
         h.app.home.open = false;
         h.app.run("solid.box", json!({"length":40,"width":20,"height":3})).unwrap();
@@ -664,7 +664,7 @@ pub(super) mod tests {
         ids
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn open_selected_svg(h: &mut Harness) {
         for (handle, label) in
             [("button:drawing.export", ""), ("drawing:export:format", "SVG (vector)"), ("drawing:export:sheets", "Selected sheets")]
@@ -676,7 +676,7 @@ pub(super) mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn selected_exports_keep_the_provenance_choice_through_the_folder_picker() {
         use std::sync::Arc;
@@ -746,7 +746,7 @@ pub(super) mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn the_export_panel_writes_only_the_checked_sheets_to_the_chosen_folder() {
         let mut h = Harness::new();
@@ -791,7 +791,7 @@ pub(super) mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn cancelling_the_folder_picker_writes_nothing() {
         let mut h = Harness::new();

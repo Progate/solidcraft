@@ -924,7 +924,7 @@ impl Harness {
                 // With SOLIDCRAFT_SCENARIO_SHOTS set: a render of the model as the camera sees it.
                 if let Ok(dir) = solidcraft_engine::geom::env::var("SCENARIO_SHOTS").ok_or(()) {
                     // Drawn on the GPU: the headless device, as the CLI draws.
-                    #[cfg(not(target_arch = "wasm32"))]
+                    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                     if solidcraft_engine::capture::installed().is_none() {
                         solidcraft_engine::capture::install(std::sync::Arc::new(|scene, cam, w, h| {
                             let (rgba, renderer) = solidcraft_gpu::env::headless_rgba(scene, cam, w, h)?;

@@ -39,9 +39,9 @@ pub(super) fn read_manifest(folder: &str) -> Result<Manifest> {
 
 /// The installed plugins' folders, by id: the plugins folder, plus packages inspected this session.
 pub(super) fn package_folders(session: &Session) -> BTreeMap<String, String> {
-    #[cfg_attr(target_arch = "wasm32", allow(unused_mut))]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(unused_mut))]
     let mut folders = session.plugin_state.packages.clone();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(root) = session.plugin_state.plugins_dir()
         && let Ok(entries) = std::fs::read_dir(root)
     {
@@ -457,7 +457,7 @@ pub fn file_facts(path: &str, format: &str, generation: u64) -> Result<dialog::F
     {
         return Err(HostError::InvalidInput { field: "path".into(), reason: "choose a named, visible file with a bounded extension".into() }.into());
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if !std::fs::symlink_metadata(path).map_err(|e| error(e.to_string()))?.is_file() {
         return Err(HostError::InvalidInput { field: "path".into(), reason: "choose a regular file, without a link".into() }.into());
     }

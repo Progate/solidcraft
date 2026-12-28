@@ -19,7 +19,7 @@
 #![allow(clippy::disallowed_methods)]
 /// The plan a viewport evaluates, as its kernel hands it (re-exported for hosts that pass plans).
 pub use cad_mesh::DisplayPlan;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use cad_mesh::Mesh;
 use cad_mesh::{FacePlan, PlanCurve, PlanSurface};
 use cad_values::Vec3;
@@ -29,7 +29,7 @@ pub mod concurrent;
 mod device_lost;
 mod environment;
 pub mod pbr;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod select;
 #[cfg(test)]
 mod test_env;
@@ -215,7 +215,7 @@ pub fn buffer_write(device: &wgpu::Device, queue: &wgpu::Queue, label: &str, con
 /// Manager's) crashed every start. On Windows explicit dynamic DXC choices use the same
 /// bundle check, including its companion `dxil.dll`, rather than searching PATH. Looked up
 /// once: neither the variable nor the program's folder changes while the app runs.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn dx12_compiler() -> wgpu::Dx12Compiler {
     static CHOSEN: std::sync::OnceLock<wgpu::Dx12Compiler> = std::sync::OnceLock::new();
     CHOSEN.get_or_init(|| dx12_compiler_for(std::env::var("WGPU_DX12_COMPILER").ok().as_deref(), dxc_beside_program())).clone()
@@ -223,7 +223,7 @@ pub fn dx12_compiler() -> wgpu::Dx12Compiler {
 
 /// [`dx12_compiler`] for the variable's value `setting` and the `dxcompiler.dll` beside the
 /// program, if there is one.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn dx12_compiler_for(setting: Option<&str>, beside_program: Option<std::path::PathBuf>) -> wgpu::Dx12Compiler {
     let parsed = setting.map(str::parse::<wgpu::Dx12Compiler>);
     // Even an explicit dynamic compiler must not opt Windows back into DLL search by name.
@@ -241,7 +241,7 @@ fn dx12_compiler_for(setting: Option<&str>, beside_program: Option<std::path::Pa
 }
 
 /// The `dxcompiler.dll` in the program's own folder, if there is one.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn dxc_beside_program() -> Option<std::path::PathBuf> {
     let program = std::env::current_exe().ok()?;
     bundled_dxc(program.parent()?, std::path::Path::is_file, cfg!(target_os = "windows"))
@@ -249,7 +249,7 @@ fn dxc_beside_program() -> Option<std::path::PathBuf> {
 
 /// Pure bundle selection: no working directory or PATH lookup, and an incomplete Windows
 /// bundle cannot supply a compiler. The caller provides the file probe for deterministic tests.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn bundled_dxc(dir: &std::path::Path, is_file: impl Fn(&std::path::Path) -> bool, windows: bool) -> Option<std::path::PathBuf> {
     if !dir.is_absolute() {
         return None;
@@ -260,7 +260,7 @@ fn bundled_dxc(dir: &std::path::Path, is_file: impl Fn(&std::path::Path) -> bool
 
 /// wgpu's instance settings from the environment, with the D3D12 shader compiler chosen here
 /// ([`dx12_compiler`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn instance_descriptor_from_env() -> wgpu::InstanceDescriptor {
     let mut desc = wgpu::InstanceDescriptor::new_without_display_handle_from_env();
     desc.backend_options.dx12.shader_compiler = dx12_compiler();
@@ -271,7 +271,7 @@ pub fn instance_descriptor_from_env() -> wgpu::InstanceDescriptor {
 /// device under `policy`, which the host passes. wgpu's environment may narrow the backends and pick the
 /// D3D12 shader compiler (`WGPU_BACKEND`, `WGPU_DX12_COMPILER`). Every call opens a device of its
 /// own, except in this crate's own tests, which share one (`test_env::shared_headless`).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn open_headless(policy: select::Policy) -> Result<(wgpu::Adapter, wgpu::Device, wgpu::Queue)> {
     #[cfg(test)]
     {
@@ -284,12 +284,12 @@ pub fn open_headless(policy: select::Policy) -> Result<(wgpu::Adapter, wgpu::Dev
 }
 
 /// [`open_headless`]'s adapter and device, opened anew at every call.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn open_own_headless(policy: select::Policy) -> Result<(wgpu::Adapter, wgpu::Device, wgpu::Queue)> {
     select::open_headless_device(policy)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn open_device(adapter: &wgpu::Adapter) -> Result<(wgpu::Device, wgpu::Queue)> {
     pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
         label: Some("headless device"),
@@ -455,7 +455,7 @@ impl TessGpu {
     }
 
     /// A device of its own, without a window (native only), on the adapter `policy` picks.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn headless(policy: select::Policy) -> Result<Self> {
         let (adapter, device, queue) = open_headless(policy)?;
         Self::new(adapter.get_info().name, device, queue)
@@ -473,14 +473,14 @@ impl TessGpu {
     }
 
     /// The queue of [`TessGpu::device`] (native only).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn queue(&self) -> &wgpu::Queue {
         &self.queue
     }
 
     /// Evaluate `plan` on the GPU into the same mesh the kernel's CPU evaluation gives (positions
     /// and normals in f32, fixed edge nodes exact). Blocks until the GPU is done (native).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn evaluate(&self, plan: &dyn DisplayPlan) -> Result<Mesh> {
         let packed = pack(&[plan])?;
         let mut mesh = Mesh::default();
@@ -602,7 +602,7 @@ impl TessGpu {
         pass.dispatch_workgroups(mesh.workgroups, 1, 1);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn run(&self, packed: &PackedPlans, vertices: &[u32], n: usize) -> Result<Vec<f32>> {
         if n == 0 || packed.surfaces.is_empty() {
             return Ok(Vec::new());
@@ -692,7 +692,7 @@ pub struct PackedPlans {
     pub count: usize,
     /// Exact positions of fixed vertices (index in the evaluated order), for the blocking
     /// [`TessGpu::evaluate`] to restore after the f32 evaluation (native only).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fixed: Vec<(usize, Vec3)>,
 }
 
@@ -791,7 +791,7 @@ fn pack(plans: &[&dyn DisplayPlan]) -> Result<PackedPlans> {
         surfaces.extend(head);
     }
     let mut vertices = Vec::with_capacity(plans.iter().map(|p| p.vertex_count()).sum::<usize>() * VERTEX_WORDS);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let mut fixed = Vec::new();
     let mut count = 0usize;
     let mut base = 0u32;
@@ -813,9 +813,9 @@ fn pack(plans: &[&dyn DisplayPlan]) -> Result<PackedPlans> {
                     0,
                 ]);
                 if let Some(p) = pinned {
-                    #[cfg(not(target_arch = "wasm32"))]
+                    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                     fixed.push((count, p));
-                    #[cfg(target_arch = "wasm32")]
+                    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
                     let _ = p;
                 }
                 count += 1;
@@ -828,7 +828,7 @@ fn pack(plans: &[&dyn DisplayPlan]) -> Result<PackedPlans> {
         data,
         vertices,
         count,
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         fixed,
     })
 }

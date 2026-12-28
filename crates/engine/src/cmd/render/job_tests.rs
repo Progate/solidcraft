@@ -2,7 +2,7 @@ use super::*;
 use solidcraft_derive::json;
 use solidcraft_render::job::{CpuHost, JobId};
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 // Validate each live receipt before comparing deterministic accounting. RAM
 // snapshots and other retained leases can change between otherwise equal checks.
 fn preflight_without_memory_observations(mut reply: Value) -> Value {
@@ -104,7 +104,7 @@ fn saved_raster_jobs_and_legacy_requests_share_output_without_runtime_overrides(
     assert_eq!(before, (s.revision, s.undo.len(), s.redo.len(), s.evaluations));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn saved_gpu_job_routes_before_dispatch_and_reaches_preflight_and_start_without_hardware() {
     use solidcraft_render::job::{Admission, CancelToken, ImageExecutor, ImageHost, ImageRequest, ImageTask, ImageWork, JobOptions};
@@ -273,7 +273,7 @@ fn saved_gpu_job_routes_before_dispatch_and_reaches_preflight_and_start_without_
     assert_eq!(before, (s.revision, s.undo.len(), s.redo.len(), s.is_dirty()));
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn cpu_preflight_warns_about_fully_metallic_surfaces_without_added_lighting() {
     let mut s = Session::default();
@@ -314,7 +314,7 @@ fn cpu_preflight_warns_about_fully_metallic_surfaces_without_added_lighting() {
     assert_eq!(s.execute("render.preflight", &named).unwrap()["warnings"], checked["warnings"]);
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn saved_cpu_job_reopens_and_supplies_exact_options_and_one_exposure_to_check_and_start() {
     let mut s = Session::default();
@@ -364,7 +364,7 @@ fn saved_cpu_job_reopens_and_supplies_exact_options_and_one_exposure_to_check_an
     assert_eq!(before, (s.revision, s.evaluations, s.undo.len(), s.redo.len(), s.is_dirty()));
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn saved_cpu_hdr_reopens_without_source_and_drives_identical_check_start_and_real_lighting() {
     let mut s = Session::default();
@@ -440,7 +440,7 @@ fn saved_cpu_hdr_reopens_without_source_and_drives_identical_check_start_and_rea
     assert_eq!(before, (s.revision, s.undo.len(), s.redo.len(), s.is_dirty()));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn additional_executor_routes_by_capability_and_survives_document_adoption() {
     use solidcraft_render::job::{Admission, CancelToken, ImageExecutor, ImageHost, ImageRequest, ImageTask, ImageWork, JobOptions};
@@ -679,7 +679,7 @@ fn preflight_and_start_reject_excessive_pixel_work_without_reserving_a_job() {
     assert!(Arc::ptr_eq(&doc, &s.doc));
     assert_eq!(before, (s.revision, s.evaluations, s.is_dirty(), s.undo.len(), s.redo.len()));
 
-    #[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     {
         let raytrace_host = CpuHost::for_platform().unwrap();
         s.set_render_job_host(Some(raytrace_host.clone())).unwrap();
@@ -753,7 +753,7 @@ fn identities_are_isolated_across_documents_scratch_and_new() {
     assert_eq!(b.execute("render.status", &json!({"job":b_id})).unwrap()["progress"]["phase"], "completed");
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn saved_cpu_progressive_check_start_and_export_preserve_the_exact_final() {
     use solidcraft_render::job::Phase;
@@ -794,7 +794,7 @@ fn saved_cpu_progressive_check_start_and_export_preserve_the_exact_final() {
     assert_eq!(before, (s.revision, s.evaluations, s.is_dirty(), s.undo.len(), s.redo.len()));
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn saved_cpu_output_runs_exports_and_regrades_its_exact_retained_native_master() {
     use solidcraft_render::job::Phase;
@@ -837,7 +837,7 @@ fn saved_cpu_output_runs_exports_and_regrades_its_exact_retained_native_master()
     assert_eq!(before, (s.revision, s.evaluations, s.undo.len(), s.redo.len()));
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn cpu_output_envelope_refuses_before_hdr_read_or_scene_capture() {
     let mut s = Session::default();
@@ -853,7 +853,7 @@ fn cpu_output_envelope_refuses_before_hdr_read_or_scene_capture() {
     }
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn progressive_limits_and_incompatibilities_fail_before_hdr_or_scene_capture() {
     let host = CpuHost::for_platform().unwrap();
@@ -879,7 +879,7 @@ fn progressive_limits_and_incompatibilities_fail_before_hdr_or_scene_capture() {
     assert_eq!(before, (s.revision, s.evaluations, s.undo.len(), s.redo.len()));
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn a_cancelled_progressive_preview_cannot_replace_or_export_over_the_last_completed_frame() {
     use solidcraft_render::job::Phase;
@@ -1196,7 +1196,7 @@ fn native_start_and_cancel_measure_cached_capture_without_timing_assertions() {
     );
     assert!(status.progress.phase.terminal());
 }
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn native_raytrace_preflight_start_and_frame_preserve_document_and_roundtrip_request() {
     let mut s = Session::default();
@@ -1227,7 +1227,7 @@ fn native_raytrace_preflight_start_and_frame_preserve_document_and_roundtrip_req
     assert_eq!(before, (s.revision, s.evaluations, s.is_dirty(), s.undo.len(), s.redo.len()));
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn captured_hdr_input_lights_geometry_after_source_removal_and_preserves_history() {
     let host = CpuHost::for_platform().unwrap();
@@ -1285,7 +1285,7 @@ fn captured_hdr_input_lights_geometry_after_source_removal_and_preserves_history
 }
 
 // Spatial-AA transport regressions: WRITTEN NOT RUN in this source epoch.
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn native_spatial_aa_preflight_and_host_forwarding_change_actual_edge_png() {
     let mut s = Session::default();
@@ -1338,7 +1338,7 @@ fn native_spatial_aa_preflight_and_host_forwarding_change_actual_edge_png() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn spatial_aa_invalid_or_compiled_out_requests_refuse_before_stale_capture_and_reservation() {
     let mut s = Session::default();
@@ -1377,7 +1377,7 @@ fn spatial_aa_invalid_or_compiled_out_requests_refuse_before_stale_capture_and_r
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn completed_png_content_identity_matches_status_and_exact_retained_export() {
     let (mut s, host) = session();
@@ -1472,7 +1472,7 @@ fn runtime_texture_controls_require_progressive_and_leave_document_unchanged() {
     assert!(Arc::ptr_eq(&doc, &s.doc));
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn dielectric_preflight_and_start_resolve_refraction_without_broadening_boundaries() {
     let host = CpuHost::for_platform().unwrap();
@@ -1527,7 +1527,7 @@ fn dielectric_preflight_and_start_resolve_refraction_without_broadening_boundari
     assert_eq!(before, (s.revision, s.evaluations, s.is_dirty(), s.undo.len(), s.redo.len()));
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn dielectric_preflight_refuses_wrong_captured_identity_without_changing_design() {
     let host = CpuHost::for_platform().unwrap();
@@ -1676,7 +1676,7 @@ fn output_viewer_copy_validates_completed_job_without_mutation_or_pixel_payloads
     assert_eq!(before, (s.revision, s.undo.len(), s.redo.len(), host.admitted_bytes()));
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn cpu_physical_lens_saved_and_runtime_requests_share_one_captured_camera() {
     let camera = solidcraft_viewport::Camera { fov: 0.7, distance: 20.0, roll: 0.3, ..Default::default() };
@@ -1712,7 +1712,7 @@ fn cpu_physical_lens_saved_and_runtime_requests_share_one_captured_camera() {
     assert_eq!(before, (s.revision, s.evaluations, s.undo.len(), s.redo.len()));
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn cpu_lens_refuses_incompatible_sampling_and_camera_before_hdr_or_scene_capture() {
     let mut s = Session::default();
@@ -1739,7 +1739,7 @@ fn cpu_lens_refuses_incompatible_sampling_and_camera_before_hdr_or_scene_capture
     }
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn cpu_alpha_refuses_opaque_only_output_before_hdr_io_or_scene_capture() {
     let mut s = Session::default();
@@ -1761,7 +1761,7 @@ fn cpu_alpha_refuses_opaque_only_output_before_hdr_io_or_scene_capture() {
     }
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn saved_cpu_denoise_reports_its_actual_native_request_and_keeps_regrade_raw() {
     use solidcraft_render::job::Phase;
@@ -1850,7 +1850,7 @@ fn saved_cpu_denoise_reports_its_actual_native_request_and_keeps_regrade_raw() {
     assert_eq!((s.revision, s.evaluations, s.undo.len(), s.redo.len()), before);
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn saved_cpu_optics_match_runtime_capture_pixels_prefixes_cancel_and_accounting() {
     use solidcraft_render::job::{CancelToken, ImageRequest, Phase};
@@ -1955,7 +1955,7 @@ fn saved_cpu_optics_match_runtime_capture_pixels_prefixes_cancel_and_accounting(
     assert_eq!(before, (s.revision, s.evaluations, s.undo.len(), s.redo.len()));
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn cpu_saved_closed_optics_do_not_broaden_geometry_or_guess_stale_targets() {
     let mut s = Session::default();
@@ -1982,7 +1982,7 @@ fn cpu_saved_closed_optics_do_not_broaden_geometry_or_guess_stale_targets() {
     assert_eq!(host.admitted_bytes(), 0);
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn cpu_saved_thin_sheet_uses_its_authored_ior_beer_thickness_and_roundtrips_offline() {
     use cad_geom::det::DetMath;
@@ -2035,7 +2035,7 @@ fn cpu_saved_thin_sheet_uses_its_authored_ior_beer_thickness_and_roundtrips_offl
     assert!(Arc::ptr_eq(&before, &s.doc));
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn cpu_path_saved_and_runtime_captures_execute_without_mutating_document_or_history() {
     let mut s = Session::default();
@@ -2056,7 +2056,7 @@ fn cpu_path_saved_and_runtime_captures_execute_without_mutating_document_or_hist
     assert!(Arc::ptr_eq(&document, &s.doc));
     assert_eq!(before, (s.revision, s.evaluations, s.undo.len(), s.redo.len()));
 }
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn cpu_path_refuses_fixed_or_shadowless_transport_before_hdr_io() {
     let mut s = Session::default();
@@ -2119,7 +2119,7 @@ fn composed_saved_cpu_path_and_subsurface_refuse_before_hdr_resources_or_scene_c
     }
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn composed_runtime_cpu_path_and_closed_shadow_approximation_refuse_before_missing_hdr_io() {
     let mut s = Session::default();
@@ -2144,7 +2144,7 @@ fn composed_runtime_cpu_path_and_closed_shadow_approximation_refuse_before_missi
     }
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn cpu_stage_preflight_describes_actual_opt_in_path_transport_without_changing_the_physical_stage() {
     let mut s = Session::default();
@@ -2194,7 +2194,7 @@ fn cpu_stage_preflight_describes_actual_opt_in_path_transport_without_changing_t
     assert_eq!(host.admitted_bytes(), 0);
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn saved_cpu_aging_cold_reopen_resolves_exact_target_and_changes_real_png_without_engineering_edits() {
     use solidcraft_doc::render_aging::SavedAgingStack;
@@ -2264,7 +2264,7 @@ fn saved_cpu_aging_cold_reopen_resolves_exact_target_and_changes_real_png_withou
     }
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn cpu_aging_mixed_stable_runtime_and_anisotropic_intent_refuse_before_hdr_io_or_scene_capture() {
     let mut s = Session::default();
@@ -2294,7 +2294,7 @@ fn cpu_aging_mixed_stable_runtime_and_anisotropic_intent_refuse_before_hdr_io_or
     }
 }
 
-#[cfg(all(feature = "bundled-render-library", feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "bundled-render-library", feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn cpu_saved_surface_preflight_and_real_factory_render_captured_builtins_after_reopen_without_mutation() {
     let mut s = Session::default();
@@ -2342,7 +2342,7 @@ fn cpu_saved_surface_preflight_and_real_factory_render_captured_builtins_after_r
     assert!(Arc::ptr_eq(&document, &s.doc));
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn cpu_adaptive_saved_and_runtime_admission_include_pilots_before_hdr_or_geometry_io() {
     let mut s = Session::default();
@@ -2395,7 +2395,7 @@ fn cpu_adaptive_saved_and_runtime_admission_include_pilots_before_hdr_or_geometr
     assert_eq!(before, (s.revision, s.evaluations, s.undo.len(), s.redo.len()));
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn saved_cpu_general_closed_mesh_path_matches_runtime_and_actual_captured_cylinder_after_reopen() {
     use solidcraft_render::job::{ImageRequest, Phase};
@@ -2461,7 +2461,7 @@ fn saved_cpu_general_closed_mesh_path_matches_runtime_and_actual_captured_cylind
     assert_eq!((s.revision, s.evaluations, s.undo.len(), s.redo.len()), before);
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn runtime_checked_hdr_keeps_two_stable_glass_targets_and_exact_cpu_options_without_saving_the_draft() {
     use solidcraft_doc::render_optics::{OpticalMaterial, SavedOptics};
@@ -2572,7 +2572,7 @@ fn runtime_checked_hdr_keeps_two_stable_glass_targets_and_exact_cpu_options_with
     assert_eq!(params, original);
 }
 
-#[cfg(all(feature = "bundled-render-library", feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "bundled-render-library", feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn saved_cpu_path_maps_glass_and_targeted_aging_reach_real_preflight_and_render_after_cold_reopen() {
     let mut s = Session::default();
@@ -2663,7 +2663,7 @@ fn saved_cpu_path_maps_glass_and_targeted_aging_reach_real_preflight_and_render_
     assert_eq!(history, (s.revision, s.evaluations, s.undo.len(), s.redo.len()));
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn saved_coat_cpu_direct_and_path_render_match_independent_normal_incidence_layer_and_zero_is_exact() {
     // Independent OpenEXR scanline/FLOAT reader for this fully covered1×1 oracle.
@@ -2805,7 +2805,7 @@ fn saved_coat_cpu_direct_and_path_render_match_independent_normal_incidence_laye
     }
 }
 
-#[cfg(all(feature = "bundled-render-library", feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "bundled-render-library", feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn saved_cpu_coat_survives_builtin_maps_aging_and_guided_filter_without_changing_the_raw_master() {
     let mut s = Session::default();
@@ -2866,7 +2866,7 @@ fn saved_cpu_coat_survives_builtin_maps_aging_and_guided_filter_without_changing
     assert_eq!((s.revision, s.evaluations, s.undo.len(), s.redo.len()), history);
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn saved_cpu_subsurface_cold_capture_matches_runtime_real_png_raw_and_one_undo_without_geometry_changes() {
     use solidcraft_render::job::{ImageRequest, Phase};
@@ -2935,7 +2935,7 @@ fn saved_cpu_subsurface_cold_capture_matches_runtime_real_png_raw_and_one_undo_w
     assert_eq!(history, (s.revision, s.evaluations, s.undo.len(), s.redo.len()));
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn saved_cpu_atmosphere_cold_capture_start_matches_runtime_pixels_raw_and_one_undo_without_camera_or_geometry_edits() {
     use solidcraft_render::job::{ImageRequest, Phase};
@@ -3039,7 +3039,7 @@ fn saved_cpu_atmosphere_and_glass_refuse_before_missing_hdr_access_without_dropp
     }
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn cpu_sun_sky_named_runtime_reopen_and_actual_output_keep_the_same_capture() {
     use solidcraft_render::job::Phase;
@@ -3083,7 +3083,7 @@ fn cpu_sun_sky_named_runtime_reopen_and_actual_output_keep_the_same_capture() {
     assert!(Arc::ptr_eq(&document, &s.doc));
     assert_eq!(before, (s.revision, s.evaluations, s.undo.len(), s.redo.len()));
 }
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn cpu_celestial_conflicts_refuse_before_hdr_vfs_and_never_mutate_the_scene() {
     let mut s = Session::default();
@@ -3314,7 +3314,7 @@ mod bounded_render_preparation {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod native_camera_queue_preparation {
     use super::*;
     use crate::render_preparation::{batch, batch_payload};
@@ -3927,7 +3927,7 @@ mod native_camera_queue_preparation {
     }
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn tessellated_cpu_sheet_saved_and_prospective_bindings_certify_and_render_without_saving_the_draft() {
     use solidcraft_doc::render_optics::{OpticalBoundary, OpticalMaterial, SavedOptics};
@@ -4042,7 +4042,7 @@ fn tessellated_cpu_sheet_saved_and_prospective_bindings_certify_and_render_witho
     assert_eq!(history, (s.revision, s.evaluations, s.undo.len(), s.redo.len(), s.is_dirty()));
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn saved_final_cpu_image_preserves_mode_executor_and_authored_quality_through_start() {
     let mut session = Session::default();
@@ -4078,7 +4078,7 @@ fn saved_final_cpu_image_preserves_mode_executor_and_authored_quality_through_st
     assert!(Arc::ptr_eq(&before, &session.doc));
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn cpu_quality_limits_refuse_before_input_io_and_scene_capture() {
     let mut s = Session::default();
@@ -4108,7 +4108,7 @@ fn cpu_quality_limits_refuse_before_input_io_and_scene_capture() {
 /// #23754: a fixed-sampling CPU request over its profile's camera-sample envelope is refused
 /// where the request is checked, naming the profile that admits it, instead of queueing a job
 /// that its cumulative work budget stops part way through the image.
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn a_saved_cpu_job_over_its_camera_envelope_is_refused_where_the_request_is_checked() {
     let mut s = Session::default();
@@ -4141,7 +4141,7 @@ fn a_saved_cpu_job_over_its_camera_envelope_is_refused_where_the_request_is_chec
 /// shading cost pushes estimated work past the profile's limit emits an advisory
 /// warning in `render.preflight` and reports `admission.estimated_work_units`, while
 /// raster requests omit `estimated_work_units`.
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn cpu_preflight_warns_when_estimated_work_exceeds_profile_budget() {
     let mut s = Session::default();

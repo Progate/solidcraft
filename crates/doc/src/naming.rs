@@ -2516,7 +2516,7 @@ mod tests {
         assert_eq!(vote(&points[..2], &inputs, 1e-8, None), None, "equal different-source votes must not pick a lexicographic winner");
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn release_fixture(count: usize) -> (Arc<ModelState>, Vec<std::sync::Weak<ModelState>>) {
         let body = ModelBody::new("Original release fixture".into(), solidcraft_kernel::box_solid(Vec3::ZERO, Vec3::new(1., 1., 1.)).unwrap(), 1);
         let feature: Feature = serde_json::from_value(serde_json::json!({
@@ -2537,7 +2537,7 @@ mod tests {
         (state, weak)
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn deep_naming_ancestry_releases_without_timeline_sized_call_stack() {
         let (state, weak) = release_fixture(20_000);
@@ -2548,7 +2548,7 @@ mod tests {
         assert!(weak.iter().all(|node| node.upgrade().is_none()), "no ancestor or geometry is leaked after the last owner closes");
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn long_placed_copy_chain_reclaims_every_source_on_a_small_stack() {
         let mut body = ModelBody::new("Original copied fixture".into(), solidcraft_kernel::box_solid(Vec3::ZERO, Vec3::new(1., 1., 1.)).unwrap(), 1);
@@ -2562,7 +2562,7 @@ mod tests {
         assert!(weak.iter().all(|node| node.upgrade().is_none()));
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn concurrent_final_naming_owners_do_not_leak_or_mutate_shared_ancestors() {
         let (state, weak) = release_fixture(8_000);

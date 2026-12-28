@@ -31,7 +31,7 @@ pub fn for_each_on_threads<T: Sync>(items: &[T], max_threads: usize, f: impl Fn(
 /// one-thread pool nor multiplies the requested concurrency. No second body can be stolen by
 /// a worker while it fills a shared lazy mesh cell. The browser runs serially.
 pub fn map_with_local_pools<T: Sync, R: Send>(items: &[T], max_threads: usize, f: impl Fn(&T) -> Result<R> + Sync) -> Vec<Result<R>> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let one = |item: &T| {
         use std::cell::OnceCell;
         thread_local! {
@@ -66,7 +66,7 @@ pub fn map_with_local_pools<T: Sync, R: Send>(items: &[T], max_threads: usize, f
             })
         })
     };
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let one = |item: &T| guard("mesh worker", || f(item));
     map_on_threads(items, max_threads, one)
         .into_iter()
@@ -134,7 +134,7 @@ pub fn join_beside(here: impl FnOnce(), there: impl FnOnce() + Send) {
             Ok(())
         });
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let scope = crate::validation::current();
         let stop = solidcraft_smlib::stop::current();
@@ -171,7 +171,7 @@ pub fn join_beside(here: impl FnOnce(), there: impl FnOnce() + Send) {
             }
         });
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         here();
         there();
@@ -208,7 +208,7 @@ mod tests {
     fn local_pools_keep_order_and_errors_and_bound_nested_parallelism() {
         let items: Vec<usize> = (0..32).collect();
         let result = map_with_local_pools(&items, 8, |i| {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             assert_eq!(rayon::current_num_threads(), 1);
             if *i == 7 { Err(KernelError::Invalid("seven".into())) } else { Ok(*i * 2) }
         });
@@ -251,7 +251,7 @@ mod tests {
 
     /// Kernel work recurses as deep as solidcore's algorithms do on every thread the kernel runs
     /// it on: a kernel thread and the helpers of `map_on_threads`.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn kernel_threads_have_the_kernels_stack() {
         let want: u64 = (0..=80).sum();

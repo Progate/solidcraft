@@ -335,7 +335,7 @@ fn parameter_rows(kind: &str) -> (ParameterRows, ParameterRows, ParameterRows) {
     }
 }
 pub(super) fn numeric(app: &mut SolveApp, ui: &mut egui::Ui) {
-    if cfg!(target_arch = "wasm32") && surface::cap_selected(app) {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) && surface::cap_selected(app) {
         ui.add(egui::Label::new(tr!(app, "forms.fill.cap_rim_editing")).wrap());
         return;
     }
@@ -759,9 +759,9 @@ fn transform(app: &mut SolveApp, ctx: &egui::Context) {
     let command = if targets.control { "form.prototype.set_vertices" } else { "form.prototype.set_surface_vertices" };
     let params = json!({"vertices":targets.indices,"positions":positions});
     if app.session.forms_prototype.as_ref().is_some_and(|form| form.needs_fitted_transform()) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         finish::command(app, ctx, command, params);
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         transform_job::one_shot(app, ctx, if targets.control { FormTargetSpace::Control } else { FormTargetSpace::Surface }, params);
     } else {
         run(app, command, params);
@@ -813,7 +813,7 @@ mod tests {
         assert_eq!(operation(&app), "new");
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn desktop_cap_numeric_transforms_use_the_command_worker_and_preserve_selection() {
         for mode in ["move", "rotate", "axis", "plane", "uniform"] {
@@ -1148,7 +1148,7 @@ mod tests {
         assert_eq!(tool_panel::topology_unavailable(&app, "delete_points"), Some("forms.prototype.base_tool_required"));
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn opening_topology_keeps_the_panel_width_and_the_refined_fill_button_clickable() {
         let mut app = SolveApp::new(Default::default(), Default::default());
@@ -1217,7 +1217,7 @@ mod tests {
         assert_eq!(app.session.forms_prototype.as_ref().unwrap().definition(), hole);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn numeric_extrude_face_buttons_target_evaluated_points_like_drag_with_one_undo() {
         for fixture in ["box", "face", "placed", "refined_mirror"] {
@@ -1301,7 +1301,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn numeric_edge_buttons_use_evaluated_boundary_and_trim_rim_targets() {
         for trimmed in [false, true] {
@@ -1351,7 +1351,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn numeric_extrusion_invalid_distance_and_interior_edges_keep_source_selection_and_pivot() {
         let mut app = SolveApp::new(Default::default(), Default::default());

@@ -1,6 +1,6 @@
 use super::*;
 use cad_geom::det::DetMath;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use image::ImageEncoder;
 use solidcraft_derive::json;
 #[cfg(feature = "bundled-render-library")]
@@ -79,7 +79,7 @@ fn a_target_search_takes_a_whole_long_body_name() {
     assert!(s.execute("render.library.targets", &json!({"query":"x".repeat(513)})).is_err());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn custom_surface_fixture() -> (Session, std::path::PathBuf, Vec<u8>, Value) {
     let mut s = Session::default();
     s.execute("solid.box", &json!({"length":100,"width":40,"height":10,"body_name":"Board"})).unwrap();
@@ -97,7 +97,7 @@ fn custom_surface_fixture() -> (Session, std::path::PathBuf, Vec<u8>, Value) {
     (s, path, bytes, input)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn imported_wood_maps_reopen_without_source_and_keep_geometry_history_and_resource_users() {
     let (mut s, path, bytes, mut input) = custom_surface_fixture();
@@ -155,7 +155,7 @@ fn imported_wood_maps_reopen_without_source_and_keep_geometry_history_and_resour
     assert!(Session::default().doc.render.texture_resources.is_empty());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn imported_surface_refusals_are_atomic_and_validate_identity_before_source_access() {
     let (mut s, path, _, input) = custom_surface_fixture();
@@ -185,7 +185,7 @@ fn imported_surface_refusals_are_atomic_and_validate_identity_before_source_acce
     std::fs::remove_file(path).unwrap();
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn cpu_surface_import_and_method_switch_reject_unsupported_encoding_without_losing_the_gpu_binding() {
     let (mut s, path, _, mut input) = custom_surface_fixture();

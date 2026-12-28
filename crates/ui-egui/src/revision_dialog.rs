@@ -79,7 +79,7 @@ fn civil_from_days(days: i64) -> (i64, i64, i64) {
 
 /// Seconds east of UTC of the system's time zone at `now` (seconds since 1970): from `TZ` when it
 /// names a zone, else `/etc/localtime`. `None` when neither can be read.
-#[cfg(all(unix, not(target_arch = "wasm32")))]
+#[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn local_offset(now: i64) -> Option<i64> {
     let path = match std::env::var("TZ") {
         Ok(tz) if !tz.is_empty() => {
@@ -98,7 +98,7 @@ fn local_offset(now: i64) -> Option<i64> {
     tzif_offset(&bytes, now)
 }
 
-#[cfg(not(all(unix, not(target_arch = "wasm32"))))]
+#[cfg(not(all(unix, not(all(target_arch = "wasm32", target_os = "unknown")))))]
 fn local_offset(_now: i64) -> Option<i64> {
     None
 }

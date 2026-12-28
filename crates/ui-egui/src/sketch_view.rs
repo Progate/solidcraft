@@ -291,9 +291,9 @@ fn begin_refresh(
         let result = solidcraft_engine::doc::progress::watch(watching, || ahead.refresh_sketch_model(quality));
         let _ = tx.send(result.map_err(|error| error.to_string()));
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     std::thread::Builder::new().name("sketch model".into()).spawn(compute).map_err(|error| error.to_string())?;
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     compute();
     Ok(ModelRefresh { done, started: crate::now_ms(), progress })
 }
@@ -302,7 +302,7 @@ fn begin_refresh(
 /// thread ([`begin_refresh`]), so its result is in already, and `recv_timeout` must not be used
 /// there: it reads `std::time::Instant`, which panics on wasm32 (#24836).
 fn receive_within<T>(done: &std::sync::mpsc::Receiver<T>, wait: std::time::Duration) -> Result<T, std::sync::mpsc::RecvTimeoutError> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = wait;
         done.try_recv().map_err(|error| match error {
@@ -310,7 +310,7 @@ fn receive_within<T>(done: &std::sync::mpsc::Receiver<T>, wait: std::time::Durat
             std::sync::mpsc::TryRecvError::Disconnected => std::sync::mpsc::RecvTimeoutError::Disconnected,
         })
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     done.recv_timeout(wait)
 }
 

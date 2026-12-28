@@ -163,13 +163,13 @@ fn export(s: &mut Session, p: &Value) -> Result<Value> {
         .and_then(|catalog| catalog.in_format(&request.format))
         .map_err(|e| bad(cmd, e.to_string()))?;
     let bytes = catalog.encode().map_err(|e| bad(cmd, e.to_string()))?;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let result = if request.overwrite {
         solidcraft_io::write_atomic(std::path::Path::new(&request.path), &bytes, false)
     } else {
         solidcraft_io::safe_write::create_atomic(std::path::Path::new(&request.path), &bytes)
     };
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let result = if !request.overwrite && solidcraft_io::vfs::exists(&request.path) {
         Err(std::io::Error::new(std::io::ErrorKind::AlreadyExists, "library file already exists"))
     } else {

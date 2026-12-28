@@ -5,7 +5,7 @@
 use super::Manifest;
 use craft_plugin::HostError;
 use solidcraft_io::safe_zip;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::path::{Path, PathBuf};
 
 /// The largest `.zip` read, and the most it may unpack to: room for an importer's component (up
@@ -278,7 +278,7 @@ pub fn with_repository(mut plugin: Unpacked, repository: &str) -> Result<Unpacke
 }
 
 /// The installed plugin of this id: its name and version, if its folder holds a readable manifest.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn installed(plugins: &Path, id: &str) -> Option<(String, String)> {
     let folder = plugins.join(id);
     if !folder.exists() {
@@ -292,7 +292,7 @@ pub fn installed(plugins: &Path, id: &str) -> Option<(String, String)> {
 }
 
 /// [`install_locked`] under the write lock.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn install(plugin: &Unpacked, plugins: &Path, replace: bool) -> Result<PathBuf, InstallError> {
     let _write = write_lock();
     install_locked(plugin, plugins, replace)
@@ -303,14 +303,14 @@ pub fn install(plugin: &Unpacked, plugins: &Path, replace: bool) -> Result<PathB
 /// a folder while any file or folder in it has an open handle, even one that allows deleting. The
 /// app's plugin-folder watcher, the plugins scan, an antivirus or the search indexer each open files
 /// there briefly (#23591).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn held_for_a_moment(e: &std::io::Error) -> bool {
     cfg!(windows) && matches!(e.raw_os_error(), Some(5 | 32))
 }
 
 /// Runs `op` until it succeeds, it fails for another reason than `held`, or `tries` attempts have
 /// failed, waiting `pause` between attempts. Returns the last result.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn retry_while_held(
     mut op: impl FnMut() -> std::io::Result<()>,
     held: impl Fn(&std::io::Error) -> bool,
@@ -331,19 +331,19 @@ pub(crate) fn retry_while_held(
 
 /// How long a rename or a removal in the plugins folder waits for a file that is open for a moment:
 /// 40 attempts 50 ms apart, about 2 s.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const HELD_TRIES: u32 = 40;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const HELD_PAUSE: std::time::Duration = std::time::Duration::from_millis(50);
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn rename_when_free(from: &Path, to: &Path) -> std::io::Result<()> {
     retry_while_held(|| std::fs::rename(from, to), held_for_a_moment, HELD_TRIES, HELD_PAUSE)
 }
 
 /// Writes `plugin` to `plugins/<id>/`. An installed plugin of that id is replaced only when
 /// `replace`; the old folder is kept until the new one is in place. The caller holds [`write_lock`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn install_locked(plugin: &Unpacked, plugins: &Path, replace: bool) -> Result<PathBuf, InstallError> {
     let io = |e: std::io::Error| InstallError::Io(e.to_string());
     let id = &plugin.manifest.id;

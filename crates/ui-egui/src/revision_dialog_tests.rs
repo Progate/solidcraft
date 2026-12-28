@@ -444,7 +444,7 @@ fn the_zone_file_gives_the_local_offset() {
 
 /// Today's date in the window is the date the system itself reports (`date`, in the local zone),
 /// not the UTC date: read before and after, in case midnight passes between.
-#[cfg(all(unix, not(target_arch = "wasm32")))]
+#[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn todays_date_is_the_systems_local_date() {
     let system = || {

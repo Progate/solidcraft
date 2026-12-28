@@ -2,22 +2,22 @@
 use super::*;
 use solidcraft_engine::{Session, doc};
 
-#[cfg(any(test, not(target_arch = "wasm32")))]
+#[cfg(any(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 const NATIVE_DISPLAY_BUDGET: (usize, usize) = (2_000_000, 8_000_000);
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 mod browser {
     use super::*;
     use serde::{Deserialize, Serialize};
     use solidcraft_engine::{forms_prototype::validation::BrowserCheck, recovery};
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     pub(super) const UNAVAILABLE: &str = "forms.prototype.browser_combination_unavailable";
     pub(super) const SOURCE_LIMIT: &str = "forms.prototype.browser_combination_source_limit";
     pub(super) const DISPLAY_LIMIT: &str = "forms.prototype.browser_combination_display_limit";
 
     /// The browser shell runs the CAD computation in its dedicated Form worker.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     pub trait BrowserPreviewHost: super::super::browser_transform::BrowserTransformHost {
         fn preview_busy(&self) -> bool;
         fn submit_preview(
@@ -190,7 +190,7 @@ mod browser {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub use browser::{BrowserPreview, BrowserPreviewHost, BrowserPreviewOutcome};
 
 #[derive(Default)]
@@ -203,16 +203,16 @@ pub(super) struct State {
 struct Pending {
     key: u64,
     done: std::sync::mpsc::Receiver<PreviewOutcome>,
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     cancelled: std::rc::Rc<std::cell::Cell<bool>>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 type PreviewOutcome = Result<Preview, String>;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 type PreviewOutcome = BrowserPreviewOutcome;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 impl Drop for Pending {
     fn drop(&mut self) {
         self.cancelled.set(true);
@@ -244,7 +244,7 @@ fn key(app: &SolveApp) -> Option<u64> {
     let form = app.session.forms_prototype.as_ref()?;
     if form.edit_face.is_some() {
         // The browser's preview worker restores only independent Forms; there Finish shows the result.
-        if cfg!(target_arch = "wasm32") || !edit_face_moved(form) {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) || !edit_face_moved(form) {
             return None;
         }
         let mut hash = std::collections::hash_map::DefaultHasher::new();
@@ -339,7 +339,7 @@ pub(super) fn busy(app: &SolveApp) -> bool {
     key(app).is_some() && app.forms_prototype.combination.pending.is_some()
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn localized_error(error: String) -> String {
     match error.as_str() {
         browser::UNAVAILABLE | browser::SOURCE_LIMIT | browser::DISPLAY_LIMIT => solidcraft_ui_text::tr_by_id(&error).to_owned(),
@@ -354,7 +354,7 @@ pub(super) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
     // time, and a drag's earlier answer is still shown until the latest one arrives.
     let follows_drag = edit_face(app);
     let state = &mut app.forms_prototype.combination;
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     if state.pending.as_ref().is_some_and(|pending| desired != Some(pending.key)) {
         state.pending = None;
         state.requested = None;
@@ -366,7 +366,7 @@ pub(super) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
             Err(_) => Err("combined preview computation stopped".into()),
         };
         if desired == Some(pending.key) || (follows_drag && desired.is_some() && received.is_ok()) {
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             let received = received.map(BrowserPreview::into_preview).map_err(localized_error);
             state.ready = Some((pending.key, received));
             app.forms_prototype.scene_serial = app.forms_prototype.scene_serial.wrapping_add(1);
@@ -391,14 +391,14 @@ pub(super) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
         return;
     }
     let Ok(params) = controls::commit_params(app) else { return };
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     if app.browser_form_check.as_ref().is_some_and(|host| host.preview_busy()) {
         // The existing job will wake this page when it replies.
         return;
     }
     let state = &mut app.forms_prototype.combination;
     state.requested = Some(key);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let scratch = app.session.scratch();
         let (tx, done) = std::sync::mpsc::channel();
@@ -411,7 +411,7 @@ pub(super) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
             Err(e) => state.ready = Some((key, Err(e.to_string()))),
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let (finished, done) = std::sync::mpsc::channel();
         let cancelled = std::rc::Rc::new(std::cell::Cell::new(false));
@@ -427,14 +427,14 @@ pub(super) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
     }
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 /// Tests: wait for the combined preview (see [`super::wait_for_workers`]).
 pub(super) fn wait_for_worker(app: &mut SolveApp) {
     if let Some(pending) = app.forms_prototype.combination.pending.as_mut() {
         super::wait_for_answer(&mut pending.done);
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn in_flight(app: &SolveApp) -> bool {
     app.forms_prototype.combination.pending.is_some()
 }

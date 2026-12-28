@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use crate::{self as ui_kit, BackingTooltipExt as _, HostChrome};
 use solidcraft_panel_layout::*;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use super::drag_paint::WindowCard;
 use super::drag_paint::{CardPaint, DragPaint, shape_count};
 use super::host::{
@@ -335,7 +335,7 @@ pub struct WorkspacePanelHost {
     /// shown at; the desktop adapter opens the window there.
     window_landing: Option<(InstanceId, LogicalRect)>,
     /// The paint of a panel being dragged out, for its window's preview.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     window_card: Option<WindowCard>,
     /// A panel dragged out of the bottom strip, as the side card the app's left
     /// edge would dock it as: its body is painted once in that shape for its window.
@@ -488,23 +488,23 @@ impl WorkspacePanelHost {
     /// A panel dragged out of the app pops out to a desktop window: only where
     /// the host opens native panel windows.
     fn drags_out(&self) -> bool {
-        self.native_capabilities.native_windows && !cfg!(target_arch = "wasm32")
+        self.native_capabilities.native_windows && !cfg!(all(target_arch = "wasm32", target_os = "unknown"))
     }
 
     /// The panel and screen point where a drag would open its desktop window.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn window_landing_preview(&self) -> Option<(InstanceId, Point)> {
         self.interaction.window_landing().map(|(instance, origin)| (instance.clone(), origin))
     }
 
     /// How the panel being dragged out looks this frame.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn window_card(&self) -> Option<&WindowCard> {
         self.window_card.as_ref()
     }
 
     /// The side card a panel dragged out of the bottom strip is painted as.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn leaving_side_card(&self) -> Option<&HostSection> {
         self.leaving_side_card.as_ref()
     }
@@ -525,7 +525,7 @@ impl WorkspacePanelHost {
 
     /// The panel leaving the app from the bottom strip, when live drag paint shows it.
     fn side_card_source(&self, frame: &HostFrame) -> Option<InstanceId> {
-        if !self.live_drag || cfg!(target_arch = "wasm32") {
+        if !self.live_drag || cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return None;
         }
         frame.preview.as_ref().filter(|preview| preview.rejection.is_none() && preview.window.is_some())?;
@@ -548,13 +548,13 @@ impl WorkspacePanelHost {
     }
 
     /// The host showed the window for the landing at `requested` at `shown` this frame.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn confirm_window_shown(&mut self, requested: Point, shown: LogicalRect) {
         self.interaction.confirm_window_shown(requested, shown);
     }
 
     /// Where the last drag past the edge of the app popped a panel out.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn take_window_landing(&mut self) -> Option<(InstanceId, LogicalRect)> {
         self.window_landing.take()
     }
@@ -608,7 +608,7 @@ impl WorkspacePanelHost {
             live_drag: false,
             float_on_empty_drop: false,
             window_landing: None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             window_card: None,
             leaving_side_card: None,
             side_card_key: None,
@@ -1906,7 +1906,7 @@ impl WorkspacePanelHost {
         let leaving = frame.preview.as_ref().is_some_and(|preview| preview.window.is_some());
         let landing = frame.preview.as_ref().filter(|preview| preview.rejection.is_none() && !leaving).and_then(|preview| preview.projected.as_ref());
         // Copied before live paint hides it: the window preview shows the panel.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.window_card = leaving
                 .then(|| source.and_then(|source| drag_cards.iter().find(|card| &card.instance == source)))
@@ -3527,7 +3527,7 @@ impl WorkspacePanelHost {
                         .filter(|card| card.section != section.id && !card.peek && intersect_rect(card.outer, frame.layout.capacity).is_some())
                         .map(|card| HostSharedAction::Join(card.section.clone())),
                 );
-                if !cfg!(target_arch = "wasm32") {
+                if !cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
                     placement.push(HostSharedAction::Popout);
                 }
                 for group in [presentation, placement, vec![HostSharedAction::Close]] {
@@ -3995,7 +3995,7 @@ fn shared_action(
             if !spec.features.popout {
                 return Err(error(Rule::FeatureDisabled, "panel cannot pop out"));
             }
-            if cfg!(target_arch = "wasm32") {
+            if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
                 return shared_action(runtime, instance, &HostSharedAction::Move(Zone::Floating), native, capacity, float_from, reservations);
             }
             if !native.native_windows {

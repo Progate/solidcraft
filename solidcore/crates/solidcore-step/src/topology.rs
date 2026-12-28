@@ -80,10 +80,10 @@ pub const MAX_FILE_FACES: usize = 5_000_000;
 /// Most solid items read from one file.
 pub const MAX_SOLIDS: usize = 100_000;
 /// Most threads a file's solids are read on.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MOST_READERS: usize = 16;
 /// Their stack: no less than a main thread's, which reads a file of one solid.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const READER_STACK: usize = 16 << 20;
 /// Deepest nesting of ORIENTED_EDGE in ORIENTED_EDGE, ORIENTED_FACE in ORIENTED_FACE.
 const MAX_NESTING: usize = 4;
@@ -291,11 +291,11 @@ pub fn read_solids_with(ex: &Exchange, trims: &dyn Trims) -> Solids {
 /// The threads a file's solids are read on: one where the calling thread's cancel token counts
 /// its polls, which several threads would count in another order.
 fn readers() -> usize {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         1
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         if solidcore_ops::cancel::current().is_some_and(|t| t.counts_polls()) {
             return 1;
@@ -385,7 +385,7 @@ fn joined_tolerance(a: [f64; 3], a_tol: f64, b: [f64; 3], b_tol: f64) -> Option<
 /// more is made than the caller would make of them itself (shells the items share count each
 /// time). An item is missing past those, where it took more faces than it lists, and where its read was
 /// cancelled or panicked, and all are with one thread or one item: the caller reads those itself.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn read_ahead(
     ex: &Exchange,
     items: &[u64],
@@ -462,7 +462,7 @@ fn read_ahead(
 }
 
 /// One thread reads every solid.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn read_ahead(_: &Exchange, _: &[u64], _: &Index, _: Option<&dyn Trims>, _: &EdgePartners, _: usize, _: usize) -> HashMap<u64, (R<Solid>, usize)> {
     HashMap::new()
 }

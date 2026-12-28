@@ -25,7 +25,7 @@ use solidcraft_viewport_egui::ViewportCallback;
 // Vertex payload only, not an OS/GPU peak-memory promise. Native viewport
 // uploads are already chunked by the installed device's buffer limit.
 const MAX_GEOMETRY_BYTES: usize =
-    if cfg!(all(not(target_arch = "wasm32"), target_pointer_width = "64")) { 512 * 1024 * 1024 } else { 128 * 1024 * 1024 };
+    if cfg!(all(not(all(target_arch = "wasm32", target_os = "unknown")), target_pointer_width = "64")) { 512 * 1024 * 1024 } else { 128 * 1024 * 1024 };
 
 #[path = "render_workspace_ribbon.rs"]
 mod ribbon;
@@ -59,7 +59,7 @@ pub(crate) mod displayed;
 pub(crate) mod light;
 #[path = "render_workspace_live.rs"]
 pub(crate) mod live;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[path = "render_workspace_penumbra.rs"]
 mod penumbra;
 
@@ -149,9 +149,9 @@ pub struct State {
     pending_setup: Option<PathFactory>,
     pub host: Option<ExecutorDescriptor>,
     pub path_host: PathHost,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     penumbra_host: PathHost,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     penumbra_manual: bool,
     /// How long the last path tracer setup took, in seconds, per viewport adapter
     /// ([`adapter_key`]); kept in the preferences to estimate the next one.
@@ -160,10 +160,10 @@ pub struct State {
     pub setup_key: Option<String>,
     /// The file that says a setup is running ([`SETUP_MARKER`] in the settings folder); `None`:
     /// nowhere to keep it (browser, tests), so a setup that crashes is simply run again.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     setup_marker: Option<std::path::PathBuf>,
     /// The adapter whose setup was still running when the app last stopped (#9236).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     crashed_setup: Option<String>,
     pub geometry_budget: u64,
     /// A GPU error the preview's last geometry upload caught.
@@ -257,7 +257,7 @@ impl PathHost {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn start(&mut self, create: impl FnOnce() -> Result<ImageHost, String> + Send + 'static) {
         if !matches!(self, Self::NotStarted) {
             return;
@@ -623,16 +623,16 @@ impl Default for State {
             thumbnails: Default::default(),
             host: None,
             path_host: PathHost::default(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             penumbra_host: PathHost::default(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             penumbra_manual: false,
             pending_setup: None,
             setup_seconds: Default::default(),
             setup_key: None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             setup_marker: None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             crashed_setup: None,
             geometry_budget: WEB_GEOMETRY_BYTES,
             upload_error: Arc::new(Mutex::new(None)),
@@ -670,7 +670,7 @@ impl State {
     /// compile shaders until the GPU path image method is used in Render
     /// ([`wants_path_host`]). A later viewport installation (for example safe-mode
     /// fallback) replaces only a not-yet-started factory.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn defer_path_host(&mut self, key: String, create: impl FnOnce() -> Result<ImageHost, String> + Send + 'static) {
         if matches!(self.path_host, PathHost::NotStarted) {
             self.setup_key = Some(key);
@@ -680,7 +680,7 @@ impl State {
 
     /// Keep the running-setup marker at `path`, and read what the last launch left there: a
     /// marker still present means the app stopped during that setup. Once per launch.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn watch_setup(&mut self, path: Option<std::path::PathBuf>) {
         if self.setup_marker.is_some() {
             return;
@@ -693,12 +693,12 @@ impl State {
     }
 
     /// Whether the deferred setup waits for the user because it stopped the app last time.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn setup_crashed(&self) -> bool {
         self.crashed_setup.is_some() && self.crashed_setup == self.setup_key && self.pending_setup.is_some()
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn start_deferred_path_host(&mut self) {
         if !matches!(self.path_host, PathHost::NotStarted) || self.pending_setup.is_none() {
             return;
@@ -722,7 +722,7 @@ impl State {
     }
 
     /// Run a setup that stopped the app last time again, at the user's request.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn retry_crashed_setup(&mut self) {
         if self.setup_crashed() && matches!(self.path_host, PathHost::Failed(_)) {
             self.crashed_setup = None;
@@ -741,10 +741,10 @@ impl State {
         took
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn clear_setup_marker(&self) {}
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn clear_setup_marker(&self) {
         if let Some(path) = &self.setup_marker
             && let Err(e) = std::fs::remove_file(path)
@@ -758,11 +758,11 @@ impl State {
 /// The marker file a running path tracer setup keeps in the settings folder.
 pub const SETUP_MARKER: &str = "gpu-path-setup.json";
 /// A marker is a few dozen bytes; anything longer is not one.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_MARKER_BYTES: u64 = 64 * 1024;
 
 /// The adapter a marker names, if `path` holds a readable one.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn marker_adapter(path: &std::path::Path) -> Option<String> {
     use std::io::Read;
     let mut text = String::new();
@@ -774,7 +774,7 @@ fn marker_adapter(path: &std::path::Path) -> Option<String> {
     value.get("adapter")?.as_str().filter(|key| !key.is_empty()).map(str::to_owned)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn write_marker(path: &std::path::Path, key: &str) {
     if let Some(dir) = path.parent()
         && let Err(e) = std::fs::create_dir_all(dir)
@@ -789,7 +789,7 @@ fn write_marker(path: &std::path::Path, key: &str) {
 /// Under the failure message: when the setup stopped the app last time (#9236), the button
 /// that runs it again. Nothing else runs it.
 pub(crate) fn retry_crashed_setup(app: &mut SolveApp, ui: &mut egui::Ui) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if app.render_workspace.setup_crashed() {
         let response = crate::ui_kit::button(ui, tr!(app, "render.gpu_path_retry"), crate::ui_kit::Button::Normal);
         crate::scenario::publish_target("render:gpu-path-retry", response.rect);
@@ -797,7 +797,7 @@ pub(crate) fn retry_crashed_setup(app: &mut SolveApp, ui: &mut egui::Ui) {
             app.render_workspace.retry_crashed_setup();
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = (app, ui);
 }
 
@@ -810,7 +810,7 @@ pub fn close(app: &mut SolveApp) {
     // The render worker drops a cancelled job's GPU work, and maybe the device, after the job
     // says it is cancelled. Done while the process exits, that can crash the driver (seen on
     // Linux with NVIDIA, #26384). Every design's session shares this one host.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let PathHost::Ready(host) = &app.render_workspace.path_host
         && !host.close(std::time::Duration::from_secs(5))
     {
@@ -1011,7 +1011,7 @@ pub fn host_executor(max_dimension: u32, depth: bool, samples: u32) -> Result<Ex
 /// Whether the GPU path tracer is wanted now: Render is open with the GPU path image method.
 /// Its setup compiles a large shader that some Vulkan drivers take gigabytes and minutes over,
 /// so Render with the Raster or CPU method never starts it (#9041).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn wants_path_host(app: &SolveApp) -> bool {
     active(app) && app.render_workspace.view.method == ImageMethod::GpuRaytrace
 }
@@ -1033,9 +1033,9 @@ pub(crate) fn apply_memory_policy(app: &SolveApp) {
 }
 
 pub fn sync_backend(app: &mut SolveApp) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     penumbra::sync(app);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if wants_path_host(app) {
         app.render_workspace.start_deferred_path_host();
     }
@@ -1074,7 +1074,7 @@ pub fn tick(app: &mut SolveApp, ctx: &egui::Context) {
     if let Some(image) = app.render_workspace.clipboard_image.take() {
         ctx.copy_image(image);
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if matches!(app.render_workspace.penumbra_host, PathHost::Preparing(..)) {
         ctx.request_repaint_after(std::time::Duration::from_millis(100));
     }
@@ -1141,12 +1141,12 @@ pub fn reset_document(app: &mut SolveApp) {
     let image_host = app.render_workspace.image_host.clone();
     let geometry_budget = app.render_workspace.geometry_budget;
     let path_host = std::mem::take(&mut app.render_workspace.path_host);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let penumbra_host = std::mem::take(&mut app.render_workspace.penumbra_host);
     let setup_seconds = std::mem::take(&mut app.render_workspace.setup_seconds);
     let setup_key = app.render_workspace.setup_key.take();
     let pending_setup = app.render_workspace.pending_setup.take();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let (setup_marker, crashed_setup) = (app.render_workspace.setup_marker.take(), app.render_workspace.crashed_setup.take());
     // Hosts are shared across documents. Keep late scratch captures and their cleanup
     // barrier until released so a new document cannot race an old live job for admission.
@@ -1154,7 +1154,7 @@ pub fn reset_document(app: &mut SolveApp) {
     live.retire_document();
     app.render_workspace =
         State { host, image_host, path_host, setup_seconds, setup_key, pending_setup, geometry_budget, live, ..Default::default() };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         // The running-setup marker is the application's, like the setup itself.
         app.render_workspace.penumbra_host = penumbra_host;
@@ -1270,7 +1270,7 @@ pub fn enter(app: &mut SolveApp, render: bool) -> Result<(), String> {
                 });
             }
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if wants_path_host(app) {
             app.render_workspace.start_deferred_path_host();
         }
@@ -1435,7 +1435,7 @@ pub(crate) fn job_busy(app: &SolveApp) -> bool {
 }
 pub(crate) fn output_stage_tools(app: &mut SolveApp, ui: &mut egui::Ui) {
     inspector::stage_tools(app, ui);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     penumbra::controls(app, ui);
 }
 

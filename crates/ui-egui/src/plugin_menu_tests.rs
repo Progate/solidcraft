@@ -4735,7 +4735,7 @@ fn remembering_importer_options_is_a_per_entry_checkbox_off_by_default_not_a_pre
     assert_eq!(h.app.preferences.plugin_importer_options["gears"]["open"].values["teeth"], 42);
 }
 
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
 mod native {
     use super::*;
 

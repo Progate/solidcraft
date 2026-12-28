@@ -2741,7 +2741,7 @@ fn parallel_curved_import_keeps_face_colours_and_exact_display_meshes() {
 /// An import reads and orients its solids on every hardware thread up to
 /// [`parallel::MOST_WORKERS`], not at most eight, and a window shared out between more than eight
 /// workers imports exactly as one thread does.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn an_import_reads_its_solids_on_up_to_32_threads() {
     let hardware = std::thread::available_parallelism().map_or(1, std::num::NonZeroUsize::get);
@@ -4725,7 +4725,7 @@ fn finishing_a_partly_read_assembly_reuses_its_placed_parts() {
     assert_same_import(&step_import_with_workers(&text, 1).unwrap(), &finished);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn ready_step_parts_and_work_ahead_fit_in_two_windows() {
     let text = boxes_step(3 * MAX_WINDOW, "work ahead");
@@ -4742,7 +4742,7 @@ fn ready_step_parts_and_work_ahead_fit_in_two_windows() {
 
 /// A heavier solid written past two windows at the end of a STEP assembly is seeded and dispatched
 /// to workers first while preserving bounded work-ahead and exact file publication order (#25383).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn heaviest_late_step_part_is_dispatched_first_and_keeps_file_order() {
     let count = 2 * MAX_WINDOW;
@@ -4898,7 +4898,7 @@ fn expected_first_fill(ex: &Exchange, plan: &[u64], workers: usize) -> std::coll
 
 /// The first fill weighs the assembly's distinct parts on several threads, and seeds exactly the
 /// parts the weights rank first (equal weights in file order), as weighing them one by one does.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn first_fill_weighs_parts_on_threads_and_seeds_the_same_parts() {
     // Plain boxes, with rounded boxes of three weights past the two-window prefix, each weight
@@ -4944,7 +4944,7 @@ fn first_fill_weighs_parts_on_threads_and_seeds_the_same_parts() {
 /// Time of the first fill of an assembly's queue, which weighs every distinct part before any
 /// worker gets a job, with the weights and the seeded parts as deterministic checks:
 /// `cargo test -p solidcraft-kernel-solidcore --lib -- step_in::tests::first_fill_weighing_timing --ignored --nocapture`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 #[ignore = "benchmark: run by hand"]
 fn first_fill_weighing_timing() {
@@ -4980,7 +4980,7 @@ fn first_fill_weighing_timing() {
     );
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn cancelling_a_large_read_discards_work_ahead_and_allows_retry() {
     use std::sync::atomic::{AtomicBool, Ordering};
@@ -6380,7 +6380,7 @@ fn faces_with_too_many_bounds_are_refused() {
 /// proving it again by casting rays ([`solidcraft_smlib::Brep::from_record`]). Run by hand, without
 /// other builds running:
 /// `cargo test -p solidcraft-kernel --profile ci benchmark_declared_void_order -- --ignored --nocapture`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 #[ignore = "benchmark: run by hand"]
 fn benchmark_declared_void_order() {
@@ -6493,7 +6493,7 @@ fn a_spline_top_split_by_a_rational_edge_past_4096_points_imports_closed() {
 /// along its length, a gentle wave; [`Synthetic::spline_lid_block`]), and prints its faces,
 /// volume and warnings. `SPLINE_LID_POLES` and `SPLINE_LID_DEGREE` change the net. Run by hand:
 /// `cargo test -p solidcraft-kernel --release --lib benchmark_spline_lid_block -- --ignored --nocapture`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 #[ignore = "benchmark: run by hand"]
 fn benchmark_spline_lid_block() {
@@ -15227,7 +15227,7 @@ fn a_loose_part_reads_the_same_with_certify_geometry_off() {
 
 /// The queue's workers read the parts of a design saved before #35269 too: the reader takes what
 /// they made and does not read each part a second time.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn parts_of_an_older_design_are_taken_from_the_queue() {
     let text = boxes_step(3 * MAX_WINDOW, "older design");

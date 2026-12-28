@@ -451,7 +451,7 @@ struct NetSeed {
     far_from_origin: bool,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 std::thread_local! {
     /// The net a worker built last ([`NetCopies::with`]), by its seed's number.
     static WORKER_NET: Cell<Option<(u64, NetSurface<'static>)>> =
@@ -485,12 +485,12 @@ impl NetCopies {
     /// `f` on this worker's net; `None` before [`NetCopies::prime`] (and in the browser
     /// build, which has no workers).
     fn with<T>(&self, f: impl FnOnce(&NetSurface<'_>) -> T) -> Option<T> {
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = f;
             None
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let seed = self.seed.get()?;
             let net = match WORKER_NET.with(Cell::take) {

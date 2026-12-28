@@ -97,7 +97,7 @@ pub fn check_for_gl_error_impl(gl: &glow::Context, file: &str, line: u32, contex
 }
 
 /// Selects the level of hardware graphics acceleration.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum HardwareAcceleration {
     /// Require graphics acceleration.
@@ -121,13 +121,13 @@ pub struct GlowConfiguration {
     /// so this has no effect there.
     ///
     /// The default is `true`.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub vsync: bool,
 
     /// Specify whether or not hardware acceleration is preferred, required, or not.
     ///
     /// Default: [`HardwareAcceleration::Preferred`].
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub hardware_acceleration: HardwareAcceleration,
 
     /// Needed for cross compiling for VirtualBox VMSVGA driver with OpenGL ES 2.0 and OpenGL 2.1 which doesn't support SRGB texture.
@@ -137,13 +137,13 @@ pub struct GlowConfiguration {
     pub shader_version: Option<ShaderVersion>,
 }
 
-#[cfg_attr(target_arch = "wasm32", expect(clippy::derivable_impls))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), expect(clippy::derivable_impls))]
 impl Default for GlowConfiguration {
     fn default() -> Self {
         Self {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             vsync: true,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             hardware_acceleration: HardwareAcceleration::Preferred,
             shader_version: None,
         }

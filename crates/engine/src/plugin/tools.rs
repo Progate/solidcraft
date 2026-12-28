@@ -28,7 +28,7 @@ pub fn tools(session: &mut Session, name: Option<&str>) -> Vec<PluginTool> {
             let Ok(package) = with_installed(session, &folder, || read_package(&folder)) else { continue };
             Some(package.approval)
         };
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         session.plugin_state.register_discovered(id.clone(), folder.clone());
         for entry in &runtime.entries {
             let (kind, input_schema) = match entry.kind {

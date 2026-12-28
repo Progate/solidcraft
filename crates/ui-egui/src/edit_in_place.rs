@@ -554,7 +554,7 @@ fn prepare(app: &mut SolveApp, component: u64, path: Option<Vec<u64>>, ask: bool
         if link["found"] != true {
             return Err(format!("{part}: {}", link["reason"].as_str().or(link["host"].as_str()).unwrap_or("not found")));
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if app.locks.is_some()
             && crate::documents::session_at(app, &part).is_none()
             && solidcraft_engine::io::design_lock::held_elsewhere(std::path::Path::new(&part), solidcraft_engine::io::design_lock::now_secs())
@@ -788,12 +788,12 @@ pub(crate) fn refresh(app: &mut SolveApp) {
         let r = scratch.execute("component.update_links", &json!({})).map(|reply| (scratch, stamps, reply)).map_err(|e| e.to_string());
         let _ = tx.send(r);
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if std::thread::Builder::new().name("edit-in-place-links".into()).spawn(run).is_err() {
         app.set_status(tr!("ui.edit_in_place_refresh_stopped").to_string(), true);
         return;
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     run();
     app.edit_in_place.refresh = Some(Refresh { assembly, base, done });
     let name = app.edit_in_place.active.as_ref().map(|c| c.assembly_name.clone()).unwrap_or_default();
@@ -1074,7 +1074,7 @@ fn finish_with(app: &mut SolveApp, save: bool) -> Result<bool, String> {
     }
     // Coming back to its tab reads what changed, unless it read nothing (`update_changed_links`
     // off, the web build without file times): then the part is read here.
-    if (!app.preferences.update_changed_links || cfg!(target_arch = "wasm32")) && app.file_load.idle() {
+    if (!app.preferences.update_changed_links || cfg!(all(target_arch = "wasm32", target_os = "unknown"))) && app.file_load.idle() {
         let mut request = crate::file_load::Request::new("", crate::file_load::Kind::UpdateLinks);
         request.options.insert("component".into(), json!(context.component));
         request.design = Some(context.assembly);

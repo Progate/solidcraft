@@ -29,7 +29,7 @@ pub const MAX_TARGETS: usize = 24;
 /// Longest name of a target.
 const MAX_NAME: usize = 80;
 /// Most exits remembered at once.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_EXITS: usize = 64;
 /// Programs that are shells or script interpreters: a target may not be one, since its arguments
 /// would then be a program to run.
@@ -316,7 +316,7 @@ pub fn take_exit(pid: u32) -> Option<Exit> {
     Some(exits.remove(at).1)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn record_exit(pid: u32, status: std::io::Result<std::process::ExitStatus>) {
     let exit = Exit { code: status.ok().and_then(|s| s.code()) };
     let mut exits = EXITS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -330,7 +330,7 @@ fn record_exit(pid: u32, status: std::io::Result<std::process::ExitStatus>) {
 /// Start `app` with `file`, in the folder that holds the file, with no input and no output kept;
 /// the process id. A thread waits for the program to end, so it is never left defunct and
 /// [`take_exit`] can say how it ended; nothing here waits for it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn launch(app: &Resolved, file: &Path, design: &str, format: &str) -> Result<u32, String> {
     use std::process::{Command, Stdio};
     let argv = argv(app, file, design, format)?;
@@ -349,7 +349,7 @@ pub fn launch(app: &Resolved, file: &Path, design: &str, format: &str) -> Result
 }
 
 /// Wait up to `limit` for the process `pid` to end: how, when it did.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn wait_exit(pid: u32, limit: std::time::Duration) -> Option<Exit> {
     let end = std::time::Instant::now() + limit;
     loop {

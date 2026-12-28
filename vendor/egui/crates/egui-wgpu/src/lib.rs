@@ -110,7 +110,7 @@ pub struct RenderState {
     ///
     /// This is not available on web.
     /// On web, we always select WebGPU is available, then fall back to WebGL if not.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub available_adapters: Vec<wgpu::Adapter>,
 
     /// Wgpu instance used for creating surfaces and adapters.
@@ -150,7 +150,7 @@ async fn request_adapter(
         })
         .await
         .inspect_err(|_err| {
-            if cfg!(target_arch = "wasm32") {
+            if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
                 // Nothing to add here
             } else if available_adapters.is_empty() {
                 if std::env::var("DYLD_LIBRARY_PATH").is_ok() {
@@ -203,7 +203,7 @@ impl RenderState {
         profiling::scope!("RenderState::create"); // async yield give bad names using `profile_function`
 
         // This is always an empty list on web.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let available_adapters = {
             let backends = if let WgpuSetup::CreateNew(create_new) = &config.wgpu_setup {
                 create_new.instance_descriptor.backends
@@ -223,11 +223,11 @@ impl RenderState {
                 device_descriptor,
             }) => {
                 let adapter = {
-                    #[cfg(target_arch = "wasm32")]
+                    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
                     {
                         request_adapter(instance, power_preference, compatible_surface, &[]).await
                     }
-                    #[cfg(not(target_arch = "wasm32"))]
+                    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                     if let Some(native_adapter_selector) = _native_adapter_selector {
                         native_adapter_selector(&available_adapters, compatible_surface)
                             .map_err(WgpuError::CustomNativeAdapterSelectionError)
@@ -278,7 +278,7 @@ impl RenderState {
         Ok(Self {
             instance,
             adapter,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             available_adapters,
             device,
             queue,
@@ -373,7 +373,7 @@ pub struct WgpuConfiguration {
 // On wasm this only holds with `fragile-send-sync-non-atomic-wasm` and without threads;
 // look at the feature flag for an explanation.
 #[cfg(any(
-    not(target_arch = "wasm32"),
+    not(all(target_arch = "wasm32", target_os = "unknown")),
     all(
         feature = "fragile-send-sync-non-atomic-wasm",
         not(target_feature = "atomics")
@@ -532,7 +532,7 @@ pub fn adapter_info_summary(info: &wgpu::AdapterInfo) -> String {
         write!(summary, ", driver_info: {driver_info:?}").ok();
     }
     if *vendor != 0 {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             write!(
                 summary,
@@ -541,7 +541,7 @@ pub fn adapter_info_summary(info: &wgpu::AdapterInfo) -> String {
             )
             .ok();
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             write!(summary, ", vendor: 0x{vendor:04X}").ok();
         }
@@ -570,7 +570,7 @@ pub fn adapter_info_summary(info: &wgpu::AdapterInfo) -> String {
 }
 
 /// Tries to parse the adapter's vendor ID to a human-readable string.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn parse_vendor_id(vendor_id: u32) -> &'static str {
     match vendor_id {
         wgpu::hal::auxil::db::amd::VENDOR => "AMD",

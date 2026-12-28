@@ -60,7 +60,7 @@ type Indexes = HashMap<(usize, Kind), (Arc<Mesh>, Option<Arc<MeshIndex>>)>;
 /// on the first hover of a part. A mesh this small still answers at once rather than start a
 /// thread a hover. A larger one without its index yet is picked by scanning, which is cheaper
 /// than building it (a 7,000-triangle scan is tens of microseconds).
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 const AT_ONCE: usize = 512;
 
 impl PickIndexes {
@@ -75,7 +75,7 @@ impl PickIndexes {
     }
 
     /// Start a large scan's index before the cursor reaches it, on the native worker.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn prefetch(&self, mesh: &Arc<Mesh>) {
         if mesh.triangles.len() > AT_ONCE {
             let _ = self.of(mesh);
@@ -93,13 +93,13 @@ impl PickIndexes {
         if let Some((_, index)) = map.get(&key) {
             return index.clone();
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let size = match kind {
             Kind::DisplayOutlines => mesh.edges.iter().map(Vec::len).sum(),
             Kind::Body if mesh.display_only_edges => mesh.triangles.len(),
             Kind::Body => mesh.triangles.len() + mesh.edges.iter().map(Vec::len).sum::<usize>(),
         };
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if size > AT_ONCE {
             map.insert(key, (mesh.clone(), None));
             let (indexes, source) = (self.0.clone(), mesh.clone());
@@ -189,7 +189,7 @@ pub(crate) fn raycast(index: Option<&MeshIndex>, mesh: &Mesh, o: Vec3, d: Vec3) 
 
 /// Clouds up to this many points get their [`PointCloudIndex`] immediately; larger ones build on a
 /// worker thread so hovering never blocks the window thread.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 pub(crate) const CLOUD_AT_ONCE: usize = 100_000;
 
 type CloudMap = HashMap<usize, (Arc<[f32]>, Option<Arc<PointCloudIndex>>)>;
@@ -207,7 +207,7 @@ impl CloudPickIndexes {
         if let Some((_, index)) = map.get(&key) {
             return index.clone();
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if values.len() / 3 > CLOUD_AT_ONCE {
             map.insert(key, (values.clone(), None));
             let (indexes, source) = (self.0.clone(), values.clone());

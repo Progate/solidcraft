@@ -60,7 +60,7 @@ pub enum KernelCaseBuild {
     /// The box is offered; nothing is built.
     Idle,
     /// Being built on its own thread, under `stop`.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     Building { worker: crate::starting::Worker<Result<solidcraft_engine::kernel_case::KernelCase, String>>, stop: solidcraft_kernel::Stop },
     /// Built: the case is in the evidence.
     Built,
@@ -70,7 +70,7 @@ pub enum KernelCaseBuild {
 
 impl Drop for KernelCaseBuild {
     fn drop(&mut self) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let KernelCaseBuild::Building { stop, .. } = self {
             stop.stop();
         }
@@ -86,9 +86,9 @@ impl TicketDraft {
 
     /// Whether the ticked kernel case is still being built: Send waits for it.
     pub fn kernel_case_building(&self) -> bool {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         return matches!(self.kernel_case, KernelCaseBuild::Building { .. });
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         false
     }
 
@@ -106,7 +106,7 @@ impl TicketDraft {
     /// `session` is the current tab's, `tab` its number: a build starts only while it is the tab
     /// the report was opened on, so a case is never built from another design.
     pub fn drive_kernel_case(&mut self, session: &solidcraft_engine::Session, tab: u64, ctx: &egui::Context) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             use crate::starting::Poll;
             if let KernelCaseBuild::Building { worker, .. } = &self.kernel_case {
@@ -133,14 +133,14 @@ impl TicketDraft {
                 self.kernel_case = start_kernel_case(session, self.evidence.failing.as_ref(), ctx);
             }
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let _ = (session, tab, ctx);
     }
 }
 
 /// The kernel case of `failing` built on its own thread from a copy of `session`, under a stop of
 /// its own.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn start_kernel_case(session: &solidcraft_engine::Session, failing: Option<&payload::Failing>, ctx: &egui::Context) -> KernelCaseBuild {
     let Some(payload::Failing { command: Some(command), params: Some(params), .. }) = failing else {
         return KernelCaseBuild::NotOffered;
@@ -765,7 +765,7 @@ pub fn new_ticket(app: &mut SolveApp, draft: &Draft, ctx: Option<&egui::Context>
 /// in this run (not a crash), with the command and parameters to run it again. Not in the browser
 /// build, which has no thread to build it on.
 fn offers_kernel_case(draft: &Draft, failing: Option<&payload::Failing>) -> bool {
-    cfg!(not(target_arch = "wasm32")) && draft.crash.is_none() && matches!(failing, Some(payload::Failing { command: Some(_), params: Some(_), .. }))
+    cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) && draft.crash.is_none() && matches!(failing, Some(payload::Failing { command: Some(_), params: Some(_), .. }))
 }
 
 fn heading(ui: &mut Ui, id: &str) {

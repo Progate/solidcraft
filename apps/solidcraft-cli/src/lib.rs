@@ -47,7 +47,7 @@ mod bench_agent;
 mod bench_assistant;
 mod check;
 mod crashes;
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[allow(dead_code)]
 #[path = "../evaluation_source.rs"]
 mod evaluation_source_script;

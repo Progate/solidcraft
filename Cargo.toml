@@ -551,8 +551,11 @@ opt-level = 3
 # wgpu 30.0.2 opens an empty Vulkan descriptor pool, which crashes older Intel drivers
 # (#10670). Use wgpu's v30 backport (gfx-rs/wgpu#10985) until the next 30.x release.
 # Keep direct users of naga on the same source as wgpu.
-wgpu = { git = "https://github.com/gfx-rs/wgpu", rev = "b658cd09d1bbf66c65bd7cdcbd74647982ed9930" }
-naga = { git = "https://github.com/gfx-rs/wgpu", rev = "b658cd09d1bbf66c65bd7cdcbd74647982ed9930" }
+# BrowserOS: vendored so that wasm32 Linux takes the native side (browseros/retarget.py).
+wgpu = { path = "vendor/wgpu/wgpu" }
+naga = { path = "vendor/wgpu/naga" }
+sysinfo = { path = "vendor/sysinfo" }
+rquickjs-sys = { path = "vendor/rquickjs-sys" }
 
 # egui 0.38.1, vendored with `git subtree` so SolidCraft can carry its own changes (vendor/README.md).
 # egui-wgpu keeps OpenGL pipelines, resolve textures and CAD callbacks at the same safe sample count.

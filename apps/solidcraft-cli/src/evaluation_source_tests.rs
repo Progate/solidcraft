@@ -47,7 +47,7 @@ fn the_cache_key_covers_every_crate_the_model_is_computed_from() {
 /// Builds without `.git` (Docker, Nix, source archives) still get a deterministic evaluation
 /// source digest from disk, ignoring build/editor artifacts and release version bumps while
 /// changing whenever any model-computing input changes.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn evaluation_source_hashes_disk_tree_without_git() {
     use crate::evaluation_source_script as build_script;
@@ -155,7 +155,7 @@ fn evaluation_source_hashes_disk_tree_without_git() {
 
 /// What the model cache's key covers in a git checkout (`apps/solidcraft-cli/evaluation_source.rs`):
 /// the source a model is computed from, committed and uncommitted, and nothing else.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod evaluation_scope {
     use crate::evaluation_source_script as build_script;
     use std::fs;

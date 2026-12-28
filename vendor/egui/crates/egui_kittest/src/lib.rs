@@ -176,7 +176,7 @@ pub struct Harness<'a, State = ()> {
 struct ContextOnExit(Option<egui::Context>);
 
 impl ContextOnExit {
-    #[cfg(all(feature = "eframe", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "eframe", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     fn disarm(&mut self) {
         self.0 = None;
     }
@@ -1016,7 +1016,7 @@ impl<'a, State> Harness<'a, State> {
     /// Then write a `fn main()` in the test file that invokes your test directly.
     ///
     /// See also: <https://doc.rust-lang.org/cargo/reference/cargo-targets.html#the-harness-field>
-    #[cfg(all(feature = "eframe", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "eframe", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[deprecated = "Only for debugging, don't commit this."]
     pub fn spawn_eframe_app(self)
     where

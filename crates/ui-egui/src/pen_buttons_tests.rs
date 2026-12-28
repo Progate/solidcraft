@@ -175,7 +175,7 @@ fn pen_page_lists_only_the_buttons_the_pen_has() {
 
 /// On the desktop, Pencil mode is offered once the platform has reported a pen: where a pen
 /// still arrives as a finger, Pencil mode would take it for one.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn pencil_mode_is_offered_once_a_pen_is_seen() {
     let mut h = Harness::new();

@@ -174,12 +174,12 @@ pub(crate) fn poll(app: &mut SolveApp, ctx: &egui::Context) {
         }
         let _ = tx.send(());
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if std::thread::Builder::new().name("cut face".into()).spawn(find).is_err() {
         app.cut_faces.gave_up = Some(what);
         return;
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     find();
     app.cut_faces.job = Some((what, rx));
     ctx.request_repaint_after(std::time::Duration::from_millis(30));

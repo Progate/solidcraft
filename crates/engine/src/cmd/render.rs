@@ -635,7 +635,7 @@ mod tests {
         assert_eq!(s.render_backend(), backend);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn native_cpu_discovery_matches_installed_features_and_preserves_raster_default() {
         use solidcraft_render::job::{CpuHost, Integrator};

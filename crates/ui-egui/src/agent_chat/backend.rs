@@ -214,7 +214,7 @@ pub trait ChatBackend {
     /// An endpoint's new reasoning effort (empty: send nothing), from the next request on.
     fn set_reasoning_effort(&mut self, _effort: &str) {}
     /// The endpoint's requested service tier, starting on the next turn.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn set_service_tier(&mut self, _tier: super::agents::ServiceTier) {}
     fn set_config_option(&mut self, _id: &str, _value: &str) {}
     /// Its process, for status and tests.
@@ -240,7 +240,7 @@ pub trait ChatBackend {
     fn shutdown(&mut self, wait: bool);
     /// Begin ending the backend and return a join handle to wait on concurrently with other tabs
     /// when quitting (#25422). The default runs [`Self::shutdown`] synchronously.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn shutdown_async(&mut self) -> Option<std::thread::JoinHandle<()>> {
         self.shutdown(true);
         None

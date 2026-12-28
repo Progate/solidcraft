@@ -264,7 +264,7 @@ fn shift_delimited(text: &str, by: u32, open: char, close: char) -> String {
 }
 
 /// How a marker is drawn.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 #[derive(Clone, Copy, Debug)]
 pub struct Look {
     pub background: Color32,
@@ -281,7 +281,7 @@ pub fn job(text: &str, font: &FontId, color: Color32, wrap_width: f32, look: &dy
 }
 
 /// [`job`], also styling quote-pill markers (`“1: …”`) for which `quote_look` returns a [`Look`].
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 pub fn job_with_quotes(
     text: &str,
     font: &FontId,

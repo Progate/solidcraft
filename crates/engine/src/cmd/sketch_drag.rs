@@ -39,7 +39,7 @@ const MAX_STEPS: usize = 64;
 const HALVINGS: usize = 16;
 /// Steps of a drag that isn't live solved at once past a failed step, at most (see
 /// [`drag_entity`] and [`ahead_batch`]). The browser build solves one at a time.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const AHEAD: usize = 8;
 /// An arc whose sweep gets this close (radians) to 0 or a full turn has run into its start.
 const SWEEP_EPS: f64 = 1e-6;
@@ -497,9 +497,9 @@ pub(super) struct Solves {
 /// [`AHEAD`]. The browser build has one thread: there a batch would solve its steps one after
 /// another, also those the walk never needs.
 fn ahead_batch() -> usize {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     return 1;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     std::thread::available_parallelism().map(usize::from).unwrap_or(1).min(AHEAD)
 }
 

@@ -195,7 +195,7 @@ pub(crate) fn write(model: &ExportModel, target_format: Target, options: &Export
         }
         // cadmpeg's Rhino writer stages the objects in a temporary file, and the browser has no
         // file system: asking it for one there would end the page, so it is refused first.
-        Target::Rhino if cfg!(target_arch = "wasm32") => return Err(unwritable(format!("{name}: {RHINO_IN_BROWSER}"))),
+        Target::Rhino if cfg!(all(target_arch = "wasm32", target_os = "unknown")) => return Err(unwritable(format!("{name}: {RHINO_IN_BROWSER}"))),
         Target::Rhino => (Codec::Rhino, RHINO_TARGET, RHINO),
         Target::FreeCad => return Err(unwritable(format!("{name}: {FREECAD_REFUSED}"))),
         Target::Creo => return Err(unwritable(format!("{name}: Creo files cannot be exported: cadmpeg reads them and writes none"))),

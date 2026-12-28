@@ -10,7 +10,7 @@ pub fn spawn(name: &str, work: impl FnOnce() + Send + 'static) -> std::io::Resul
 /// Start `work` on a thread called `name`: the handle to wait for it on. For work that must not
 /// be skipped (ending a process we started): when the operating system gives no thread, `work`
 /// runs here, before this returns, and there is nothing to wait for.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn spawn_or_run(name: &str, work: impl FnOnce() + Send + 'static) -> Option<std::thread::JoinHandle<()>> {
     fn take<W>(slot: &std::sync::Mutex<Option<W>>) -> Option<W> {
         slot.lock().unwrap_or_else(std::sync::PoisonError::into_inner).take()
@@ -88,7 +88,7 @@ mod tests {
         assert!(rx.recv_timeout(std::time::Duration::from_secs(10)).is_ok());
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn work_that_must_not_be_skipped_runs_in_place_when_its_thread_is_refused() {
         let (tx, rx) = std::sync::mpsc::channel();

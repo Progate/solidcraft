@@ -172,7 +172,7 @@ impl Entry {
 type Stamp = (Option<std::time::SystemTime>, u64);
 
 /// A drawn picture of a part, with the file's stamp it was asked for.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 type Drawn = (String, Stamp, Option<crate::ui_kit::PreviewImage>);
 
 /// What a card carries while it is dragged.
@@ -194,7 +194,7 @@ pub struct LibraryState {
     /// not dropped in the view it lies over, and Ctrl+F or `/` over it focuses the search.
     pub(crate) shown: Option<egui::Rect>,
     listed: Option<(PathBuf, f64)>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     listing: Option<std::sync::mpsc::Receiver<Listing>>,
     thumbs: HashMap<String, Option<crate::ui_kit::PreviewTextures>>,
     /// The file's stamp each picture in `thumbs` (or queued for it) was asked for, by path: a
@@ -207,9 +207,9 @@ pub struct LibraryState {
     /// Whether last frame drew the List size as entries side by side in a wide panel's row.
     list_row: bool,
     slide: Option<(Grid, f64)>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pictures: Option<std::sync::mpsc::Receiver<Drawn>>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     slow_pictures: Vec<std::sync::mpsc::Receiver<Drawn>>,
 }
 
@@ -381,11 +381,11 @@ fn enter(app: &mut SolveApp, ctx: &egui::Context, dir: PathBuf) {
 
 /// The folder is being read and nothing from it has come in yet.
 fn reading(app: &SolveApp) -> bool {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         app.parts_library.listing.is_some() && app.parts_library.entries.is_empty()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = app;
         false
@@ -400,12 +400,12 @@ fn refresh(app: &mut SolveApp, ctx: &egui::Context, force: bool) {
     if fresh && !force {
         return;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if !force && app.parts_library.listing.is_some() && app.parts_library.listed.as_ref().is_some_and(|(d, _)| *d == dir) {
         return;
     }
     app.parts_library.listed = Some((dir.clone(), now));
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         // A share can be slow: list it off the window thread.
         let (tx, rx) = std::sync::mpsc::channel();
@@ -419,7 +419,7 @@ fn refresh(app: &mut SolveApp, ctx: &egui::Context, force: bool) {
             app.parts_library.listing = Some(rx);
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = ctx;
         take_listing(app, (dir.clone(), list(&dir)));
@@ -459,7 +459,7 @@ pub fn tick(app: &mut SolveApp, ctx: &egui::Context) {
     if !app.preferences.library_open {
         return;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         if let Some(rx) = &app.parts_library.listing
             && let Ok(l) = rx.try_recv()
@@ -496,7 +496,7 @@ pub fn tick(app: &mut SolveApp, ctx: &egui::Context) {
     refresh(app, ctx, false);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn start_pictures(l: &mut LibraryState) {
     if l.pictures.is_some() || l.queued.is_empty() {
         return;
@@ -527,7 +527,7 @@ fn start_pictures(l: &mut LibraryState) {
 
 /// No thread could be started to draw `keys`: their blank placeholders go, so the cards ask
 /// again.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn forget_pictures(l: &mut LibraryState, keys: &[String]) {
     for key in keys {
         l.thumbs.remove(key);
@@ -535,12 +535,12 @@ fn forget_pictures(l: &mut LibraryState, keys: &[String]) {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const SLOW_PICTURE_BYTES: u64 = 16 * 1024 * 1024;
 
 /// Show a picture that came in, unless its file was listed with another stamp since it was asked
 /// for: that picture is of the file as it was, and the newer file is already queued.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn take_picture(
     thumbs: &mut HashMap<String, Option<crate::ui_kit::PreviewTextures>>,
     drawn: &HashMap<String, Stamp>,
@@ -555,7 +555,7 @@ fn take_picture(
 
 /// Draw the pictures of `keys` on a thread of their own, each sent back with the stamp its file
 /// had when it was asked for.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn spawn_pictures(l: &LibraryState, keys: Vec<String>) -> Option<std::sync::mpsc::Receiver<Drawn>> {
     let keys: Vec<(String, Stamp)> = keys
         .into_iter()
@@ -731,7 +731,7 @@ pub(crate) fn shared_content(app: &mut SolveApp, ui: &mut egui::Ui) {
 /// The app bar's documents button (`|||`) is there: a desktop build with a folder picker, outside
 /// the Start page.
 pub(crate) fn available(app: &SolveApp) -> bool {
-    !cfg!(target_arch = "wasm32") && app.services.pick_folder.is_some() && !app.home.open
+    !cfg!(all(target_arch = "wasm32", target_os = "unknown")) && app.services.pick_folder.is_some() && !app.home.open
 }
 
 /// Show or hide the panel, as the app bar's documents button and `view.parts_library` do.

@@ -143,7 +143,7 @@ pub mod edit_in_place;
 pub mod end_plate_canvas;
 mod end_plate_geom;
 mod environment;
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod export_held_tests;
 pub(crate) mod feature_dims;
 mod feature_edit;
@@ -388,19 +388,19 @@ mod plugin_events;
 mod plugin_images;
 pub mod plugin_install;
 pub(crate) mod plugin_menu;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) mod plugin_panels;
 pub(crate) mod plugin_run_failures;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) mod plugin_screen_shader;
 pub(crate) mod plugin_screens;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) mod plugin_shaders;
 mod plugin_slots;
 pub(crate) mod plugin_themes;
 #[cfg(test)]
 mod plugin_themes_tests;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) mod plugin_tint;
 pub(crate) mod plugin_updates;
 pub(crate) mod plugin_workspaces;
@@ -409,7 +409,7 @@ pub mod point_clouds;
 pub mod policy;
 pub mod prefs;
 pub mod prefs_notice;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) mod ui_surfaces;
 pub use solidcraft_ui_kit::prefs_window;
 #[cfg(test)]
@@ -1056,11 +1056,11 @@ pub struct SolveApp {
     pub(crate) viewport_status: ui_kit::StatusPresentation,
     pub(crate) viewport_status_fixture: viewport_status_fixture::Fixture,
     pub(crate) forms_prototype: Box<forms_prototype::State>,
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     pub(crate) browser_form_check: Option<std::rc::Rc<dyn forms_prototype::BrowserCheckHost>>,
     /// The web app's worker that evaluates history commands ahead of the page
     /// ([`deferred::BrowserAheadHost`]); the desktop uses a thread.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     pub(crate) browser_ahead: Option<std::rc::Rc<dyn deferred::BrowserAheadHost>>,
     /// Compact browser embed: retain model panels and joint controls without application chrome.
     pub embedded: bool,
@@ -1396,13 +1396,13 @@ pub struct SolveApp {
     /// Running live plugin screens (`screen@0.1`) and where their faces are.
     pub(crate) plugin_screens: plugin_screens::State,
     /// The view background a plugin draws (`shaders@0.1`), when one is chosen.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) plugin_shaders: plugin_shaders::State,
     /// The ribbon and panel tint a plugin gives (`shaders@0.2`), when one is chosen.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) plugin_tint: plugin_tint::State,
     /// The panel shader a plugin draws (`shaders@0.2`), when one is chosen.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) plugin_panels: plugin_panels::State,
     /// The colour themes plugins offer (`themes@0.1`), read again when the plugins change.
     pub(crate) plugin_themes: plugin_themes::State,
@@ -1544,7 +1544,7 @@ pub struct SolveApp {
     /// on tab switch so per-tab chats keep running independently in the background.
     pub(crate) chat_jobs: deferred::ChatJobs,
     /// Native Form CAD reads awaiting an immutable input or a bounded answer slot.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     control_form_validation: std::collections::VecDeque<control_job::FormValidationRequest>,
     /// Plugin state kept between frames. New plugin state goes in [`app_plugins::State`].
     pub(crate) plugins: app_plugins::State,
@@ -1625,7 +1625,7 @@ impl Drop for SolveApp {
     /// The Home pictures it started are drawn before it goes: one still on the GPU as the
     /// process exits can crash the graphics driver.
     fn drop(&mut self) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         home::finish_pictures(&mut self.home, std::time::Duration::from_secs(10));
     }
 }
@@ -1639,7 +1639,7 @@ impl SolveApp {
     /// `within` is how long it waits for the mark. A host that closes calls this first with no wait at all, before
     /// anything a build needs is shut down: a design that finds no renderer then would be marked as having no
     /// picture.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn stop_home_pictures(&self, within: std::time::Duration) {
         home::stop_pictures_within(&self.home, within);
     }
@@ -1647,7 +1647,7 @@ impl SolveApp {
     /// For a host that ends the process without dropping the app: waits for the GPU work
     /// dropping it waits for, the Home pictures and the plan evaluation's compile. Either one cut
     /// off can crash the graphics driver.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn finish_gpu_work(&mut self) {
         // One wait for both.
         let within = std::time::Duration::from_secs(10);
@@ -1709,7 +1709,7 @@ impl SolveApp {
         }
         let mut render_workspace = render_workspace::State::default();
         render_workspace.image_host = image_host;
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         solidcraft_engine::slicer_files::clean_old();
         let tree = browser::TreeState::for_session(session.uid);
         let mut app = SolveApp {
@@ -1725,9 +1725,9 @@ impl SolveApp {
             blur_session: Default::default(),
             viewport_status_fixture: Default::default(),
             forms_prototype: Default::default(),
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             browser_form_check: None,
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             browser_ahead: None,
             session,
             ui: UiState::default(),
@@ -1890,11 +1890,11 @@ impl SolveApp {
             insert_design_keeps_components: false,
             plugin_menu: Default::default(),
             plugin_screens: Default::default(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             plugin_shaders: Default::default(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             plugin_tint: Default::default(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             plugin_panels: Default::default(),
             plugin_themes: Default::default(),
             stand_up: None,
@@ -1962,7 +1962,7 @@ impl SolveApp {
             agent_replies: Vec::new(),
             control_answering: Vec::new(),
             chat_jobs: Default::default(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             control_form_validation: Default::default(),
             plugins: Default::default(),
             plugin_slots: Default::default(),
@@ -2085,15 +2085,15 @@ impl SolveApp {
     /// The pipelines for `scene` shown in a pass like `window`, and (native, offscreen scene) the
     /// anti-aliasing check that falls back to 1x where multisampling draws nothing.
     fn build_wgpu(rs: &egui_wgpu::RenderState, scene: crate::gpu::GpuTarget, window: crate::gpu::GpuTarget, gpu_meshing: bool) -> WgpuBuilt {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let force_cpu = solidcraft_gpu::env::force_cpu_tessellation();
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let force_cpu = false;
         #[allow(unused_mut)] // Only native hosts can wait for the startup readback.
         let mut built = solidcraft_viewport_egui::build(rs, scene, window, gpu_meshing, force_cpu, gpu::report_gpu_error);
         #[allow(unused_mut)]
         let mut msaa_fallback = false;
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if scene.depth.is_some() && window.depth.is_none() && window.samples == 1 {
             match built.renderer.check_msaa_watching(&rs.device, &rs.queue, &solidcraft_viewport_egui::window_device(rs).lost) {
                 Ok(solidcraft_viewport_gpu::view::MsaaCheck::Passed) => {}
@@ -2140,11 +2140,11 @@ impl SolveApp {
         if safe_graphics::blur(self) {
             self.blur.install(rs, built.blur);
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.plugin_shaders.install(rs);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.plugin_tint.install(rs);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.plugin_panels.install(rs);
         if built.msaa_fallback {
             self.msaa_compatibility = true;
@@ -2161,7 +2161,7 @@ impl SolveApp {
         self.viewport.draw_stats = Some(stats);
         // The device's own limits (what it was created with), not the adapter's: uploads are split
         // at the device's buffer size.
-        self.render_workspace.geometry_budget = render_workspace::geometry_budget(rs.device.limits().max_buffer_size, cfg!(target_arch = "wasm32"));
+        self.render_workspace.geometry_budget = render_workspace::geometry_budget(rs.device.limits().max_buffer_size, cfg!(all(target_arch = "wasm32", target_os = "unknown")));
         render_workspace::invalidate_scene(self);
         let (samples, has_depth) = self.viewport.gpu.map_or((1, false), |g| (g.samples.max(1), g.depth.is_some()));
         self.render_workspace.host = match render_workspace::host_executor(rs.device.limits().max_texture_dimension_2d, has_depth, samples) {
@@ -2171,7 +2171,7 @@ impl SolveApp {
                 None
             }
         };
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let adapter = rs.adapter.clone();
             let key = render_workspace::adapter_key(&adapter.get_info());
@@ -2507,14 +2507,14 @@ impl SolveApp {
         Ok(replies)
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     pub fn with_browser_form_check(mut self, host: std::rc::Rc<dyn forms_prototype::BrowserCheckHost>) -> Self {
         self.browser_form_check = Some(host);
         self
     }
 
     /// The web app's worker for history commands ([`deferred::BrowserAheadHost`]).
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     pub fn with_browser_ahead(mut self, host: std::rc::Rc<dyn deferred::BrowserAheadHost>) -> Self {
         self.browser_ahead = Some(host);
         self
@@ -2577,7 +2577,7 @@ impl SolveApp {
         if id.eq_ignore_ascii_case("plugin.run")
             || solidcraft_engine::plugin::resolve_call(&self.session, id, &params).map_err(|e| e.to_string())?.is_some()
         {
-            let key = if cfg!(target_arch = "wasm32") { "ui.plugins_desktop" } else { "ui.plugin_standalone" };
+            let key = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { "ui.plugins_desktop" } else { "ui.plugin_standalone" };
             return Err(self.tr_by_id(key).into());
         }
         if solidcraft_engine::panels::commands::is_command(id) {
@@ -4305,7 +4305,7 @@ impl SolveApp {
             // file's layer found from what it says). The picker offers them all first, as any board
             // file does, then each kind on its own for someone narrowing it down (#26309). On the web
             // only the chosen file is uploaded, not its folder.
-            let fabrication: &[&str] = if cfg!(target_arch = "wasm32") { &["zip"] } else { &solidcraft_engine::io::BOARD_EXTENSIONS };
+            let fabrication: &[&str] = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { &["zip"] } else { &solidcraft_engine::io::BOARD_EXTENSIONS };
             // On the web the picked file is the only one uploaded, and a project file stands for a
             // board beside it: there a board is the board itself.
             let kicad: Vec<&str> = solidcraft_engine::io::formats::find("kicad")
@@ -4313,7 +4313,7 @@ impl SolveApp {
                 .unwrap_or_default()
                 .iter()
                 .copied()
-                .filter(|extension| !(cfg!(target_arch = "wasm32") && *extension == "kicad_pro"))
+                .filter(|extension| !(cfg!(all(target_arch = "wasm32", target_os = "unknown")) && *extension == "kicad_pro"))
                 .collect();
             let mut any = fabrication.to_vec();
             for extension in &kicad {
@@ -4328,7 +4328,7 @@ impl SolveApp {
             ];
             self.pick_open_filters(&filters, |app, path| {
                 if let Some(path) = path {
-                    file_load::insert_board(app, &path, cfg!(target_arch = "wasm32"));
+                    file_load::insert_board(app, &path, cfg!(all(target_arch = "wasm32", target_os = "unknown")));
                 }
             });
             return;
@@ -5943,7 +5943,7 @@ impl SolveApp {
     /// Whether opening `path` shows the SVG placement window first: an SVG, with Preferences'
     /// "Ask for a file's import options" on, outside the browser.
     fn asks_svg_placement(&self, path: &str) -> bool {
-        cfg!(not(target_arch = "wasm32"))
+        cfg!(not(all(target_arch = "wasm32", target_os = "unknown")))
             && self.preferences.ask_import_options
             && solidcraft_engine::cmd::drawing_import_command(path) == Some("sketch.insert_svg")
     }
@@ -6685,7 +6685,7 @@ impl SolveApp {
         policy::enforce(self);
         let swiping = &mut self.touchpad_swiping;
         let (device, held) =
-            ctx.input(|i| (touchpad_auto::device(&i.events, swiping, cfg!(target_arch = "wasm32")), touchpad_auto::held(&i.pointer)));
+            ctx.input(|i| (touchpad_auto::device(&i.events, swiping, cfg!(all(target_arch = "wasm32", target_os = "unknown"))), touchpad_auto::held(&i.pointer)));
         touchpad_auto::follow(self, device, held);
         // Shortcuts run here, before `ui` installs the language scope: a tool started by its
         // key must build its translated hint in the user's language, not in English.
@@ -6838,7 +6838,7 @@ impl SolveApp {
             // Files dropped on the agent chat attach to its next message instead.
             agent_chat::take_drops(self, ctx);
             // Files dropped on the tab bar open in tabs of their own there.
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             documents::take_file_drops(self, ctx);
             let dropped: Vec<String> =
                 ctx.input_mut(|i| std::mem::take(&mut i.raw.dropped_files)).iter().map(|f| f.path().to_string_lossy().to_string()).collect();
@@ -7209,7 +7209,7 @@ impl SolveApp {
         params_dialog::install_expressions(ui.ctx());
         ui_kit::set_viewport_half_height(ui.ctx(), self.cam.half_height());
         prefs::prepare_blur(self, ui.ctx());
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         plugin_panels::prepare(self, ui.ctx());
         render_workspace::displayed::begin(self);
         let _blur_scope = self.blur.begin(ui.ctx());
@@ -7229,11 +7229,11 @@ impl SolveApp {
         let mut report_input = None;
         issue_report::CadInput::block(self, ui, &mut report_input);
         semantic_content::begin(self, ui.ctx());
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         plugin_tint::begin(self, ui.ctx());
         self.cad_ui(ui, &mut report_input);
         semantic_content::finalize(self, ui.ctx());
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if !self.view_windows.is_child() {
             panel_runtime::show_desktop_windows(self, ui.ctx());
         }
@@ -7255,7 +7255,7 @@ impl SolveApp {
         let watch = self.design_watch;
         control::publish_design(self, watch);
         // Last, over everything drawn: a plugin's tint over the panels, then its pass for the frame.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         plugin_tint::end(self, ui.ctx());
         // The fonts are shared by all windows, so the main one decides.
         if !self.view_windows.is_child() {
@@ -7490,7 +7490,7 @@ impl SolveApp {
     /// also in the frames after what it waits for ([`SolveApp::ready_to_quit`]), nothing may change
     /// a design any more. The browser app has no window of its own to close.
     pub(crate) fn quit_under_way(&self) -> bool {
-        !cfg!(target_arch = "wasm32") && self.quit_requested && self.docs.quit_chosen && !self.close_forced
+        !cfg!(all(target_arch = "wasm32", target_os = "unknown")) && self.quit_requested && self.docs.quit_chosen && !self.close_forced
     }
 
     fn show_workspace(&mut self, ui: &mut egui::Ui) {
@@ -7564,7 +7564,7 @@ impl SolveApp {
         if !self.control_checks_wait() {
             return false;
         }
-        if self.control_checks_waiting || cfg!(target_arch = "wasm32") {
+        if self.control_checks_waiting || cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return true;
         }
         let deadline = std::time::Instant::now() + dialogs::APPLY_AT_ONCE;
@@ -8198,7 +8198,7 @@ pub fn command_label(id: &str) -> &str {
 /// reopened at the next start and recovery, which are read from any folder.
 fn whole_path(path: &str) -> String {
     let typed = std::path::Path::new(path);
-    if cfg!(target_arch = "wasm32") || !typed.is_relative() || path.contains("://") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) || !typed.is_relative() || path.contains("://") {
         return path.to_string();
     }
     std::path::absolute(typed).ok().and_then(|p| p.into_os_string().into_string().ok()).unwrap_or_else(|| path.to_string())

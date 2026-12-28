@@ -1,8 +1,8 @@
 //! Local document file operations. Destinations are never replaced; Trash has no permanent-delete fallback.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::path::Path;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn transfer(source: &str, destination: &str, original: &[u8], contents: &[u8], moving: bool) -> std::io::Result<()> {
     use std::io::{Error, ErrorKind, Write};
     crate::vfs::check(source)?;
@@ -83,14 +83,14 @@ pub fn transfer(source: &str, destination: &str, original: &[u8], contents: &[u8
     Ok(())
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn transfer(_: &str, _: &str, _: &[u8], _: &[u8], _: bool) -> std::io::Result<()> {
     Err(std::io::Error::new(std::io::ErrorKind::Unsupported, "Local file management requires the desktop app"))
 }
 
 pub fn trash(path: &str) -> std::io::Result<()> {
     crate::vfs::check(path)?;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         if !std::fs::symlink_metadata(Path::new(path))?.file_type().is_file() {
             return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "Choose a regular design file"));
@@ -113,11 +113,11 @@ pub fn trash(path: &str) -> std::io::Result<()> {
             }
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     Err(std::io::Error::new(std::io::ErrorKind::Unsupported, "System Trash requires the desktop app"))
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;

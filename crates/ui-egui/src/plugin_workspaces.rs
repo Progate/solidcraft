@@ -384,9 +384,9 @@ pub(crate) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
         session.disabled_plugins = app.session.disabled_plugins.clone();
         let (sender, receiver) = std::sync::mpsc::channel::<HookReply>();
         let id = workspace.id.clone();
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let package_changed = app_error("ui.plugin_workspace.updated");
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let started = std::thread::Builder::new()
             .name("plugin-workspace-hook".into())
             .spawn(move || {
@@ -402,7 +402,7 @@ pub(crate) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
                 let _ = sender.send(result);
             })
             .map(|_| ());
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let started: Result<(), String> = {
             let _ = (session, sender, workspace, entering);
             Err(app_error("ui.plugins_desktop"))

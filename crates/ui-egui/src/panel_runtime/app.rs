@@ -69,7 +69,7 @@ impl PanelLayoutStore for CatalogueLayoutStore<'_> {
     fn execute_action(&mut self, action: LayoutAction, sink: &mut dyn ActionSink, registry: &PanelRegistry) -> PanelResult<LayoutReply> {
         commands::execute_layout_action(
             action,
-            &mut commands::PanelCommandContext { sink, registry, catalogue: self.0, web: cfg!(target_arch = "wasm32") },
+            &mut commands::PanelCommandContext { sink, registry, catalogue: self.0, web: cfg!(all(target_arch = "wasm32", target_os = "unknown")) },
         )
     }
 }
@@ -98,7 +98,7 @@ pub trait AppPanelServices {
         Ok(())
     }
     fn refresh_read_only(&mut self, session: &Session) -> PanelResult<()>;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn set_presentation_viewport(&mut self, _native: Option<&HostId>) {}
     fn services(&mut self) -> ContentServices<'_>;
 }
@@ -109,13 +109,13 @@ pub struct AppPanelRuntime {
     pub(super) runtime: PanelRuntime,
     services: Box<dyn AppPanelServices>,
     native: Box<dyn NativeHostAdapter>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     desktop: Option<super::DesktopNativeAdapter>,
     /// The drag's window has its height before its panel measured its content.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     drop_fit: bool,
     /// A dropped window that fits its content once its panel has measured it.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fit_window: Option<(InstanceId, std::time::Instant)>,
     host: Option<WorkspacePanelHost>,
     last_tick_frame: Option<u64>,
@@ -140,11 +140,11 @@ impl AppPanelRuntime {
             runtime,
             services,
             native: Box::<InAppNativeAdapter>::default(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             desktop: None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             drop_fit: false,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             fit_window: None,
             host: None,
             last_tick_frame: None,
@@ -569,7 +569,7 @@ impl AppPanelRuntime {
                 sink: &mut sink,
                 registry: &registry,
                 catalogue: catalogue.as_mut(),
-                web: cfg!(target_arch = "wasm32"),
+                web: cfg!(all(target_arch = "wasm32", target_os = "unknown")),
             })
         };
         let result = if let Some(host) = host.as_mut() {
@@ -638,7 +638,7 @@ impl AppPanelRuntime {
         self.native = native;
         Ok(())
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn enable_desktop_windows(&mut self, ctx: &egui::Context) -> PanelResult<()> {
         if self.production.is_some() && self.desktop.is_none() && !ctx.embed_viewports() {
             let desktop = super::DesktopNativeAdapter::default();
@@ -647,13 +647,13 @@ impl AppPanelRuntime {
         }
         Ok(())
     }
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     pub(super) fn desktop_adapter(&self) -> Option<super::DesktopNativeAdapter> {
         self.desktop.clone()
     }
 
     /// `drawn`: the windows that drew the open menu (#19364).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn show_desktop_windows(
         &mut self,
         app: &mut crate::SolveApp,
@@ -802,7 +802,7 @@ impl AppPanelRuntime {
     /// While a drag would pop a panel out, show the window it would open in, at
     /// that screen place, with the panel's own paint: release opens it only where
     /// this showed it. The panel's window then keeps that same window.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn show_drop_window(&mut self, ctx: &egui::Context, desktop: &super::DesktopNativeAdapter) {
         let Some(host) = self.host.as_mut() else { return };
         if let Some((instance, outer)) = host.take_window_landing() {
@@ -875,7 +875,7 @@ impl AppPanelRuntime {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn recover_unopened_window(&mut self, session: &Session, host: HostId, section: &Section) -> PanelResult<()> {
         let close = LayoutAction::Apply { expected_revision: None, mutations: vec![Mutation::NativeClose { host }] };
         match self.dispatch(session, close.clone()) {
@@ -1492,14 +1492,14 @@ pub(crate) fn ensure_production(app: &mut crate::SolveApp) -> PanelResult<()> {
 /// A window from the bottom strip stays taller than wide (at least 4:3), so its
 /// panel keeps the vertical layout a side card has: a window at least as wide
 /// as tall lays its panel out wide.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn portrait(size: Size) -> Size {
     Size { height: size.height.max(size.width * 4.0 / 3.0), ..size }
 }
 
 /// The height a panel window needs at `width` around `chrome`, when its panel
 /// sizes to its content and has measured it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn content_height(measure: Option<&dyn super::HostContentMetrics>, instance: &InstanceId, width: f32, chrome: f32) -> Option<f32> {
     let request = ContentMeasureRequest { instance: instance.clone(), width, chrome_height: chrome };
     let measure = measure?.measure(&request).ok()?;
@@ -1513,7 +1513,7 @@ pub(super) fn content_height(measure: Option<&dyn super::HostContentMetrics>, in
 /// is too low for a window, takes the shape of a new side column instead (as
 /// docking it at a side would): its kind's default width and the height of the
 /// app's dock area.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn drop_window_size(zone: Zone, card: Size, header: f32, chrome: f32, side_width: f32, column_height: f32) -> Size {
     if zone == Zone::Bottom {
         Size { width: side_width, height: column_height }
@@ -1523,7 +1523,7 @@ pub(super) fn drop_window_size(zone: Zone, card: Size, header: f32, chrome: f32,
 }
 
 /// A panel window's first inner size: its dock size, at least a usable window.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn window_size(size: Size, (min, max): (Size, Size)) -> Size {
     Size { width: size.width.max(360.0).clamp(min.width, max.width), height: size.height.max(440.0).clamp(min.height, max.height) }
 }
@@ -1588,7 +1588,7 @@ pub(crate) fn tick_app(app: &mut crate::SolveApp, ctx: &egui::Context) {
             host.set_wide_grab(true);
         }
         let result = (|| {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             if !app.embedded && !app.embed_editor {
                 integration.enable_desktop_windows(ctx)?;
             }
@@ -1611,7 +1611,7 @@ pub(crate) fn tick_app(app: &mut crate::SolveApp, ctx: &egui::Context) {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn show_desktop_windows(app: &mut crate::SolveApp, ctx: &egui::Context) {
     if super::production::document_stale(app)
         && let Err(reason) = super::production::refresh_production(app)
@@ -1637,7 +1637,7 @@ pub(crate) fn show_desktop_windows(app: &mut crate::SolveApp, ctx: &egui::Contex
     crate::context_menu::run_deferred(app);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl crate::SolveApp {
     pub fn refresh_panel_monitors(&mut self, monitors: impl FnOnce() -> Vec<super::NativeMonitor>) {
         if let Some(desktop) = self.panel_runtime.as_ref().and_then(|integration| integration.desktop.as_ref()) {
@@ -1936,7 +1936,7 @@ impl crate::SolveApp {
         // a slow frame says whether it was there, in the panels' layout or in the view.
         crate::frame_watch::step(self, "view pick");
         crate::dialogs::sync_feature_edit(self);
-        if cfg!(not(target_arch = "wasm32")) && self.preferences.agent_chat_popped {
+        if cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) && self.preferences.agent_chat_popped {
             // Keep the previous embedded-window rect for hover shortcuts.
             // `show` owns geometry/lifecycle and also polls in this path.
             crate::agent_chat::show(self, ui);

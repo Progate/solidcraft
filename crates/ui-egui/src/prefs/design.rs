@@ -325,7 +325,7 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
         ui_kit::settings_section(ui, "forms", tr!(app, "prefs.forms"), |ui| {
             let response = setting::forms_drag_feedback(app, ui).backing_on_hover_text(tr!(app, "prefs.forms_drag_feedback_help"));
             crate::scenario::publish_target("prefs:forms_drag_feedback", response.rect);
-            if cfg!(not(target_arch = "wasm32")) {
+            if cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) {
                 let response = setting::forms_exact_face_picking(app, ui).backing_on_hover_text(tr!(app, "prefs.forms_exact_face_picking_help"));
                 crate::scenario::publish_target("prefs:forms_exact_face_picking", response.rect);
             }

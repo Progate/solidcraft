@@ -40,9 +40,9 @@ use crate::SolveApp;
 use crate::gpu::{GpuScene, SceneSlot};
 use solidcraft_theme::Tokens;
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 mod browser_gear;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub use browser_gear::{BrowserGearOutcome, BrowserGearPreview};
 
 /// Colours a preview is drawn with (straight sRGBA).
@@ -375,7 +375,7 @@ const ALIGN_EASE_MS: f64 = 200.0;
 
 #[derive(Default)]
 pub struct PreviewState {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     browser_gear: browser_gear::State,
     /// Align's eased move in progress, and the move its bodies are shown at now.
     align_ease: Option<AlignEase>,
@@ -715,7 +715,7 @@ impl PreviewState {
     }
 
     pub(crate) fn clear(&mut self) {
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         self.browser_gear.clear();
         self.align_ease = None;
         self.align_pose = None;
@@ -1294,7 +1294,7 @@ pub fn update(app: &mut SolveApp, ctx: &egui::Context) {
         return;
     }
     step_align(app, ctx);
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     if browser_gear::update(app, ctx) {
         return;
     }
@@ -1648,7 +1648,7 @@ fn job_key(cmds: &[(String, Value)], revision: u64, colors: Colors) -> u64 {
 }
 
 /// Start computing the preview of `cmds`: for a tool feature (`tool`), only its tool.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn spawn(pv: &mut PreviewState, key: u64, scratch: Session, cmds: Vec<(String, Value)>, colors: Colors, tool: bool, work: PreviewWork) {
     let PreviewWork { progress, revision, fallback, joined, certify } = work;
     let (tx, rx) = std::sync::mpsc::channel();
@@ -1674,7 +1674,7 @@ fn spawn(pv: &mut PreviewState, key: u64, scratch: Session, cmds: Vec<(String, V
 }
 
 /// No threads on the web: compute right away.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn spawn(pv: &mut PreviewState, key: u64, scratch: Session, cmds: Vec<(String, Value)>, colors: Colors, tool: bool, work: PreviewWork) {
     let PreviewWork { progress: _progress, revision, fallback, joined, certify } = work;
     let outcome = with_revision(compute_candidate(&scratch, &cmds, colors, tool, joined.as_deref(), fallback.as_deref()), revision);

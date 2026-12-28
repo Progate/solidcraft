@@ -253,7 +253,7 @@ pub const SYSTEM_FILE: &str = "/etc/solidcraft/policy.json";
 pub const FILE_ENV: &str = "SOLIDCRAFT_POLICY_FILE";
 
 /// A policy file is a few lines.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_FILE: u64 = 64 << 10;
 
 /// A value as the administrator stored it.
@@ -1002,14 +1002,14 @@ pub fn usage_statistics_allowed(app: &SolveApp) -> bool {
 }
 
 /// This computer's policy. The host reads it once at start; tests and the web app keep the default.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn load() -> Policy {
     let file = std::env::var_os(FILE_ENV).and_then(|path| json_file(std::path::Path::new(&path)));
     system().or(file.unwrap_or_default())
 }
 
 /// The policy in the JSON file at `path`, at most [`MAX_FILE`] of it; None when it can't be read.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn json_file(path: &std::path::Path) -> Option<Policy> {
     use std::io::Read;
     let mut text = String::new();
@@ -1017,7 +1017,7 @@ fn json_file(path: &std::path::Path) -> Option<Policy> {
     Some(Policy::from_json(&text))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn load() -> Policy {
     Policy::default()
 }
@@ -1094,7 +1094,7 @@ fn system_file(path: &std::path::Path) -> Policy {
     json_file(path).unwrap_or_default()
 }
 
-#[cfg(not(any(windows, unix, target_arch = "wasm32")))]
+#[cfg(not(any(windows, unix, all(target_arch = "wasm32", target_os = "unknown"))))]
 fn system() -> Policy {
     Policy::default()
 }

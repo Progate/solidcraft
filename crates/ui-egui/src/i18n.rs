@@ -17,9 +17,9 @@ macro_rules! json {
 
 /// The Hindi table. The web build leaves it out, since it never reads it: no web font has
 /// Devanagari, so `Locale::for_language` gives English for `hi` there (`NO_WEB_FONT`).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const HINDI_TABLE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/locales/hi.tbl.z"));
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 const HINDI_TABLE: &[u8] = &[];
 
 static ENGLISH: Catalog = Catalog::numbered(

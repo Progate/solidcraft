@@ -911,7 +911,7 @@ fn a_size_function_gives_shorter_sides_where_it_asks() {
 
 /// Faces are planned on as many threads as there are: one thread and eight give the same plan
 /// bit for bit (a plate with four holes, enough curved faces for the pool).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn the_mesh_path_gives_one_plan_on_any_number_of_threads() {
     let mut plate = make_box([0.0; 3], [40.0, 40.0, 10.0]).expect("plate");

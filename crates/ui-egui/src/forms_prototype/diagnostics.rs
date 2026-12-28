@@ -11,15 +11,15 @@ struct Key {
     context: u64,
     tolerance: u64,
 }
-#[cfg(any(test, not(target_arch = "wasm32")))]
+#[cfg(any(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 type Input = solidcraft_engine::forms_prototype::validation::Input;
 type Stamp = solidcraft_engine::forms_prototype::validation::Stamp;
 type Outcome = Result<ValidationReply, String>;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub type BrowserCheckOutcome = Outcome;
 
 /// The shell owns its dedicated worker across Form/editor/document resets.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub trait BrowserCheckHost: super::combine_preview::BrowserPreviewHost {
     fn busy(&self) -> bool;
     fn submit(
@@ -30,35 +30,35 @@ pub trait BrowserCheckHost: super::combine_preview::BrowserPreviewHost {
         ctx: &egui::Context,
     ) -> Result<(), String>;
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct CheckPermit {
     active: Arc<std::sync::atomic::AtomicBool>,
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl CheckPermit {
     fn acquire(active: Arc<std::sync::atomic::AtomicBool>) -> Option<Self> {
         use std::sync::atomic::Ordering;
         active.compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire).ok().map(|_| Self { active })
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Drop for CheckPermit {
     fn drop(&mut self) {
         self.active.store(false, std::sync::atomic::Ordering::Release);
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn worker_gate() -> Arc<std::sync::atomic::AtomicBool> {
     static ACTIVE: std::sync::OnceLock<Arc<std::sync::atomic::AtomicBool>> = std::sync::OnceLock::new();
     ACTIVE.get_or_init(|| Arc::new(std::sync::atomic::AtomicBool::new(false))).clone()
 }
 fn worker_busy(app: &SolveApp) -> bool {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let _ = app;
         worker_gate().load(std::sync::atomic::Ordering::Acquire)
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         app.browser_form_check.as_ref().is_some_and(|host| host.busy())
     }
@@ -66,14 +66,14 @@ fn worker_busy(app: &SolveApp) -> bool {
 struct Pending {
     key: Key,
     done: std::sync::mpsc::Receiver<Outcome>,
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     _cancel: Cancel,
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 #[derive(Default)]
 struct Cancel(std::rc::Rc<std::cell::Cell<bool>>);
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 impl Drop for Cancel {
     fn drop(&mut self) {
         self.0.set(true);
@@ -81,21 +81,21 @@ impl Drop for Cancel {
 }
 #[derive(Default)]
 pub(super) struct State {
-    #[cfg(any(test, not(target_arch = "wasm32")))]
+    #[cfg(any(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     source: Option<(Stamp, Arc<Input>)>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     source_pending: Option<SourcePending>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     source_error: Option<(Stamp, String)>,
     pending: Option<Pending>,
     ready: Option<(Key, Outcome)>,
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct SourcePending {
     stamp: Stamp,
     done: std::sync::mpsc::Receiver<Arc<Input>>,
 }
-#[cfg(any(test, not(target_arch = "wasm32")))]
+#[cfg(any(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn source(app: &SolveApp) -> Option<&Arc<Input>> {
     let current = Stamp::current(&app.session)?;
     app.forms_prototype.diagnostics.source.as_ref().filter(|(given, _)| *given == current).map(|(_, input)| input)
@@ -105,12 +105,12 @@ pub(super) fn prepared_stamp(app: &SolveApp) -> Option<Stamp> {
     Stamp::current(&app.session)
 }
 /// Share a producer-qualified read query, independently of GUI fit tolerance.
-#[cfg(any(test, not(target_arch = "wasm32")))]
+#[cfg(any(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(super) fn prepared_input(app: &SolveApp) -> Option<Arc<Input>> {
     source(app).cloned()
 }
 /// One source-stamp computation for a control-queue polling pass.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn prepared(app: &SolveApp) -> (Option<Stamp>, Option<Arc<Input>>) {
     let current = Stamp::current(&app.session);
     let input = app.forms_prototype.diagnostics.source.as_ref().filter(|(given, _)| current.as_ref() == Some(given)).map(|(_, input)| input.clone());
@@ -121,11 +121,11 @@ pub(super) fn preparation_error(app: &SolveApp) -> Option<&str> {
     preparation_error_for(app, &current)
 }
 pub(super) fn preparation_error_for<'a>(app: &'a SolveApp, current: &Stamp) -> Option<&'a str> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         app.forms_prototype.diagnostics.source_error.as_ref().filter(|(given, _)| given == current).map(|(_, error)| error.as_str())
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (app, current);
         None
@@ -140,11 +140,11 @@ pub(super) fn install_source(app: &mut SolveApp, input: Arc<Input>) {
 /// Prepare on source changes, not when a button/control request asks for a check.
 /// A failed or disabled CAD display still has this independent source producer.
 pub(super) fn prepare(app: &mut SolveApp, ctx: &egui::Context) {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (app, ctx);
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let current = prepared_stamp(app);
         if let Some(pending) = &app.forms_prototype.diagnostics.source_pending {
@@ -224,7 +224,7 @@ pub(super) fn tick(app: &mut SolveApp) {
     if app.forms_prototype.diagnostics.ready.as_ref().is_some_and(|(given, _)| Some(given) != current.as_ref()) {
         app.forms_prototype.diagnostics.ready = None;
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     if app.forms_prototype.diagnostics.pending.as_ref().is_some_and(|pending| Some(&pending.key) != current.as_ref()) {
         app.forms_prototype.diagnostics.pending = None;
     }
@@ -240,7 +240,7 @@ pub(super) fn tick(app: &mut SolveApp) {
         app.forms_prototype.diagnostics.ready = Some((given, result));
     }
 }
-#[cfg(any(not(target_arch = "wasm32"), test))]
+#[cfg(any(not(all(target_arch = "wasm32", target_os = "unknown")), test))]
 fn compute_value(
     input: Arc<Input>,
     params: &serde_json::Value,
@@ -252,16 +252,16 @@ fn compute_value(
         Ok(json!(input.check(&args)?))
     })
 }
-#[cfg(any(not(target_arch = "wasm32"), test))]
+#[cfg(any(not(all(target_arch = "wasm32", target_os = "unknown")), test))]
 fn compute(input: Arc<Input>, params: &serde_json::Value, level: solidcraft_engine::schema::ParamCheck) -> Outcome {
     let value = compute_value(input, params, level).map_err(|error| error.to_string())?;
     serde_json::from_value(value).map_err(|error| error.to_string())
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn start(app: &mut SolveApp, ctx: &egui::Context) {
     let _ = start_with_gate(app, ctx, worker_gate(), || {});
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(super) fn start(app: &mut SolveApp, ctx: &egui::Context) {
     use solidcraft_engine::forms_prototype::validation::BrowserCheck;
     let Some(key) = key(app) else { return };
@@ -291,7 +291,7 @@ fn authorize(app: &SolveApp, params: &serde_json::Value) -> solidcraft_engine::R
         .ok_or_else(|| solidcraft_engine::EngineError::UnknownCommand("form.prototype.validate".into()))
         .and_then(|spec| app.session.check_command(spec, params))
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn start_with_gate(
     app: &mut SolveApp,
     ctx: &egui::Context,
@@ -335,7 +335,7 @@ fn start_with_gate(
     }
 }
 fn unavailable(app: &SolveApp) -> Option<&'static str> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     if app.browser_form_check.is_none() {
         return Some("forms.diagnostics.desktop_required");
     }
@@ -360,11 +360,11 @@ fn unavailable(app: &SolveApp) -> Option<&'static str> {
     if form.repair.is_some() || form.has_tool_preview() {
         return Some("forms.diagnostics.finish_tool");
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if source(app).is_none() {
         return Some("forms.diagnostics.fit_pending");
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     if !solidcraft_engine::forms_prototype::validation::BrowserCheck::available(&app.session) {
         return Some("forms.diagnostics.browser_source_required");
     }
@@ -594,7 +594,7 @@ pub(super) fn inject_for_test(app: &mut SolveApp, outcome: Outcome) {
     app.forms_prototype.diagnostics.pending = Some(Pending {
         key,
         done,
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         _cancel: Cancel::default(),
     });
 }
@@ -620,7 +620,7 @@ pub(super) fn summary_for_test(report: &ValidationReply) -> &'static str {
 pub(super) fn source_for_test(app: &SolveApp) -> Option<Arc<Input>> {
     prepared_input(app)
 }
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(super) fn flush_source_for_test(app: &mut SolveApp, ctx: &egui::Context) -> Result<(), String> {
     let pending = app.forms_prototype.diagnostics.source_pending.take().ok_or("no diagnostic source preparation is pending")?;
     let input = pending.done.recv().map_err(|error| error.to_string())?;
@@ -630,11 +630,11 @@ pub(super) fn flush_source_for_test(app: &mut SolveApp, ctx: &egui::Context) -> 
     prepare(app, ctx);
     Ok(())
 }
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(super) fn start_for_test(app: &mut SolveApp, ctx: &egui::Context) {
     let _ = start_with_gate(app, ctx, Arc::new(std::sync::atomic::AtomicBool::new(false)), || {});
 }
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(super) fn start_controlled_for_test(
     app: &mut SolveApp,
     ctx: &egui::Context,
@@ -651,7 +651,7 @@ pub(super) fn compute_value_for_test(
 ) -> solidcraft_engine::Result<serde_json::Value> {
     compute_value(input, params, level)
 }
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(super) fn flush_check_for_test(app: &mut SolveApp) -> Result<(), String> {
     let pending = app.forms_prototype.diagnostics.pending.take().ok_or("no diagnostic check is pending")?;
     let outcome = pending.done.recv().map_err(|error| error.to_string())?;

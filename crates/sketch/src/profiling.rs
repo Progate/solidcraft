@@ -136,7 +136,7 @@ impl Drop for CaptureGuard {
 /// Measure only the closure on the current thread. Nested captures are isolated and the outer
 /// collector resumes afterwards. Unwinding restores the previous collector as well.
 pub fn capture<T>(f: impl FnOnce() -> T) -> (T, SolveProfile) {
-    let previous = ACTIVE.replace(Some(SolveProfile { timings_available: !cfg!(target_arch = "wasm32"), ..SolveProfile::default() }));
+    let previous = ACTIVE.replace(Some(SolveProfile { timings_available: !cfg!(all(target_arch = "wasm32", target_os = "unknown")), ..SolveProfile::default() }));
     let guard = CaptureGuard(previous);
     let result = f();
     let profile = ACTIVE.take().unwrap_or_default();
@@ -220,14 +220,14 @@ pub(crate) enum Phase {
 
 pub(crate) struct Timer {
     phase: Phase,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     start: Option<std::time::Instant>,
 }
 
 pub(crate) fn timer(phase: Phase) -> Timer {
     Timer {
         phase,
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         start: ACTIVE.with(|cell| {
             let profile = cell.take();
             let active = profile.is_some();
@@ -239,9 +239,9 @@ pub(crate) fn timer(phase: Phase) -> Timer {
 
 impl Drop for Timer {
     fn drop(&mut self) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let ns = self.start.map(|s| s.elapsed().as_nanos().min(u64::MAX as u128) as u64).unwrap_or(0);
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let ns = 0;
         update(|p| {
             let slot = match self.phase {

@@ -6,22 +6,22 @@
 
 #![warn(missing_docs)] // Let's keep `epi` well-documented.
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 use core::any::Any;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[cfg(any(feature = "glow", feature = "wgpu_no_default_features"))]
 pub use crate::native::winit_integration::UserEvent;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use raw_window_handle::{
     DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle, RawDisplayHandle,
     RawWindowHandle, WindowHandle,
 };
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use static_assertions::assert_not_impl_any;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[cfg(any(feature = "glow", feature = "wgpu_no_default_features"))]
 pub use winit::{event_loop::EventLoopBuilder, window::WindowAttributes};
 
@@ -29,7 +29,7 @@ pub use winit::{event_loop::EventLoopBuilder, window::WindowAttributes};
 ///
 /// You can configure any platform specific details required on top of the default configuration
 /// done by `EFrame`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[cfg(any(feature = "glow", feature = "wgpu_no_default_features"))]
 pub type EventLoopBuilderHook = Box<dyn FnOnce(&mut EventLoopBuilder<UserEvent>)>;
 
@@ -37,7 +37,7 @@ pub type EventLoopBuilderHook = Box<dyn FnOnce(&mut EventLoopBuilder<UserEvent>)
 ///
 /// You can configure any platform specific details required on top of the default configuration
 /// done by `eframe`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[cfg(any(feature = "glow", feature = "wgpu_no_default_features"))]
 pub type WindowBuilderHook = Box<dyn FnOnce(egui::ViewportBuilder) -> egui::ViewportBuilder>;
 
@@ -87,15 +87,15 @@ pub struct CreationContext<'s> {
     pub(crate) embedded_views: crate::EmbeddedViews,
 
     /// The root [`winit::window::Window`].
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) window: Option<std::sync::Arc<winit::window::Window>>,
 
     /// Raw platform window handle
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) raw_window_handle: Result<RawWindowHandle, HandleError>,
 
     /// Raw platform display handle for window
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) raw_display_handle: Result<RawDisplayHandle, HandleError>,
 }
 
@@ -108,7 +108,7 @@ impl CreationContext<'_> {
 }
 
 #[expect(unsafe_code)]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl HasWindowHandle for CreationContext<'_> {
     fn window_handle(&self) -> Result<WindowHandle<'_>, HandleError> {
         // Safety: the lifetime is correct.
@@ -117,7 +117,7 @@ impl HasWindowHandle for CreationContext<'_> {
 }
 
 #[expect(unsafe_code)]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl HasDisplayHandle for CreationContext<'_> {
     fn display_handle(&self) -> Result<DisplayHandle<'_>, HandleError> {
         // Safety: the lifetime is correct.
@@ -139,11 +139,11 @@ impl CreationContext<'_> {
             get_proc_address: None,
             #[cfg(feature = "wgpu_no_default_features")]
             wgpu_render_state: None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             window: None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             raw_window_handle: Err(HandleError::NotSupported),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             raw_display_handle: Err(HandleError::NotSupported),
             embedded_views: crate::EmbeddedViews::detached(),
         }
@@ -152,7 +152,7 @@ impl CreationContext<'_> {
     /// Access to the root [`winit::window::Window`].
     ///
     /// `None` for headless (tests etc).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn winit_window(&self) -> Option<&std::sync::Arc<winit::window::Window>> {
         self.window.as_ref()
     }
@@ -206,12 +206,12 @@ pub trait App {
     ///
     /// Just copy-paste this as your implementation:
     /// ```ignore
-    /// #[cfg(target_arch = "wasm32")]
+    /// #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     /// fn as_any_mut(&mut self) -> Option<&mut dyn std::any::Any> {
     ///     Some(&mut *self)
     /// }
     /// ```
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn as_any_mut(&mut self) -> Option<&mut dyn Any> {
         None
     }
@@ -321,7 +321,7 @@ pub trait App {
 ///
 /// If you don't set an app id, the title argument to [`crate::run_native`]
 /// will be used as app id instead.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub struct NativeOptions {
     /// Controls the native window of the root viewport.
     ///
@@ -475,7 +475,7 @@ pub struct NativeOptions {
     pub android_app: Option<winit::platform::android::activity::AndroidApp>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Clone for NativeOptions {
     fn clone(&self) -> Self {
         Self {
@@ -503,7 +503,7 @@ impl Clone for NativeOptions {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Default for NativeOptions {
     fn default() -> Self {
         Self {
@@ -554,7 +554,7 @@ impl Default for NativeOptions {
 // ----------------------------------------------------------------------------
 
 /// Options when using `eframe` in a web page.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub struct WebOptions {
     /// What rendering backend to use.
     #[cfg(any(feature = "glow", feature = "wgpu_no_default_features"))]
@@ -608,7 +608,7 @@ pub struct WebOptions {
     pub max_fps: Option<u32>,
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 impl Default for WebOptions {
     fn default() -> Self {
         Self {
@@ -749,7 +749,7 @@ pub struct Frame {
     pub(crate) gl: Option<std::sync::Arc<glow::Context>>,
 
     /// Used to convert user custom [`glow::Texture`] to [`egui::TextureId`]
-    #[cfg(all(feature = "glow", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "glow", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     pub(crate) glow_register_native_texture:
         Option<Box<dyn FnMut(glow::Texture) -> egui::TextureId>>,
 
@@ -768,20 +768,20 @@ pub struct Frame {
     pub wgpu_surface_config: Option<egui_wgpu::SurfaceConfig>,
 
     /// The current [`winit::window::Window`] (i.e. the one the active viewport is rendered to).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) window: Option<std::sync::Arc<winit::window::Window>>,
 
     /// Raw platform window handle
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) raw_window_handle: Result<RawWindowHandle, HandleError>,
 
     /// Raw platform display handle for window
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) raw_display_handle: Result<RawDisplayHandle, HandleError>,
 
     /// The activation token the windowing system last handed us, waiting to be
     /// taken by the app. See [`Frame::request_activation_token`].
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) activation_token: Option<String>,
 
     /// See [`Self::embedded_views`].
@@ -789,11 +789,11 @@ pub struct Frame {
 }
 
 // Implementing `Clone` would violate the guarantees of `HasWindowHandle` and `HasDisplayHandle`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 assert_not_impl_any!(Frame: Clone);
 
 #[expect(unsafe_code)]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl HasWindowHandle for Frame {
     fn window_handle(&self) -> Result<WindowHandle<'_>, HandleError> {
         // Safety: the lifetime is correct.
@@ -802,7 +802,7 @@ impl HasWindowHandle for Frame {
 }
 
 #[expect(unsafe_code)]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl HasDisplayHandle for Frame {
     fn display_handle(&self) -> Result<DisplayHandle<'_>, HandleError> {
         // Safety: the lifetime is correct.
@@ -817,16 +817,16 @@ impl Frame {
         Self {
             #[cfg(feature = "glow")]
             gl: None,
-            #[cfg(all(feature = "glow", not(target_arch = "wasm32")))]
+            #[cfg(all(feature = "glow", not(all(target_arch = "wasm32", target_os = "unknown"))))]
             glow_register_native_texture: None,
             info: IntegrationInfo::mock(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             raw_display_handle: Err(HandleError::NotSupported),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             raw_window_handle: Err(HandleError::NotSupported),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             window: None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             activation_token: None,
             storage: None,
             #[cfg(feature = "wgpu_no_default_features")]
@@ -845,10 +845,10 @@ impl Frame {
 
     /// True if you are in a web environment.
     ///
-    /// Equivalent to `cfg!(target_arch = "wasm32")`
+    /// Equivalent to `cfg!(all(target_arch = "wasm32", target_os = "unknown"))`
     #[expect(clippy::unused_self)]
     pub fn is_web(&self) -> bool {
-        cfg!(target_arch = "wasm32")
+        cfg!(all(target_arch = "wasm32", target_os = "unknown"))
     }
 
     /// Information about the integration.
@@ -869,7 +869,7 @@ impl Frame {
     /// Access to the current [`winit::window::Window`] (i.e. the one the active viewport is rendered to).
     ///
     /// `None` for headless (tests etc).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn winit_window(&self) -> Option<&std::sync::Arc<winit::window::Window>> {
         self.window.as_ref()
     }
@@ -931,7 +931,7 @@ impl Frame {
     /// rather than waiting forever.
     ///
     /// This is a no-op off Linux, and when running headless.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn request_activation_token(&self) {
         let Some(window) = self.window.as_ref() else {
             return;
@@ -956,7 +956,7 @@ impl Frame {
     /// Returns it at most once: a token is single-use, and the compositor
     /// invalidates it shortly after issuing it, so spawn the child process
     /// with it right away rather than storing it.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn take_activation_token(&mut self) -> Option<String> {
         self.activation_token.take()
     }
@@ -982,7 +982,7 @@ impl Frame {
     /// and then you can use the returned [`egui::TextureId`] to render your texture with [`egui`].
     ///
     /// This function will take the ownership of your [`glow::Texture`], so please do not delete your [`glow::Texture`] after registering.
-    #[cfg(all(feature = "glow", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "glow", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     pub fn register_native_glow_texture(&mut self, native: glow::Texture) -> egui::TextureId {
         #[expect(clippy::unwrap_used)]
         self.glow_register_native_texture.as_mut().unwrap()(native)
@@ -1025,7 +1025,7 @@ impl Frame {
 
 /// Information about the web environment (if applicable).
 #[derive(Clone, Debug)]
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub struct WebInfo {
     /// The browser user agent.
     pub user_agent: String,
@@ -1037,7 +1037,7 @@ pub struct WebInfo {
 /// Information about the URL.
 ///
 /// Everything has been percent decoded (`%20` -> ` ` etc).
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 #[derive(Clone, Debug)]
 pub struct Location {
     /// The full URL (`location.href`) without the hash, percent-decoded.
@@ -1093,7 +1093,7 @@ pub struct Location {
 #[derive(Clone, Debug)]
 pub struct IntegrationInfo {
     /// Information about the surrounding web environment.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     pub web_info: WebInfo,
 
     /// Seconds of cpu usage (in seconds) on the previous frame.
@@ -1109,7 +1109,7 @@ pub struct IntegrationInfo {
 impl IntegrationInfo {
     fn mock() -> Self {
         Self {
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             web_info: WebInfo {
                 user_agent: "kittest".to_owned(),
                 location: Location {

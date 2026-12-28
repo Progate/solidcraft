@@ -38,7 +38,7 @@ pub(crate) struct Ask {
 
 /// Whether this build installs plugins: the browser has no plugins folder.
 pub fn available() -> bool {
-    !cfg!(target_arch = "wasm32")
+    !cfg!(all(target_arch = "wasm32", target_os = "unknown"))
 }
 
 /// Whether this build installs plugins from an address: from a URL, a Workshop link or a plugin's
@@ -385,7 +385,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
     let install = if ask.update { tr!("plugin_update.update") } else { solidcraft_ui_text::tr_by_id(install_action(plugin)) }.to_string();
     let cancel = tr!("plugin_install.cancel").to_string();
     let valid = crate::plugins::valid_grants(&ask.grants) && !crate::plugins::busy(app);
-    let can_browse = !cfg!(target_arch = "wasm32") && app.services.pick_folder.is_some();
+    let can_browse = !cfg!(all(target_arch = "wasm32", target_os = "unknown")) && app.services.pick_folder.is_some();
     let mut browse = None;
     let (closed, action) = ui_kit::Confirm::new(egui::Id::unique("sc_plugin_install"), "import", &title)
         .tone(if replaces.is_some() { ui_kit::Tone::Warning } else { ui_kit::Tone::Info })

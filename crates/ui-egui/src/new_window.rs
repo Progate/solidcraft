@@ -61,12 +61,12 @@ pub fn drag_out_is_tear_off(pointer: egui::Pos2, bar: egui::Rect) -> bool {
 /// outlives this window. The error is `ui.new_window.unsupported` in the browser, otherwise the
 /// system's reason; the caller shows it with `ui.new_window.failed`.
 pub fn open_in_new_window(design: &Path, view: Option<&str>) -> Result<(), String> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (design, view);
         Err("ui.new_window.unsupported".to_string())
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
         let line = command_line(&exe, design, view);
@@ -90,7 +90,7 @@ pub fn open_in_new_window(design: &Path, view: Option<&str>) -> Result<(), Strin
 }
 
 /// A new application keeps its ordinary environment but must choose its own control port.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn process_command(exe: &Path, args: &[OsString]) -> std::process::Command {
     let mut command = std::process::Command::new(exe);
     command
@@ -106,7 +106,7 @@ fn process_command(exe: &Path, args: &[OsString]) -> std::process::Command {
 mod tests {
     use super::*;
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn another_process_keeps_its_arguments_but_not_the_parents_control_port() {
         let args = command_line(Path::new("solidcraft"), Path::new("a b.sc"), Some("Render"));

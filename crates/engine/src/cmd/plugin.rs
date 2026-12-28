@@ -144,13 +144,13 @@ fn install(s: &mut Session, p: &Value) -> Result<Value> {
                 }
                 .into());
             }
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             {
                 let client = s.plugin_state.http.clone().unwrap_or_default();
                 let (zip, offer) = plugin::github::package(&source, &client.get, &client.download).map_err(crate::EngineError::Other)?;
                 (zip, Some((source, offer.version)))
             }
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             {
                 let _ = source;
                 return Err(failed(InstallError::NoPluginsFolder));
@@ -191,21 +191,21 @@ fn install(s: &mut Session, p: &Value) -> Result<Value> {
     let folder = dir.join(&manifest.id);
     s.plugin_state.refresh_stored();
     // Validate a prospective state before publishing any files. Omitted approval resets grants.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let mut approved_state = {
         let mut scratch = s.scratch();
         plugin::store_grants(&mut scratch, &plugin, p.approve.map(Into::into).unwrap_or_default())?;
         scratch.plugin_state
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let replaces = plugin::install::installed(&dir, &manifest.id).map(|(name, version)| format!("{name} {version}").trim().to_string());
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let replaces: Option<String> = None;
     let installed = !p.dry_run;
     if installed {
         // The plugins folder is the app's own, but a scoped caller must have been given it.
         solidcraft_io::vfs::check_new(&folder.to_string_lossy()).map_err(|e| crate::EngineError::Other(e.to_string()))?;
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             // Only the write holds the lock: the archive was read and checked above without it.
             let _write = plugin::install::write_lock();
@@ -420,7 +420,7 @@ pub(crate) fn shared_corners(positions: impl ExactSizeIterator<Item = [f64; 3]>,
 
 fn list(s: &mut Session, _p: &Value) -> Result<Value> {
     // Discovery is inert; installed packages use the app's authority.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(root) = s.plugin_state.plugins_dir()
         && let Ok(folders) = std::fs::read_dir(root)
     {
@@ -575,11 +575,11 @@ fn screens(s: &mut Session, p: &Value) -> Result<Value> {
 
 fn remove(_s: &mut Session, p: &Value) -> Result<Value> {
     let p: RemoveParams = serde_json::from_value(p.clone()).map_err(|e| bad("plugin.remove", e.to_string()))?;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         serde_json::to_value(plugin::remove(_s, &p.id, p.remove_user_data)?).map_err(|e| bad("plugin.remove", e.to_string()))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = p;
         Err(bad("plugin.remove", "plugin management is desktop only"))

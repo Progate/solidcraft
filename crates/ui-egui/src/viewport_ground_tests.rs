@@ -112,7 +112,7 @@ fn ground_ao_covers_a_live_preview_without_moving_the_existing_plane() {
 
 /// Exercise both native geometry paths on a real adapter. White background pixels at the
 /// foot gain contact shading; a stale receiver must draw nothing when AO is disabled.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn ground_ao_draws_contact_pixels_without_an_ellipse_and_disappears_when_disabled() {
     let mut session = solidcraft_engine_app::session();

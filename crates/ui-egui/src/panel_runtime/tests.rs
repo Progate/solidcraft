@@ -16480,7 +16480,7 @@ fn universal_registered_header_command_invokes_only_the_declared_synthetic_bindi
     assert_eq!(before["session"], refused["session"]);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn desktop_panel_windows_reserve_ids_only_after_commit_and_fit_the_current_monitor() {
     use super::{DesktopNativeAdapter, NativeMonitor};
@@ -18328,7 +18328,7 @@ fn design_tab_switch_after_tick_keeps_docked_assistant_presented_on_same_frame()
     );
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn design_tab_switch_after_tick_keeps_popped_out_assistant_window_without_suspending() {
     let mut h = production_content_harness(false, true);

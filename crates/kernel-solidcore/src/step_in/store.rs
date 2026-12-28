@@ -162,11 +162,11 @@ pub(super) fn keep_when_checked(store: Arc<dyn ImportStore>, key: String, imp: &
                 Err(e) => log::info!("a STEP import was not kept: {e}"),
             }
         };
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Err(e) = crate::par::kernel_thread("step-store").spawn(write) {
             log::info!("a STEP import was not kept: {e}");
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         write();
     }));
 }

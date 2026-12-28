@@ -319,7 +319,7 @@ fn browser_search_cost() {
 }
 
 /// A frame of the viewport for `app`'s camera, drawing the given model and highlight scenes.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn view_frame(
     app: &crate::SolveApp,
     size: u32,
@@ -379,7 +379,7 @@ pub(crate) fn view_frame(
 
 /// Time hovering four rows of `h`'s tree (one part, one placement, every placement of the
 /// component, the whole design), each hover change building, uploading and drawing the highlight.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn hover_rows(h: &mut Harness, frames: &mut crate::gpu::OffscreenFrames, size: u32, model_key: u64, label: &str) -> String {
     let st = h.app.session.world_state().unwrap();
     let part = st.bodies.iter().find(|b| b.component == 0).map(|b| b.name.clone()).unwrap();
@@ -426,7 +426,7 @@ fn hover_rows(h: &mut Harness, frames: &mut crate::gpu::OffscreenFrames, size: u
 /// renderer with GPU tessellation where the device has it. Then the same with the component
 /// active (every other part faded, as when working in context) and with see-through parts.
 /// Skipped without a GPU adapter. Run with `--ignored --nocapture`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 #[ignore = "manual highlight measurement"]
 fn assembly_tree_hover_frame_cost() {
@@ -558,7 +558,7 @@ fn whole_body_highlight_cost_from_the_models_own_triangles() {
 /// `file.insert_step`): the time of each phase of opening it, of an idle frame with its tree, of
 /// the model scene and of appearance edits on it, and of hovering its bodies on an offscreen GPU
 /// (skipped without an adapter). Run with `--ignored --nocapture`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 #[ignore = "manual measurement on a STEP file"]
 fn step_file_cost() {
@@ -654,7 +654,7 @@ fn step_file_cost() {
 /// Zoomed onto one part of an assembly, as when editing it: the GPU frame and the triangles
 /// drawn, against the whole assembly in view. Bodies out of the view are left out of their
 /// blocks' draws. Skipped without a GPU adapter. Run with `--ignored --nocapture`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 #[ignore = "manual culling measurement"]
 fn zoomed_view_frame_cost() {
@@ -894,7 +894,7 @@ fn orbit_over_many_finished_sketches() {
 /// `SOLIDCRAFT_SCALE_DESIGN` (opened), or the generated assembly of 300 parts and 500 placements.
 /// `SOLIDCRAFT_SCALE_LOOP` frames (default 60). `painted` fingerprints the window's picture once
 /// the view rests, to compare two builds. Run with `--ignored --nocapture`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 #[ignore = "manual measurement on a design file"]
 fn orbit_frame_cost() {

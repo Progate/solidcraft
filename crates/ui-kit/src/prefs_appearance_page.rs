@@ -212,7 +212,7 @@ fn scale(s: &mut AppearanceSettings, host: &mut impl AppearanceHost, ui: &mut Ui
         }
         if offers_font {
             crate::divider(ui, "scale_font");
-            if !cfg!(target_arch = "wasm32") {
+            if !cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
                 font_rows(host, ui);
             }
         }

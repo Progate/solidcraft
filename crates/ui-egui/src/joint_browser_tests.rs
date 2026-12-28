@@ -1275,7 +1275,7 @@ fn joint_limits_reopens_without_a_frame_gap_and_reach_preserves_the_edit() {
     assert_eq!(limits_form(&mut h).limits_first_frame, None);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn joint_limits_chooser_keeps_the_tool_in_the_detached_window() {
     let mut h = harness();

@@ -15,7 +15,7 @@ pub const DEFAULT_APP: &str = "solidcraft";
 
 /// The server to talk to: [`SERVER`], or `SOLIDCRAFT_TICKETS_URL` on the desktop (a test server).
 pub fn server() -> String {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Ok(url) = std::env::var("SOLIDCRAFT_TICKETS_URL")
         && allowed_url(&url)
         && origin(&url).is_some_and(|o| o.path.is_empty() || o.path == "/")

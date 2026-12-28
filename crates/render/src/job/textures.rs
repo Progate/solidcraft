@@ -20,9 +20,9 @@ use std::sync::{Arc, OnceLock};
 pub const MAX_TEXTURE_BINDINGS: usize = 128;
 /// Capture is not residency: each producer still prepays its complete working set.
 /// Native jobs can retain OPUS's 296 MiB of unique float4 source interpretations.
-#[cfg(all(not(target_arch = "wasm32"), target_pointer_width = "64"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), target_pointer_width = "64"))]
 pub const MAX_TEXTURE_PIXELS_BYTES: u64 = 512 * 1024 * 1024;
-#[cfg(any(target_arch = "wasm32", not(target_pointer_width = "64")))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), not(target_pointer_width = "64")))]
 pub const MAX_TEXTURE_PIXELS_BYTES: u64 = 96 * 1024 * 1024;
 pub const MAX_TEXTURE_SOURCE_BYTES: u64 = 64 * 1024 * 1024;
 pub(crate) const MAX_CACHED_TEXTURE_BYTES: usize = 64 * 1024 * 1024;
@@ -679,7 +679,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(all(not(target_arch = "wasm32"), target_pointer_width = "64"))]
+    #[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), target_pointer_width = "64"))]
     fn opus_texture_inventory_admits_exact_full_pyramids_without_dropping_sources() {
         let entries = (0_u8..74)
             .map(|index| {

@@ -51,7 +51,7 @@ impl Renderer {
             return Ok(MsaaCheck::FailedAtOne);
         }
         replacement.tess = self.tess.take();
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             replacement.tess_later = self.tess_later.take();
         }

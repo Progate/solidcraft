@@ -391,7 +391,7 @@ const NO_WEB_FONT: &[&str] = &["hi"];
 /// A catalog in [`CHOSEN_BY_HAND`] is never picked from the system's tags.
 /// On the web (`wasm32`), a catalog in [`NO_WEB_FONT`] is skipped so browsers stay on English.
 pub fn match_system_tags(tags: &[String]) -> &'static str {
-    match_system_tags_for(tags, cfg!(target_arch = "wasm32"))
+    match_system_tags_for(tags, cfg!(all(target_arch = "wasm32", target_os = "unknown")))
 }
 
 fn match_system_tags_for(tags: &[String], web: bool) -> &'static str {
@@ -479,7 +479,7 @@ impl Locale {
     pub fn for_language(id: &str) -> Self {
         let id = if id == SYSTEM { system_language().to_string() } else { normalize_legacy_id(id.trim()).replace('_', "-") };
         let catalog = locales().iter().copied().find(|catalog| catalog.id.eq_ignore_ascii_case(&id)).unwrap_or_else(english);
-        if cfg!(target_arch = "wasm32") && NO_WEB_FONT.contains(&catalog.id) {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) && NO_WEB_FONT.contains(&catalog.id) {
             return Self(english());
         }
         Self(catalog)

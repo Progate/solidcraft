@@ -1077,7 +1077,7 @@ where
             )))
         })
     };
-    if cfg!(target_arch = "wasm32") || workers <= 1 || force_serial {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) || workers <= 1 || force_serial {
         return items.into_iter().map(guarded).collect();
     }
     let inputs: Vec<Mutex<Option<T>>> = items.into_iter().map(|i| Mutex::new(Some(i))).collect();
@@ -1212,11 +1212,11 @@ where
     R: Send,
     F: Fn(&mut Kernel, T) -> solidcore::Result<R> + Sync,
 {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         return items.into_iter().map(|item| work(k, item)).collect();
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 

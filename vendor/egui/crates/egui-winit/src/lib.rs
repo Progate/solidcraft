@@ -26,7 +26,7 @@ pub use winit;
 mod macos_scroll_momentum;
 
 pub mod clipboard;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod dropped_file;
 mod safe_area;
 mod window_settings;
@@ -35,7 +35,7 @@ pub use window_settings::{WindowGeometry, WindowSettings};
 
 use raw_window_handle::HasDisplayHandle;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use dropped_file::NativeFile;
 
 use winit::{
@@ -534,7 +534,7 @@ impl State {
                     consumed: false,
                 }
             }
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             WindowEvent::DroppedFile(path) => {
                 self.egui_input.hovered_files.clear();
                 self.egui_input
@@ -547,7 +547,7 @@ impl State {
             }
             // Winit's web backend does not emit file-drop events. Browser file reads
             // require a browser file handle, which this path-only event cannot provide.
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             WindowEvent::DroppedFile(_) => EventResponse {
                 repaint: false,
                 consumed: false,
@@ -1616,7 +1616,7 @@ fn translate_mouse_button(button: winit::event::MouseButton) -> Option<egui::Poi
 fn other_button_number(code: u16) -> Option<u16> {
     let number = if cfg!(target_os = "windows") {
         code.checked_add(3)?
-    } else if cfg!(any(target_os = "macos", target_os = "ios", target_arch = "wasm32")) {
+    } else if cfg!(any(target_os = "macos", target_os = "ios", all(target_arch = "wasm32", target_os = "unknown"))) {
         code.checked_add(1)?
     } else if code >= 0x117 {
         code - 0x111
@@ -2781,7 +2781,7 @@ mod tests {
         use winit::event::MouseButton;
         let first = if cfg!(target_os = "windows") {
             3
-        } else if cfg!(any(target_os = "macos", target_os = "ios", target_arch = "wasm32")) {
+        } else if cfg!(any(target_os = "macos", target_os = "ios", all(target_arch = "wasm32", target_os = "unknown"))) {
             5
         } else {
             10

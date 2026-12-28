@@ -124,24 +124,24 @@ pub(super) fn poll_tests(chat: &mut AgentChat) {
 pub struct State {
     pub add: Option<AddState>,
     pub tests: std::collections::HashMap<String, Test>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     capabilities: std::collections::HashMap<(String, String), Option<bool>>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     checking: Option<CapabilityCheck>,
     /// Endpoints' models as they were last listed here, or why they could not be.
     endpoint_models: std::collections::HashMap<ListingKey, Result<Vec<acp::ModelInfo>, String>>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     listing: Option<ModelListing>,
     /// An agent card's picker asked for this listing (with the agent whose key goes along).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     card_listing: Option<(ListingKey, String)>,
     /// Draft custom model IDs typed into each agent card's visible-models filter popup.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     visible_model_draft: std::collections::HashMap<String, String>,
 }
 
 /// Forget requests queued with an endpoint's revoked permission, without touching a started listing.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn forget_card_listing(state: &mut State, id: &str) {
     if state.card_listing.as_ref().is_some_and(|(_, agent)| agent == id) {
         state.card_listing = None;
@@ -176,7 +176,7 @@ fn listed_for<'a>(
 }
 
 /// Whether a listing is worth asking for again: it failed, or it listed nothing.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 fn listing_wants_retry(listing: Option<&Result<Vec<acp::ModelInfo>, String>>) -> bool {
     match listing {
         Some(Err(_)) => true,
@@ -194,7 +194,7 @@ fn model_choices<'a>(models: &'a [acp::ModelInfo], rows: &'a [(String, Option<St
         .collect()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct ModelListing {
     key: ListingKey,
     rx: std::sync::mpsc::Receiver<Result<Vec<acp::ModelInfo>, String>>,
@@ -202,7 +202,7 @@ struct ModelListing {
 
 /// List an endpoint's models in the background, one listing at a time; a finished one stays until
 /// it is asked for again. `secret` runs on that thread too: a keychain may take its time to answer.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn start_listing(app: &mut SolveApp, ctx: &egui::Context, key: ListingKey, secret: impl FnOnce() -> Result<Option<String>, String> + Send + 'static) {
     let state = &mut app.agent_chat.settings;
     if state.listing.is_some() || state.endpoint_models.contains_key(&key) {
@@ -237,7 +237,7 @@ fn start_listing(app: &mut SolveApp, ctx: &egui::Context, key: ListingKey, secre
 }
 
 /// Take in a finished listing, and start the one an agent card asked for.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn poll_listing(app: &mut SolveApp, ctx: &egui::Context) {
     use std::sync::mpsc::TryRecvError;
     let state = &mut app.agent_chat.settings;
@@ -259,7 +259,7 @@ pub(super) fn poll_listing(app: &mut SolveApp, ctx: &egui::Context) {
 }
 
 /// The Add dialog's listing, of what its fields said when last left, never of a half-typed address.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn list_for_dialog(app: &mut SolveApp, ctx: &egui::Context) {
     let state = &mut app.agent_chat.settings;
     let Some(s) = state.add.as_mut().filter(|s| s.kind == AddKind::Api) else { return };
@@ -287,14 +287,14 @@ fn list_for_dialog(app: &mut SolveApp, ctx: &egui::Context) {
     });
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct CapabilityCheck {
     key: (String, String),
     rx: std::sync::mpsc::Receiver<Option<bool>>,
 }
 
 /// Poll one bounded background probe at a time. Failures are cached too.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn poll_capabilities(app: &mut SolveApp, ctx: &egui::Context) {
     use std::sync::mpsc::TryRecvError;
     let state = &mut app.agent_chat.settings;
@@ -340,7 +340,7 @@ pub(super) fn poll_capabilities(app: &mut SolveApp, ctx: &egui::Context) {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn capability_selection(app: &SolveApp) -> Option<((String, String), bool)> {
     let entry = agents::current(app)?;
     if entry.kind != Kind::Api {
@@ -356,7 +356,7 @@ fn capability_selection(app: &SolveApp) -> Option<((String, String), bool)> {
 
 /// The same advisory text is used by the panel and the control channel.
 pub(super) fn model_warning(app: &SolveApp) -> Option<String> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some((key, _)) = capability_selection(app) {
         return capability_warning(&key.1, app.agent_chat.settings.capabilities.get(&key).copied().flatten());
     }
@@ -364,7 +364,7 @@ pub(super) fn model_warning(app: &SolveApp) -> Option<String> {
     None
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn capability_warning(model: &str, tools: Option<bool>) -> Option<String> {
     (tools == Some(false)).then(|| tr!("ui.agent_chat_model_no_tools", model = model))
 }
@@ -477,7 +477,7 @@ pub(super) fn follow_url_edit(s: &mut AddState) {
 
 /// Run a connection test in the background (it starts the agent briefly, or asks the endpoint
 /// for its models).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn start_test(app: &SolveApp, e: &agents::Entry, key: Option<String>) -> Test {
     let test: Box<dyn FnOnce() -> Result<String, TestError> + Send> = match e.kind {
         Kind::Acp => {
@@ -568,19 +568,19 @@ pub fn page(app: &mut SolveApp, ui: &mut egui::Ui) {
                 ui_kit::help_icon(ui, tr!("ui.ai_show_features_note"));
             });
             let locked = app.policy.locks("ai_toolbar_button");
-            ui.add_enabled_ui(app.preferences.ai_features && !cfg!(target_arch = "wasm32"), |ui| {
+            ui.add_enabled_ui(app.preferences.ai_features && !cfg!(all(target_arch = "wasm32", target_os = "unknown")), |ui| {
                 let response =
                     crate::policy::row(ui, locked, |ui| ui_kit::checkbox(ui, tr!("ui.ai_toolbar_button"), &mut app.preferences.ai_toolbar_button))
                         .backing_on_hover_text(crate::tool_modifiers::mac_key_names(ui.ctx(), tr!("ui.ai_toolbar_button_note")));
                 solidcraft_ui_registry::publish_handle("prefs:ai_toolbar_button", response.rect.center());
             });
-            if cfg!(target_arch = "wasm32") {
+            if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
                 ui_kit::text(ui, tr!("ui.agent_chat_desktop_only"), ui_kit::Text::Hint("desktop"));
             }
         });
-        ui.add_enabled_ui(app.preferences.ai_features && !cfg!(target_arch = "wasm32"), |ui| {
+        ui.add_enabled_ui(app.preferences.ai_features && !cfg!(all(target_arch = "wasm32", target_os = "unknown")), |ui| {
             permissions_section(app, ui);
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             {
                 let browsing = !crate::ui_kit::settings_search::querying(ui) || app.prefs_window.shell.section == crate::prefs::PAGE_ASSISTANT;
                 if app.preferences.ai_features && browsing && app.agent_chat.detection.is_none() && app.agent_chat.detecting.is_none() {
@@ -669,7 +669,7 @@ fn allowed_folders_section(app: &mut SolveApp, ui: &mut egui::Ui) {
             }
         }
         ui.horizontal(|ui| {
-            let can_browse = !cfg!(target_arch = "wasm32") && app.services.pick_folder.is_some();
+            let can_browse = !cfg!(all(target_arch = "wasm32", target_os = "unknown")) && app.services.pick_folder.is_some();
             let add = ui.add_enabled_ui(can_browse, |ui| ui_kit::button(ui, tr!("ai.prefs.allowed_folders_add"), ui_kit::Button::Normal)).inner;
             solidcraft_ui_registry::publish_target("prefs:agent_allowed_folders:add", add.rect);
             solidcraft_ui_registry::publish_handle("prefs:agent_allowed_folders:add", add.rect.center());
@@ -891,7 +891,7 @@ fn pointer_section(app: &mut SolveApp, ui: &mut egui::Ui) {
 /// The AI page's section for agents outside the app, which reach it through the MCP server
 /// whether or not the chat is on: shown below the chat's settings, with the chat off too.
 fn mcp_section(app: &mut SolveApp, ui: &mut egui::Ui) {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return;
     }
     ui_kit::settings_section(ui, "mcp_agents", tr!("ui.mcp_agents"), |ui| {
@@ -953,7 +953,7 @@ fn control_channel(app: &mut SolveApp, ui: &mut egui::Ui) {
 }
 
 /// The agents: found and added, with Test, Default, a permission override and Remove.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn agents_section(app: &mut SolveApp, ui: &mut egui::Ui) {
     let all = agents::entries(app);
     let d = &app.preferences.agent_default;
@@ -1591,9 +1591,9 @@ pub fn dialog(app: &mut SolveApp, ctx: &egui::Context) {
         }
         return;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let found: Vec<agents::Entry> = agents::entries(app).into_iter().filter(|e| e.found).collect();
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let found: Vec<agents::Entry> = Vec::new();
     let has_keychain = app.services.secrets.is_some();
     let mut open = true;
@@ -1661,7 +1661,7 @@ pub fn dialog(app: &mut SolveApp, ctx: &egui::Context) {
                         ui_kit::text_field(ui, &mut s.command, "");
                     });
                     ui_kit::text(ui, tr!("ui.ai_add_installed_note"), ui_kit::Text::Note("installed"));
-                    #[cfg(not(target_arch = "wasm32"))]
+                    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                     if !editing {
                         super::panel::missing_agents(
                             ui,
@@ -1806,10 +1806,10 @@ pub fn dialog(app: &mut SolveApp, ctx: &egui::Context) {
     }
     add |= action == ui_kit::Action::Ok;
     open &= !closed && action != ui_kit::Action::Cancel;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     list_for_dialog(app, ctx);
     if test {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(s) = app.agent_chat.settings.add.as_ref() {
             let url = agents::normalize_url(&s.base_url);
             let e = agents::Entry {
@@ -1961,7 +1961,7 @@ fn add_agent(app: &mut SolveApp) -> Result<(), String> {
     Ok(())
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod card_tests {
     use super::super::backend::Secrets;
     use super::*;

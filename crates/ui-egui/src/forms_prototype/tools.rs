@@ -383,11 +383,11 @@ pub(super) fn point_count_for_test(app: &SolveApp) -> usize {
     app.forms_prototype.tools.chain.len()
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(super) fn wait_for_worker(app: &mut SolveApp) {
     loop_preview::wait_for_worker(app);
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn in_flight(app: &SolveApp) -> bool {
     loop_preview::in_flight(app)
 }
@@ -539,7 +539,7 @@ mod tests {
         assert_eq!(app.session.forms_prototype.as_ref().unwrap().definition(), expected);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn hierarchical_loop_hover_waits_for_preview_capacity_and_preserves_the_click() {
         let (mut app, face) = hierarchical_hover_fixture();

@@ -760,7 +760,7 @@ fn pocket_export_button_uses_the_picker_and_preserves_depth_layers() {
 }
 
 #[test]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn bend_table_picker_writes_the_current_body() {
     for mode in [crate::ui_kit::LayoutMode::Floating, crate::ui_kit::LayoutMode::Docked] {
         let mut app = plate(mode);

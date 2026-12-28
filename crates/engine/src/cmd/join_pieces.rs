@@ -95,14 +95,14 @@ impl crate::Ahead {
 /// The Join of [`crate::Ahead::addition`], evaluated on its own thread beside the material alone
 /// (one after the other where there are no threads).
 struct Joining {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     running: Option<(std::sync::mpsc::Receiver<Option<crate::Session>>, std::sync::Arc<solidcraft_doc::progress::Progress>)>,
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     waiting: Option<(crate::Session, Vec<(String, Value)>)>,
 }
 
 impl Joining {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn start(s: crate::Session, joined: Vec<(String, Value)>) -> Joining {
         let (tx, rx) = std::sync::mpsc::channel();
         let progress = std::sync::Arc::new(solidcraft_doc::progress::Progress::default());
@@ -119,21 +119,21 @@ impl Joining {
         Joining { running: spawned.ok().map(|_| (rx, progress)) }
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn start(s: crate::Session, joined: Vec<(String, Value)>) -> Joining {
         Joining { waiting: Some((s, joined)) }
     }
 
     /// The material touches nothing (or has none): the Join is not wanted.
     fn stop(self) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some((_, progress)) = &self.running {
             progress.cancel();
         }
     }
 
     /// The session after the Join; None when it failed, or its watcher stopped it.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn finish(self) -> Option<crate::Session> {
         let (rx, progress) = self.running?;
         loop {
@@ -148,7 +148,7 @@ impl Joining {
         }
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn finish(self) -> Option<crate::Session> {
         let (s, joined) = self.waiting?;
         s.preview_in_place(&joined, None).ok().map(|(after, _)| after)

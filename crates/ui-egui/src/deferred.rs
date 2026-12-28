@@ -32,7 +32,7 @@ use crate::SolveApp;
 
 /// The web app's worker that evaluates history commands ahead of the page
 /// ([`solidcraft_engine::browser_ahead`]): the browser's stand-in for the desktop's thread.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub trait BrowserAheadHost {
     /// Send a [`solidcraft_engine::browser_ahead::request`]; what the worker evaluated arrives on
     /// `done` (`None` when it could not answer: the page then evaluates the command itself).
@@ -247,7 +247,7 @@ enum Start {
     /// It runs now, with what was evaluated for it ahead (if anything).
     Now(Option<solidcraft_engine::Evaluated>, Option<std::sync::Arc<solidcraft_engine::doc::KeptResults>>),
     /// It was computed whole within the wait: it lands now.
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     Whole(Box<Whole>),
 }
 
@@ -588,7 +588,7 @@ impl SolveApp {
         if self.delete_check.is_some() {
             return;
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(wait) = self.apply_off_thread
             && !self.file_load_holds()
             && self.file_picker.is_none()
@@ -661,7 +661,7 @@ impl SolveApp {
         // A design changed meanwhile was evaluated for nothing: the command computes here.
         if job.revision == self.session.revision && !job.finished() {
             // The browser's page can't wait for its worker.
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             {
                 job.evaluated = Some(job.done.recv().ok().flatten());
             }
@@ -797,7 +797,7 @@ impl SolveApp {
     /// Start evaluating a command ahead. `None` when it should just run: not asked for
     /// ([`SolveApp::apply_off_thread`]), a file operation in progress, no threads (the web), or
     /// done within the wait.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn begin_deferred(&self, id: &str, params: &Value, serial: u64) -> Start {
         let Some(wait) = self.apply_off_thread else { return Start::Now(None, None) };
         if self.file_load_holds() || self.file_picker.is_some() {
@@ -853,7 +853,7 @@ impl SolveApp {
 
     /// Start computing a command whole ([`computes_whole`]) on a copy of the design, prepared as
     /// [`Self::run`] prepares the design. The files it reads are those its caller may read.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn begin_whole(&mut self, id: &str, params: &Value, serial: u64) -> Result<Start, String> {
         let Some(wait) = self.apply_off_thread else { return Ok(Start::Now(None, None)) };
         if self.file_operation_runs() || self.session.provisional {
@@ -923,7 +923,7 @@ impl SolveApp {
 
     /// The browser has no threads, and the web app's worker has none of the files a linked design
     /// is in: the page runs the command itself.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn begin_whole(&mut self, _id: &str, _params: &Value, _serial: u64) -> Result<Start, String> {
         Ok(Start::Now(None, None))
     }
@@ -933,7 +933,7 @@ impl SolveApp {
     /// their step goes back to (the worker keeps no undo history). The page draws meanwhile, then
     /// runs the command taking what came back. Without the worker, or when the request can't be
     /// made, it just runs.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn begin_deferred(&self, id: &str, params: &Value, serial: u64) -> Start {
         let Some(host) = self.browser_ahead.as_ref() else { return Start::Now(None, None) };
         if self.file_load_holds() || self.file_picker.is_some() {

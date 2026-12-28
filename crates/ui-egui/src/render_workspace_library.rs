@@ -1965,7 +1965,7 @@ mod studio_browser_tests {
         assert!(!h.app.file_picker_busy());
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn cpu_path_surface_pointer_save_accepts_an_unrelated_glass_target_and_preserves_targeted_aging_without_paint_writes() {
         let mut h = Harness::new();
@@ -2237,7 +2237,7 @@ mod studio_browser_tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn cpu_saved_builtin_maps_use_real_review_pointer_save_undo_reopen_and_native_render() {
         use solidcraft_engine::doc::render_settings::{RenderJob, RenderSetup};
@@ -2329,7 +2329,7 @@ mod studio_browser_tests {
         assert_eq!((h.app.session.revision, h.app.session.undo.len(), h.app.session.redo.len()), history);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn cpu_native_studio_review_pointer_preserves_camera_and_cold_capture_for_hdr_and_area_rigs() {
         use solidcraft_engine::doc::render_settings::{RenderJob, RenderSetup};

@@ -305,7 +305,7 @@ impl<State> HarnessBuilder<State> {
 
         let kind = AppKind::Eframe(Box::new(AppKindEframe {
             get_app: |state| state,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             take_app: |state| Box::new(state),
             frame,
         }));

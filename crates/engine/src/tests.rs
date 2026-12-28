@@ -2844,7 +2844,7 @@ mod midsurface_stepped_wall_saved;
 mod mirror_placed;
 mod mirror_planes;
 mod narrow_bevelled_end_chamfer_saved;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod native_cad_import;
 mod near_crossings_saved;
 mod needle_top_taper_saved;
@@ -2866,7 +2866,7 @@ mod offset_side_beside_foot_round;
 mod offset_two_bosses_saved;
 mod old_sections_saved;
 mod one_edge_spline_cuts;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod openusd;
 mod patch_half_discs_saved;
 mod patch_plate_plug_saved;

@@ -48,7 +48,7 @@ mod removed_later_tests;
 #[path = "viewport_plane_target_tests.rs"]
 mod plane_target_tests;
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[path = "viewport_projected_shadow_tests.rs"]
 mod projected_shadow_tests;
 
@@ -2481,7 +2481,7 @@ pub(crate) fn ao_settled(app: &SolveApp, ctx: &egui::Context) -> bool {
     let quality = &app.preferences.display_quality;
     let adaptive = app.preferences.adaptive_mesh_detail;
     let mesh_changes =
-        spatial_lod_px(quality, true, adaptive) != spatial_lod_px(quality, false, adaptive) || (cfg!(target_arch = "wasm32") && quality == "coarse");
+        spatial_lod_px(quality, true, adaptive) != spatial_lod_px(quality, false, adaptive) || (cfg!(all(target_arch = "wasm32", target_os = "unknown")) && quality == "coarse");
     let fine_already = !mesh_changes
         && !coarse_motion_scale(app)
         && (!crate::safe_graphics::ambient_occlusion(app) || app.ui.visual_style == 2)
@@ -4142,7 +4142,7 @@ impl Instances {
         }
         // A whole scene's meshes waiting for levels: filled in when made ([`publish_levels`]).
         if whole && let Ok(mut w) = app.viewport.lod_waiting.lock() {
-            if cfg!(target_arch = "wasm32") {
+            if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
                 // Only now is the number of copies known. Avoid scheduling work for individual parts.
                 self.waiting.retain(|(at, mesh)| self.meshes.get(*at).is_some_and(|(_, inst)| self.lods.queue_repeated(mesh, inst.count())));
             }
@@ -13986,7 +13986,7 @@ fn show_view(app: &mut SolveApp, ui: &mut egui::Ui) {
     solidcraft_viewport_egui::paint_background(&painter, paint, t.viewport_top, t.viewport_middle, t.viewport_bottom);
     crate::gpu::paint_background_picture(app, &painter, paint);
     // A plugin's background effect (`shaders@0.1`), when one is chosen.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     crate::plugin_shaders::paint(app, &painter, paint, &t);
 
     // ---- model ----
@@ -14003,7 +14003,7 @@ fn show_view(app: &mut SolveApp, ui: &mut egui::Ui) {
         update_refinement(app, ui.ctx(), &proj);
     }
     // Levels of detail being made: keep frames coming to draw them when they are.
-    if cfg!(target_arch = "wasm32") && !layered && !occlusion {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) && !layered && !occlusion {
         app.viewport.mesh_lods.step_repeated();
     }
     if app.viewport.mesh_lods.busy() {
@@ -21003,7 +21003,7 @@ mod tests {
     /// edges. Rendered offscreen with bodies built on the CPU and evaluated on the GPU (skipped
     /// without a GPU adapter); with `SOLIDCRAFT_CONTINUITY_TOP_SHOT` set, the pictures are
     /// written there (`-cpu.png`, `-gpu.png`).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn continuity_colours_stay_on_the_edges_of_the_face_under_the_pointer() {
         use solidcraft_engine::kernel::SeamVerdict;
@@ -21306,7 +21306,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_revolve_with_pole_nodes_renders_beside_a_gpu_body() {
         const SIZE: u32 = 512;
@@ -21358,7 +21358,7 @@ mod tests {
     /// Bodies drawn from their display plans, evaluated on the GPU, look like the same bodies
     /// built into triangles on the CPU: the sample design rendered both ways through the
     /// viewport's real pipelines, offscreen, on this machine's GPU (skipped without one).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn bodies_evaluated_on_the_gpu_look_like_bodies_built_on_the_cpu() {
         let mut s = solidcraft_engine_app::session();
@@ -21411,7 +21411,7 @@ mod tests {
     /// at startup and the app panicked) still shows the model: the failure is caught, logged,
     /// and bodies are built on the CPU and drawn. A shader the device rejects stands in for FXC.
     /// Skipped without a GPU adapter.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn bodies_are_built_on_the_cpu_when_the_tessellation_pipeline_fails() {
         const REJECTED: &str = "
@@ -21734,7 +21734,7 @@ mod tests {
     /// model (the same pixels covered, give or take its outline) with smoothed edges: pixels part
     /// model, part background, which a single-sampled frame does not have. Skipped without a GPU
     /// adapter.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn supersampling_draws_the_same_model_with_smooth_edges() {
         let mut s = solidcraft_engine_app::session();
@@ -21791,7 +21791,7 @@ mod tests {
     /// clear beyond the radius, with no copies of the block's outline in the darkening. The same
     /// sample offsets at every pixel gave each sample its own shifted copy, so beside the block's
     /// straight side every row was the same staircase. Skipped without a GPU adapter.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn ambient_occlusion_draws_no_copies_of_a_part() {
         use solidcraft_viewport_gpu::view::{AO_SAMPLES, AO_SAMPLES_MOVING};
@@ -21895,7 +21895,7 @@ mod tests {
     /// part faded outside the active component, drawn both ways. Without order-independent
     /// transparency they stay on the CPU (the sorted fallback needs their triangles). Skipped
     /// without a GPU adapter.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn faded_and_see_through_bodies_are_drawn_from_their_plans_with_oit() {
         let mut s = solidcraft_engine_app::session();
@@ -22059,7 +22059,7 @@ mod tests {
     /// same face, which fought the model at equal depth and shimmered in wedges. Every face of a
     /// box with a pocket and a round boss, hovered, changes the same pixels as on the CPU path (where model and
     /// highlight share the reference mesh). Skipped without a GPU adapter.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_hovered_face_lights_whole_over_a_body_drawn_from_its_plan() {
         let mut s = solidcraft_engine_app::session();
@@ -22142,7 +22142,7 @@ mod tests {
 
     /// Saves a failing pixel test's pictures (straight RGBA, `size` × `size`) as PNGs in a folder
     /// of their own under the temporary folder, and says where.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn keep_failed_pictures(name: &str, pictures: &[(&str, &Vec<u8>)], size: u32) -> String {
         let dir = std::env::temp_dir().join(format!("solidcraft-{name}-{}", std::process::id()));
         let saved = std::fs::create_dir_all(&dir).is_ok()
@@ -22156,7 +22156,7 @@ mod tests {
     /// body copied on the CPU) in a block of its own, kept while the highlight is unchanged. That
     /// block is drawn: the picture is the same as with the feedback merged into the scene's own
     /// triangles. Skipped without a GPU adapter.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn the_highlight_scenes_own_block_is_drawn() {
         let mut s = solidcraft_engine_app::session();
@@ -22206,7 +22206,7 @@ mod tests {
     /// origin, seen from below in orthographic; the XY plane's square z-fought with the bottom
     /// face in stripes). Faces are pushed back by their slope (`FACE_BIAS`), the planes are not.
     /// Skipped without a GPU adapter.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn an_origin_plane_on_a_face_is_tinted_evenly() {
         let mut s = solidcraft_engine_app::session();
@@ -22499,7 +22499,7 @@ mod tests {
     }
 
     /// The view's picture follows a theme change: its background is the window's.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn the_view_picture_follows_the_theme() {
         if !crate::gpu::test_picture_renderer() {
@@ -22630,7 +22630,7 @@ mod tests {
 
     /// The view's picture is cut by the section the viewport shows: an open Section Analysis
     /// dialog's preview, a sketch's Slice.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn the_view_picture_uses_section_preview_and_sketch_slice() {
         fn pixels(h: &mut crate::scenario::Harness, cam: Camera) -> Vec<[u8; 4]> {
@@ -23640,7 +23640,7 @@ mod tests {
     /// 3MF) drawn offscreen at 3600 × 2190 px (divided by `SOLIDCRAFT_BENCH_DIV`) with 4× MSAA
     /// while the camera turns, each frame waited for: the placements' own triangles (`merged`, as
     /// before instancing) and as instances. Prints the median frame time of each.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     #[ignore = "manual: SOLIDCRAFT_BENCH_MESH=part.stl cargo test --release -p solidcraft-ui-egui --lib -- --ignored instanced_scene_gpu_benchmark --nocapture"]
     fn instanced_scene_gpu_benchmark() {
@@ -24765,7 +24765,7 @@ mod tests {
 
     /// A part drawn as instances looks the same as its placements' own triangles drawn one by
     /// one. Skipped without a GPU adapter.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn instances_draw_like_their_placements_own_triangles() {
         for part in PARTS {
@@ -24776,7 +24776,7 @@ mod tests {
     }
 
     /// `false` without a GPU adapter.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn placed_three_times_draws_like_its_own_triangles(part: (&str, &str)) -> bool {
         let mut app = three_placed_parts(part);
         app.fit_view();
@@ -27089,7 +27089,7 @@ mod tests {
 
     /// A whole hovered body in Wireframe, its faces evaluated from its plan on the GPU, looks
     /// like the copy of its triangles it replaces. Skipped without a GPU adapter.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn wireframe_whole_body_highlights_look_as_their_copies_did() {
         const SIZE: u32 = 256;
@@ -27141,7 +27141,7 @@ mod tests {
     /// A whole faded or see-through body lit from the model's own vertices, recoloured in the
     /// highlight's palette, looks exactly as the copy of its triangles it replaces did: hovered,
     /// and selected. Skipped without a GPU adapter.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn faded_and_see_through_bodies_light_as_their_copies_did() {
         const SIZE: u32 = 128;
@@ -27305,7 +27305,7 @@ mod tests {
     /// the same lines in the same colours and widths. Only where two lines cross can a pixel
     /// differ (every halo is now drawn before every line, where the copy drew each edge's halo
     /// and line in turn). Skipped without a GPU adapter.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn whole_body_hover_edges_look_as_their_copies_did() {
         const SIZE: u32 = 192;
@@ -29910,7 +29910,7 @@ mod tests {
     /// pixels wide cover 85 % of the wall at a pixel apart; faded in proportion from 4 pixels they
     /// cover 0.85 / 4 = 21 % at any distance, less where the thread itself is under 10 pixels wide,
     /// and nothing at 2, where the scene leaves them out.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_cosmetic_thread_fades_with_its_size_on_the_screen() {
         const SIZE: u32 = 256;
@@ -30604,7 +30604,7 @@ mod tests {
     /// Draft Analysis on the GPU takes its colours from the tokens: the sample design through the
     /// viewport's real pipeline, offscreen (skipped without a GPU). In Off the faces that pass are
     /// green; in Protan they are the red-green table's blue, and the negative faces are striped.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn draft_analysis_on_the_gpu_draws_the_modes_colours_and_stripes() {
         use solidcraft_theme::ColorVision;
@@ -30665,7 +30665,7 @@ mod tests {
 
     /// The view's picture draws in the colour vision mode: a fixed sketch line in the light theme
     /// takes Deutan's value, and Off's is gone.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn the_view_picture_draws_in_the_colour_vision_mode() {
         use solidcraft_theme::ColorVision;
@@ -30713,7 +30713,7 @@ mod tests {
 
     /// The mode is on from the next frame (theme, widgets, caches, `ui.render`), and Cancel puts
     /// it back.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn colour_vision_mode_reaches_the_frame_and_the_view_caches() {
         use solidcraft_theme::ColorVision;
@@ -31640,7 +31640,7 @@ mod grid_plane_tests {
     /// much fainter there where the fade has thinned it, and the same in the middle of the view,
     /// where the fade leaves the grid alone. Where the picture's far plane cuts the ground, the
     /// faded grid is already gone: it fades out instead of ending in a cut.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn the_grid_fades_out_in_the_picture_instead_of_ending_in_a_cut() {
         const SIZE: u32 = 512;

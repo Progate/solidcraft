@@ -97,12 +97,12 @@ impl SurfaceState {
 /// A hidden window may never paint that frame, so its screenshot would never arrive.
 ///
 /// Not on wasm: there is no thread there, and the browser runs the callbacks by itself.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct ReadbackWaiter {
     submissions: std::sync::mpsc::Sender<wgpu::SubmissionIndex>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl ReadbackWaiter {
     fn new(device: wgpu::Device) -> std::io::Result<Self> {
         let (submissions, rx) = std::sync::mpsc::channel::<wgpu::SubmissionIndex>();
@@ -119,7 +119,7 @@ impl ReadbackWaiter {
 }
 
 /// Blocks until the GPU is done with `submission`, and runs its readback callbacks.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn wait_for_readback(device: &wgpu::Device, submission: wgpu::SubmissionIndex) {
     profiling::function_scope!();
     if let Err(err) = device.poll(wgpu::PollType::Wait {
@@ -143,7 +143,7 @@ pub struct Painter {
     screen_capture_state: Option<CaptureState>,
 
     /// Started on the first screenshot.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     readback_waiter: Option<ReadbackWaiter>,
 
     instance: wgpu::Instance,
@@ -157,7 +157,7 @@ pub struct Painter {
 
 // Compile-time check that `Painter` is `Send + Sync`.
 // The Windows-only `TopmostVisual` can easily break this, so check it on Windows too.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const _: () = {
     const fn assert_send_sync<T: Send + Sync>() {}
     assert_send_sync::<Painter>();
@@ -190,7 +190,7 @@ impl Painter {
             options,
             support_transparent_backbuffer,
             screen_capture_state: None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             readback_waiter: None,
 
             instance,
@@ -1103,7 +1103,7 @@ impl Painter {
         }
 
         cfg_select! {
-            not(target_arch = "wasm32") => {
+            not(all(target_arch = "wasm32", target_os = "unknown")) => {
                 if reads_back_capture {
                     if self.readback_waiter.is_none() {
                         match ReadbackWaiter::new(render_state.device.clone()) {

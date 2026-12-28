@@ -625,7 +625,7 @@ fn an_opacity_class_change_keeps_vertices_and_rewrites_only_the_runs() {
 
 /// On the GPU, a colour edit writes palette rows and no geometry, also while the body is
 /// see-through (the sorted glass stream of the no-OIT path is kept).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn appearance_edits_upload_palette_rows_only() {
     const SIZE: u32 = 64;
@@ -677,7 +677,7 @@ fn appearance_edits_upload_palette_rows_only() {
 /// it (a design being opened adds parts at every scene); and the same parts again upload none,
 /// nor a highlight lighting a placement's edges. Every placement is drawn each time. Skipped
 /// without a GPU adapter.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_placed_parts_triangles_and_edges_are_uploaded_once_and_a_part_added_alone_after() {
     const SIZE: u32 = 64;
@@ -761,7 +761,7 @@ fn a_placed_parts_triangles_and_edges_are_uploaded_once_and_a_part_added_alone_a
 /// A body out of the view is left out of its block's draws: two boxes far apart, drawn with
 /// both in view and then with the camera on one of them, draw half the triangles. Skipped
 /// without a GPU adapter.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn bodies_out_of_the_view_are_not_drawn() {
     const SIZE: u32 = 64;
@@ -1774,7 +1774,7 @@ fn rectangle_hover_distinguishes_an_external_sketch_without_projecting_it() {
 }
 /// Review captures use the real viewport renderer in a complete egui window, without creating
 /// a desktop window. The ordinary regression tests above require no GPU.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn evidence_inactive_sketch_and_rectangle_reference_feedback() {
     let Some(dir) = std::env::var_os("SOLIDCRAFT_SCENARIO_SHOTS").map(std::path::PathBuf::from) else { return };

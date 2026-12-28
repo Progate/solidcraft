@@ -25,7 +25,7 @@
 
 use crate::i18n::LocaleNames as _;
 use crate::ui_kit::{Container, Surface};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use solidcraft_engine::geom::prelude::*;
 use std::collections::VecDeque;
 use std::sync::{
@@ -311,7 +311,7 @@ impl Request {
     }
 }
 
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 struct SheetBatch {
     drawing: u64,
     format: &'static str,
@@ -456,14 +456,14 @@ pub(crate) const STAGED_FRAME_MS: f64 = 30.0;
 /// no queue for an insert that waits, so a board picked in another design is refused there, and
 /// the window says so, instead of the board landing somewhere the person did not pick (#26309).
 /// The desktop queues the insert and lands it in its own tab, so it asks this nowhere.
-#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code, reason = "the browser's rule, used there and tested here"))]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), allow(dead_code, reason = "the browser's rule, used there and tested here"))]
 fn board_tab_gone(asked: Option<u64>, active: u64) -> bool {
     asked.is_some_and(|tab| tab != active)
 }
 
 /// Files read in stages: STEP to insert or open (not IGES, FreeCAD or Rhino, which are first
 /// restated as STEP), by the reader the request names, and designs to open (#10198).
-#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), allow(dead_code))]
 fn staged_kind(request: &Request) -> bool {
     let p = &request.path;
     let step = matches!(request.kind, Kind::Insert | Kind::Open)
@@ -1031,7 +1031,7 @@ pub fn begin_request(app: &mut SolveApp, mut request: Request) -> Result<(), Str
         }
         step_folder_option(app, &request.path, &mut request.options);
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         if request.choose_configuration {
             request.choose_configuration = false;
@@ -1148,7 +1148,7 @@ pub fn begin_request(app: &mut SolveApp, mut request: Request) -> Result<(), Str
         request.answer(r);
         Ok(())
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         if request.kind == Kind::ChangeConfiguration {
             // Like Insert Design, only read the source file, even if another app has it open.
@@ -1192,9 +1192,9 @@ pub(crate) fn export_command(app: &mut SolveApp, path: &str, command: &'static s
     // The session the copy is taken from, as `run` has it before a command.
     crate::plugins::sync_policy(app);
     crate::dialogs_library::sync(&mut app.session, &app.preferences);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let _ = queue(app, request);
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = begin_request(app, request);
 }
 
@@ -1243,7 +1243,7 @@ fn export_landed(app: &mut SolveApp, request: &Request, said: Vec<String>, r: Re
 }
 
 /// Queue a file operation and start it when nothing runs (the desktop app).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn queue(app: &mut SolveApp, mut request: Request) -> Result<(), String> {
     // One for a given saved design (`design`) is dropped when that design isn't shown; the
     // others wait for their tab.
@@ -1363,7 +1363,7 @@ fn reuse_open(app: &mut SolveApp, request: &Request) -> Option<Result<(), String
 /// Run control-channel file operations and sheet exports off the window thread.
 /// Other requests come back to be handled now.
 pub fn control(app: &mut SolveApp, req: crate::control::ControlRequest) -> Option<crate::control::ControlRequest> {
-    if cfg!(target_arch = "wasm32") || !matches!(req.method.as_str(), "engine.execute" | "command") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) || !matches!(req.method.as_str(), "engine.execute" | "command") {
         return Some(req);
     }
     // In any spelling the engine takes: another would run on the window thread.
@@ -1559,7 +1559,7 @@ fn cancel_ticket_cancelled(app: &mut SolveApp) {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn start(app: &mut SolveApp) {
     if app.file_load.running.is_some() || app.file_picker_busy() {
         return;
@@ -1840,7 +1840,7 @@ fn answer_orphaned(app: &mut SolveApp) {
 }
 
 /// Start the next queued STEP file as a [`Staged`] import (see [`step_staged`]).
-#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), allow(dead_code))]
 fn start_staged(app: &mut SolveApp) {
     if app.file_load.running.is_some() || app.file_picker_busy() {
         return;
@@ -2124,7 +2124,7 @@ fn step_opening(
 /// A small picture of the bodies built so far (their display meshes, made here and kept for
 /// the finished model), or `None` when there is nothing to show yet, too much to draw, or the
 /// load ended meanwhile (`stop`).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn partial_picture(world: &solidcraft_engine::doc::ModelState, stop: &dyn Fn() -> bool) -> Option<crate::ui_kit::PreviewImage> {
     use solidcraft_viewport::{Rgb, SceneMesh};
     let mut meshes = Vec::new();
@@ -2143,7 +2143,7 @@ fn partial_picture(world: &solidcraft_engine::doc::ModelState, stop: &dyn Fn() -
     preview_image(meshes, |scene, camera| !stop() && preview_work_fits(scene, camera))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn saved_picture(preview: solidcraft_engine::io::DesignPreview) -> Option<crate::ui_kit::PreviewImage> {
     use cad_values::Vec3;
     use solidcraft_engine::geom::Mesh;
@@ -2178,7 +2178,7 @@ fn saved_picture(preview: solidcraft_engine::io::DesignPreview) -> Option<crate:
 
 /// The loading preview's picture, drawn as every file preview is
 /// ([`solidcraft_engine::thumbnail`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn preview_image(
     meshes: Vec<solidcraft_viewport::SceneMesh>,
     fits: impl FnOnce(&solidcraft_viewport::Scene, &solidcraft_viewport::Camera) -> bool,
@@ -2189,7 +2189,7 @@ fn preview_image(
 /// Bound drawing work as well as file size: repeated full-screen triangles (a hostile file) must
 /// not monopolize the file worker or a software GPU. Counts each triangle's pixel box at twice the
 /// picture's size.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn preview_work_fits(scene: &solidcraft_viewport::Scene, camera: &solidcraft_viewport::Camera) -> bool {
     let mut pixels = 0.0;
     let projection = camera.view_proj(640.0 / 400.0, scene.radius.max(1.0));
@@ -2229,7 +2229,7 @@ fn preview_work_fits(scene: &solidcraft_viewport::Scene, camera: &solidcraft_vie
     true
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn compute(
     mut session: Session,
     command: &str,
@@ -2263,7 +2263,7 @@ fn compute(
     Ok(Made { session: session.finish_background_work(), result, thumbnail: thumbnail && !export, configurations: None })
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn compute_file(
     session: &mut Session,
     command: &str,
@@ -2314,7 +2314,7 @@ fn compute_file(
 }
 
 /// Each sheet uses the existing command on one snapshot. Cancel and errors stop the series.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn compute_sheet_batch(
     mut session: Session,
     batch: &SheetBatch,
@@ -2515,9 +2515,9 @@ pub fn tick(app: &mut SolveApp, ctx: &egui::Context) {
             Land::Wait => {}
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     start(app);
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     start_staged(app);
     update_running_summary(&app.file_load);
     run_after_rebuild(app);
@@ -3710,7 +3710,7 @@ mod tests {
         ));
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn file_first_import_carries_the_chosen_folder_outside_its_json_options() {
         for file_first in [false, true] {
@@ -3852,7 +3852,7 @@ mod tests {
         });
     }
 
-    #[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+    #[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
     fn settings_import(h: &mut crate::scenario::Harness) -> (Request, Made) {
         let folder = h.dir.join("plugins/sample");
         std::fs::create_dir_all(&folder).unwrap();
@@ -3880,7 +3880,7 @@ mod tests {
         (request, made)
     }
 
-    #[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+    #[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
     #[test]
     fn importer_settings_wait_for_final_open_acceptance_and_conflicts_keep_the_live_design() {
         for outcome in ["cancel", "conflict", "accept", "behind"] {
@@ -4708,7 +4708,7 @@ M30
     /// next Insert SVG shows it again. An SVG dropped with another file goes in as drawn, as
     /// before: two placements at once would replace each other.
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn a_dropped_svg_is_placed_as_insert_svg_or_file_open_places_it() {
         use crate::dialogs::Kind;
         use crate::dialogs_insert_drawing::{Align, Destination, Place};
@@ -4841,7 +4841,7 @@ M30
     /// The Canvas tool holds one picture, so a drop of several names the ones it does not place
     /// instead of leaving them out without a word.
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn a_drop_of_several_pictures_names_the_ones_not_placed() {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
@@ -4866,7 +4866,7 @@ M30
     /// again, here as a placement of its own, as it does once its read is cancelled. A feature
     /// editor still opening keeps the drop's direct import (#34522).
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn a_drop_is_refused_while_a_dropped_svg_is_placed() {
         use crate::dialogs::Kind;
         use crate::dialogs_insert_drawing::Destination;
@@ -5053,7 +5053,7 @@ M30
         assert_eq!(clock(3723), "1:02:03");
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn sheet_batch_fixture(folder: &std::path::Path, format: &'static str) -> (Session, SheetBatch) {
         let mut session = Session::default();
         session.execute("solid.box", &json!({"length": 40, "width": 20, "height": 3})).unwrap();
@@ -5077,7 +5077,7 @@ M30
     }
 
     /// Independent check command gives the findings for every sheet, including the unselected one.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn batch_outside_findings(session: &mut Session, batch: &SheetBatch) -> std::collections::BTreeMap<u64, Vec<Value>> {
         for (sheet, _) in &batch.files {
             let view = session
@@ -5102,7 +5102,7 @@ M30
             .collect()
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn assert_batch_replies(reply: &Value, batch: &SheetBatch, expected: &std::collections::BTreeMap<u64, Vec<Value>>) {
         let exports = reply["exports"].as_array().unwrap();
         assert_eq!(exports.len(), batch.files.len());
@@ -5124,7 +5124,7 @@ M30
     }
 
     /// Exercise the real response and status landing without starting another worker.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn land_batch_for_test(h: &mut crate::scenario::Harness, batch: &SheetBatch, job: Job, progress: Arc<Progress>) -> Value {
         let mut request =
             Request::sheet_batch(&h.dir.to_string_lossy(), batch.drawing, batch.format, batch.files.clone(), batch.stamp, batch.lines.clone());
@@ -5153,7 +5153,7 @@ M30
         response.try_recv().unwrap()
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn selected_sheet_pngs_keep_their_own_resolutions_and_preflight_file_conflicts() {
         let mut h = crate::scenario::Harness::new();
@@ -5186,7 +5186,7 @@ M30
         assert!(!h.dir.join("1.png").exists());
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_selected_sheet_batch_keeps_completed_files_when_a_later_export_fails_or_is_cancelled() {
         for cancel in [false, true] {
@@ -5618,7 +5618,7 @@ M30
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn provisional_picture_renders_without_adopting_cached_meshes() {
         if !crate::gpu::test_picture_renderer() {
@@ -5640,7 +5640,7 @@ M30
         assert!(picture.pixels().iter().any(|p| u16::from(p.r()) > u16::from(p.g()) * 2));
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn repeated_large_preview_triangles_are_a_cache_miss_before_drawing() {
         let preview = solidcraft_engine::io::DesignPreview {

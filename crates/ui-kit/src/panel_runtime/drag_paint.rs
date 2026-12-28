@@ -139,7 +139,7 @@ impl DragPaint {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// A copy of a panel's body paint from this pass, for the desktop window a
 /// drag would open it in. Like the in-app preview, it runs no second body.
 pub struct WindowCard {
@@ -147,7 +147,7 @@ pub struct WindowCard {
     shapes: Vec<ClippedShape>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl WindowCard {
     /// `body` is the part of the card below its header.
     pub(super) fn copy(ctx: &Context, card: &CardPaint, body: Rect) -> Self {

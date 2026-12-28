@@ -3,9 +3,9 @@
 
 use solidcraft_engine::forms_prototype::BrowserTransform;
 use solidcraft_engine::forms_prototype::validation::BrowserCheck;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 use solidcraft_ui_egui::forms_prototype::BrowserPreview;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 use solidcraft_ui_egui::preview::BrowserGearPreview;
 
 pub mod mesh_wire;
@@ -59,15 +59,15 @@ impl Kind {
             Self::Check | Self::Checked => BrowserCheck::MAX_PAYLOAD,
             Self::Transform => BrowserTransform::MAX_REQUEST,
             Self::Transformed => BrowserTransform::MAX_REPLY,
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             Self::Preview => BrowserPreview::MAX_REQUEST,
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             Self::Previewed => BrowserPreview::MAX_REPLY,
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             Self::Gear => BrowserGearPreview::MAX_REQUEST,
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             Self::GearPreviewed => BrowserGearPreview::MAX_REPLY,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Self::Preview | Self::Previewed | Self::Gear | Self::GearPreviewed => BrowserCheck::MAX_PAYLOAD,
         }
     }
@@ -112,7 +112,7 @@ pub fn read(bytes: &[u8]) -> Result<(Kind, u64, &[u8]), &'static str> {
     Ok((kind, id, payload))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn frame_bytes(value: wasm_bindgen::JsValue) -> Result<Vec<u8>, &'static str> {
     use wasm_bindgen::JsCast;
     let bytes: js_sys::Uint8Array = value.dyn_into().map_err(|_| "Form CAD worker frame must be bytes")?;

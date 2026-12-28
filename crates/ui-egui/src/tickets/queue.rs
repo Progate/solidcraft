@@ -8,11 +8,11 @@ use super::payload::Outgoing;
 
 /// The queue folder: `<data folder>/report-queue`; None where there is no disk (the browser).
 pub fn default_dir() -> Option<PathBuf> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         None
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         solidcraft_engine::recovery::data_dir().map(|d| d.join("report-queue"))
     }

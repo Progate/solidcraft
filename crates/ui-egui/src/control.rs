@@ -1139,7 +1139,7 @@ fn save_off_thread(app: &SolveApp, req: &ControlRequest) -> Option<&'static str>
 
 /// Whether the desktop writes an agent's save on the `save` worker ([`save_off_thread`]).
 fn agent_saves_off_thread(app: &SolveApp) -> bool {
-    !cfg!(target_arch = "wasm32") && app.services.persist_design.is_none() && app.apply_off_thread.is_some() && app.preferences.agent_off_thread
+    !cfg!(all(target_arch = "wasm32", target_os = "unknown")) && app.services.persist_design.is_none() && app.apply_off_thread.is_some() && app.preferences.agent_off_thread
 }
 
 /// Whether a save would not go straight to writing in [`SolveApp::run`]: it waits, or is refused.
@@ -3130,7 +3130,7 @@ fn execute_background(
         return Ok(commands);
     }
     if id.eq_ignore_ascii_case("plugin.run") || solidcraft_engine::plugin::resolve_call(session, id, &params).map_err(|e| e.to_string())?.is_some() {
-        let key = if cfg!(target_arch = "wasm32") { "ui.plugins_desktop" } else { "ui.plugin_standalone" };
+        let key = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { "ui.plugins_desktop" } else { "ui.plugin_standalone" };
         return Err(solidcraft_ui_text::Locale::for_language(&bg.preferences.language).text(key).into());
     }
     if matches!(id, "file.save" | "file.save_as") && bg.persist_design_present {
@@ -7180,7 +7180,7 @@ pub(crate) mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn control_finish_edit_from_a_long_empty_part_still_fits_the_returned_assembly() {
         for id in ["component.finish_edit", "COMPONENT.FINISH_EDIT"] {
@@ -7566,7 +7566,7 @@ pub(crate) mod tests {
 
         // Queued `file_load` TOCTOU (#26031): a confined `drawing.export` queued while A's tab is
         // active is refused in `file_load::start` if the active design moves under `dirB` before start.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             assert_eq!(
                 call_as(&mut app, &dir_a, "engine.execute", json!({"command": "document.activate", "params": {"document_id": id_a}}))["ok"],

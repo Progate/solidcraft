@@ -234,28 +234,28 @@ const READ_ON_A_COPY: &[&str] = &[
 
 /// Exports and readings computing at once on copies; more wait held until one ends.
 pub(crate) const MAX_ANSWERING: usize = 4;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_FORM_VALIDATION_WAITING: usize = 256;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const FORM_VALIDATION: &str = "form.prototype.validate";
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn is_form_validation(req: &ControlRequest) -> bool {
     matches!(req.method.as_str(), "engine.execute" | "command")
         && req.params.get("command").or_else(|| req.params.get("id")).and_then(Value::as_str).and_then(spec_id) == Some(FORM_VALIDATION)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 type FormInput = solidcraft_engine::forms_prototype::validation::Input;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 type FormStamp = solidcraft_engine::forms_prototype::validation::Stamp;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 type AnswerTask = Box<dyn FnOnce() -> Option<Value> + Send>;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 type AnswerChannel = Option<Receiver<Option<Value>>>;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 enum FormValidationSource {
     /// None pins the absence of a Form at receipt, rather than targeting a later one.
     Ready(Option<Arc<FormInput>>),
@@ -264,7 +264,7 @@ enum FormValidationSource {
 
 /// Read requests waiting for their producer snapshot or a bounded answer slot.
 /// A ready input stays pinned even if the live document changes afterwards.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) struct FormValidationRequest {
     req: ControlRequest,
     params: Value,
@@ -274,7 +274,7 @@ pub(crate) struct FormValidationRequest {
     source: FormValidationSource,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn validation_reply(result: solidcraft_engine::Result<Value>, echo: Option<solidcraft_engine::schema::ParamCheck>) -> Value {
     let mut reply = match result {
         Ok(value) => json!({"ok":true,"result":value}),
@@ -286,7 +286,7 @@ fn validation_reply(result: solidcraft_engine::Result<Value>, echo: Option<solid
     reply
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn validation_failed(req: &ControlRequest, echo: Option<solidcraft_engine::schema::ParamCheck>, message: impl Into<String>) {
     if req.refuse_cancelled_chat() {
         return;
@@ -299,7 +299,7 @@ fn validation_failed(req: &ControlRequest, echo: Option<solidcraft_engine::schem
     let _ = req.reply.send(reply);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn refuse_cancelled_validation(req: &ControlRequest) -> bool {
     if req.refuse_cancelled_chat() {
         return true;
@@ -311,7 +311,7 @@ fn refuse_cancelled_validation(req: &ControlRequest) -> bool {
     false
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn compute_validation(
     params: &Value,
     level: solidcraft_engine::schema::ParamCheck,
@@ -686,7 +686,7 @@ enum Work {
     /// Run on a copy; the reply comes from there.
     Answer { inspection: Option<(u64, usize)>, writes_file: bool },
     /// Read an immutable Form input. A cancelled read keeps its slot until the worker drains.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     FormValidation { replied: bool },
     /// `component.break_link` executes whole on a worker with the design's `path` and folder scope,
     /// then lands via `accept_commands` once checked against the live session (#35347).
@@ -1132,7 +1132,7 @@ fn start_break_link_worker(
 }
 
 impl SolveApp {
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     pub(crate) fn hold_form_answer_for_test(
         &mut self,
         turn: Option<Arc<std::sync::atomic::AtomicBool>>,
@@ -1152,7 +1152,7 @@ impl SolveApp {
         (tx, reply)
     }
 
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     pub(crate) fn finish_control_answers_for_test(&mut self) -> Result<(), std::sync::mpsc::RecvError> {
         for job in std::mem::take(&mut self.control_answering) {
             let reply = job.done.recv()?;
@@ -1163,7 +1163,7 @@ impl SolveApp {
 
     /// Wait for the worker of the agent's request computing off the window thread, so the next
     /// [`SolveApp::poll_control_jobs`] finds it done, as a frame after it would.
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     pub(crate) fn wait_control_job_for_test(&mut self) {
         if let Some(job) = self.control_job.as_mut() {
             let (tx, done) = std::sync::mpsc::channel();
@@ -1174,12 +1174,12 @@ impl SolveApp {
         }
     }
 
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     pub(crate) fn advance_form_validation_for_test(&mut self, stamp: Option<&FormStamp>, input: Option<&Arc<FormInput>>, error: Option<&str>) {
         self.poll_form_validation_prepared(stamp, input, error);
     }
 
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     pub(crate) fn fail_form_validation_spawn_for_test(&mut self) -> Result<Option<solidcraft_engine::io::vfs::PathScope>, &'static str> {
         let request = self.control_form_validation.pop_front().ok_or("no Form CAD read is awaiting a worker")?;
         let mut forwarded = None;
@@ -1190,7 +1190,7 @@ impl SolveApp {
         Ok(forwarded)
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn queue_form_validation(&mut self, req: ControlRequest) {
         if req.refuse_cancelled_chat() {
             return;
@@ -1245,13 +1245,13 @@ impl SolveApp {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn start_form_validation(&mut self, request: FormValidationRequest) {
         let progress = progress_of(&request.req.ticket);
         self.start_form_validation_with(request, |scope, work| spawn(scope, progress, work));
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn start_form_validation_with(
         &mut self,
         request: FormValidationRequest,
@@ -1279,7 +1279,7 @@ impl SolveApp {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn poll_form_validation(&mut self, ctx: &egui::Context) {
         if self.control_form_validation.is_empty() {
             return;
@@ -1293,7 +1293,7 @@ impl SolveApp {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn poll_form_validation_prepared(&mut self, current: Option<&FormStamp>, input: Option<&Arc<FormInput>>, error: Option<&str>) {
         let count = self.control_form_validation.len();
         for _ in 0..count {
@@ -1901,7 +1901,7 @@ impl SolveApp {
             JobTarget::App => self.control_answering.len(),
             JobTarget::Chat => self.chat_jobs.answering.len(),
         };
-        if cfg!(not(target_arch = "wasm32"))
+        if cfg!(not(all(target_arch = "wasm32", target_os = "unknown")))
             && matches!(req.method.as_str(), "engine.execute" | "command")
             && let Some((command, params)) = executed(&req.params)
             && command.eq_ignore_ascii_case("plugin.run")
@@ -1981,7 +1981,7 @@ impl SolveApp {
             }
             return None;
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if self.apply_off_thread.is_some() && is_form_validation(&req) {
             // No session/editor copy, wait-on-worker, or synchronous saturation
             // fallback. A ready producer Arc is pinned at request receipt.
@@ -2022,7 +2022,7 @@ impl SolveApp {
         }
         // A model render (`ui.render`): drawn beside the window from a copy, preference or not, as
         // a reading is. Building its scene and drawing it took the window seconds on a large design.
-        if cfg!(not(target_arch = "wasm32"))
+        if cfg!(not(all(target_arch = "wasm32", target_os = "unknown")))
             && answering_len < MAX_ANSWERING
             && let Some(render) = crate::control::ui_render_beside(self, &req)
         {
@@ -2079,7 +2079,7 @@ impl SolveApp {
         }
         // `component.break_link`: runs whole on a worker with `session.path` preserved so relative
         // linked `.sc` files resolve properly and `bring_history` never freezes the window (#35347).
-        if cfg!(not(target_arch = "wasm32"))
+        if cfg!(not(all(target_arch = "wasm32", target_os = "unknown")))
             && self.saving.is_none()
             && !crate::edit_in_place::saving_finish_host(self)
             && !self.session.provisional
@@ -2285,7 +2285,7 @@ impl SolveApp {
             if i >= list.len() {
                 break;
             }
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             if let Some(job) = list.get_mut(i)
                 && let Work::FormValidation { replied } = &mut job.work
             {
@@ -2329,7 +2329,7 @@ impl SolveApp {
     }
 
     fn poll_foreground_job(&mut self, ctx: &egui::Context, target: JobTarget) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if matches!(target, JobTarget::App) {
             self.poll_form_validation(ctx);
         }
@@ -3301,7 +3301,7 @@ fn answered_on(
     // What the copy evaluated to answer is done with: its bodies let go of their kernel
     // forms now, not at this session's next command (#19629).
     session.release_left();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if matches!(job.work, Work::FormValidation { replied: true }) {
         return;
     }
@@ -3480,7 +3480,7 @@ pub(crate) fn background_checks_hold(
     if answered_on_a_copy_now(session, answering, req, agent_off_thread) {
         return false;
     }
-    if *waiting || cfg!(target_arch = "wasm32") {
+    if *waiting || cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         session.settle_feature_checks(false);
     } else {
         let deadline = std::time::Instant::now() + crate::dialogs::APPLY_AT_ONCE;
@@ -3502,7 +3502,7 @@ pub(crate) fn background_checks_hold(
 pub(crate) fn answered_on_a_copy_now(session: &solidcraft_engine::Session, answering: usize, req: &ControlRequest, agent_off_thread: bool) -> bool {
     // A plugin's own command (`acme.gear`) is a plugin run too: the queue makes it one
     // (`plugins::normalize_request`) only once it takes the request.
-    let plugin_run = cfg!(not(target_arch = "wasm32")) && matches!(req.method.as_str(), "engine.execute" | "command") && {
+    let plugin_run = cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) && matches!(req.method.as_str(), "engine.execute" | "command") && {
         let mut params = req.params.clone();
         crate::plugins::normalize_request(session, &req.method, &mut params).is_ok()
             && executed(&params).is_some_and(|(command, _)| command.eq_ignore_ascii_case("plugin.run"))
@@ -3525,7 +3525,7 @@ fn offload_background_chat_control(
     // A plugin reads them on a copy of the session.
     crate::library_picks::sync(&mut slot.session, bg.preferences);
     crate::library_places::give(&mut slot.session, bg.library_places);
-    if cfg!(not(target_arch = "wasm32"))
+    if cfg!(not(all(target_arch = "wasm32", target_os = "unknown")))
         && matches!(req.method.as_str(), "engine.execute" | "command")
         && let Some((command, params)) = executed(&req.params)
         && command.eq_ignore_ascii_case("plugin.run")
@@ -3618,7 +3618,7 @@ fn offload_background_chat_control(
         return None;
     }
     // A model render: drawn beside the window from a copy, as on the active design.
-    if cfg!(not(target_arch = "wasm32"))
+    if cfg!(not(all(target_arch = "wasm32", target_os = "unknown")))
         && slot.jobs.chat_jobs.answering.len() < MAX_ANSWERING
         && let Some(render) = crate::control::ui_render_beside_tab(slot, bg, &req)
     {
@@ -3664,7 +3664,7 @@ fn offload_background_chat_control(
     if is_read_only_request(&req) {
         return Some(req);
     }
-    if cfg!(not(target_arch = "wasm32"))
+    if cfg!(not(all(target_arch = "wasm32", target_os = "unknown")))
         && !slot.session.provisional
         && let Some(params) = break_link_request(&req)
     {
@@ -4409,7 +4409,7 @@ mod tests {
         crate::plugins::normalize_request(&s, &gear.method, &mut normalized).unwrap();
         assert_eq!(normalized["command"], "plugin.run", "{normalized}");
         let mut waiting = false;
-        if cfg!(not(target_arch = "wasm32")) {
+        if cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) {
             assert!(!background_checks_hold(&mut s, &mut waiting, 0, &gear, on, false), "the plugin's command does not wait");
             assert!(!waiting);
         }
@@ -5327,7 +5327,7 @@ mod tests {
 
     /// Build a saved assembly under `dir/asm/main.sc` that links `dir/parts/block.sc` via a
     /// relative path, returning `(asm_path, linked_component_id)`.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn save_relative_linked_assembly(dir: &std::path::Path) -> (std::path::PathBuf, u64) {
         let parts_dir = dir.join("parts");
         let asm_dir = dir.join("asm");
@@ -5364,7 +5364,7 @@ mod tests {
     /// with `session.path` preserved, lands via `accept_commands` with zero feature recomputation on
     /// the window thread, preserves geometry, imported history, dirty state and undo, and matches a
     /// synchronous window run.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn break_link_runs_off_thread_with_relative_link_and_matches_window_run() {
         let mut h = crate::scenario::Harness::new();
@@ -5441,7 +5441,7 @@ mod tests {
     /// #35347: `component.break_link` targeting a background tab runs on a worker without switching
     /// tabs or blocking the foreground window, resolves its relative link against that tab's path,
     /// and preserves undo and history on the background tab.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn break_link_runs_off_thread_on_background_tab_with_relative_link() {
         let mut h = crate::scenario::Harness::new();
@@ -5502,7 +5502,7 @@ mod tests {
     /// #35347: a concurrent user edit while `Work::BreakLink` computes on the worker must never be
     /// overwritten; the stale worker result is discarded and retried against the updated session so
     /// both edits and their undo steps remain intact.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn break_link_concurrent_edit_retries_without_corrupting_session() {
         let mut h = crate::scenario::Harness::new();

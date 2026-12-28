@@ -819,7 +819,7 @@ pub(crate) fn file_rows(app: &SolveApp) -> Vec<crate::ui_kit::Item> {
     rows.push(row("save_all", tr!(app, "cmd.file.save_all"), &key("file.save_all"), "save", shown));
     rows.push(row("revert", tr!(app, "ui.revert_to_saved"), "", "open", shown && app.session.path.is_some()));
     // Package writes a new file on disk; the browser build has no folder to write it in.
-    if !cfg!(target_arch = "wasm32") {
+    if !cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         rows.push(row("package", &format!("{}…", tr!(app, "cmd.file.package")), "", "save", shown));
     }
     if app.services.download_design.is_some() {
@@ -920,7 +920,7 @@ pub(crate) fn file_rows(app: &SolveApp) -> Vec<crate::ui_kit::Item> {
         row("shortcuts", &format!("{}…", tr!(app, "ui.keyboard_shortcuts")), "", "list", true),
         row("ui.appBarCustomize", app.tr_by_id("cmd.ui.appBarCustomize"), "", "settings", true),
     ];
-    if !cfg!(target_arch = "wasm32") {
+    if !cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         settings.push(row("plugins.preferences", &format!("{}…", tr!(app, "ui.plugins")), "", "prefs_plugins", true));
     }
     rows.push(sub("file.menu.settings", tr!(app, "file_menu.settings"), "settings", settings));
@@ -4853,7 +4853,7 @@ mod header_report_tests {
 
     /// The plane is the XY (Top) plane: origin at zero, sketch x = +X, sketch y = +Y. Read field by
     /// field, so the app's tests name no kernel type (kernel-layer.md §3).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     macro_rules! on_top_plane {
         ($plane:expr) => {{
             let p = $plane;
@@ -4862,7 +4862,7 @@ mod header_report_tests {
     }
 
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn file_menu_opens_svg_with_placement_in_a_new_unsaved_design() {
         use crate::dialogs::Kind;
         use crate::dialogs_insert_drawing::Align;
@@ -4942,7 +4942,7 @@ mod header_report_tests {
     }
 
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn svg_open_respects_ask_import_options_preference() {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
@@ -8158,7 +8158,7 @@ mod app_bar_tests {
     use super::*;
 
     /// Plugin entries still appear in the menu after their individual buttons are removed.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn plugin_ribbon_pins_hide_only_buttons_and_keep_new_commands_pinned() {
         let mut h = crate::scenario::Harness::new();

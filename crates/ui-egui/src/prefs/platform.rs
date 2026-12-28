@@ -35,7 +35,7 @@ pub enum Os {
 impl Os {
     /// This build's system.
     pub const fn this() -> Self {
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             Os::Browser
         } else if cfg!(target_os = "windows") {
             Os::Windows
@@ -142,6 +142,6 @@ mod tests {
         if cfg!(target_os = "windows") {
             assert_eq!(os, Os::Windows);
         }
-        assert_eq!(os == Os::Browser, cfg!(target_arch = "wasm32"));
+        assert_eq!(os == Os::Browser, cfg!(all(target_arch = "wasm32", target_os = "unknown")));
     }
 }

@@ -286,7 +286,7 @@ fn thin_sheet_is_certified_separately_and_duplicate_faces_refuse() {
     assert!(certify(&scene(body), &input(DielectricBoundary::ThinSheet)).is_err());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_dielectric_job_uses_existing_host_and_retained_png_lease() {
     use crate::job::{CpuHost, JobId, Phase};

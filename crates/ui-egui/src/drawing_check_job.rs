@@ -106,7 +106,7 @@ fn dropped_worker_runs(app: &mut SolveApp) -> bool {
 /// Start `check`'s worker, or answer it at once.
 fn launch(app: &mut SolveApp, mut check: Checking) {
     check.asked = Asked::of(app);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(wait) = app.apply_off_thread
         && !waits_for_the_window(app)
     {
@@ -144,7 +144,7 @@ fn outcome((_, reply): &Checked) -> Outcome {
 }
 
 /// Whether `app.run` would refuse the check or keep it for later, which it then says itself.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn waits_for_the_window(app: &SolveApp) -> bool {
     app.session.provisional
         || app.session.forms_prototype.is_some()

@@ -5623,9 +5623,9 @@ fn extruded_along(rec: &solidcraft_kernel::api::record::brep::Brep, f: usize, n:
     dir.cross(n).len() <= 1e-9 && pairs.iter().all(|((p, wp), (q, wq))| ((*q - *p) - step).len() <= tol && (wp - wq).abs() <= 1e-12 * wp.max(*wq))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const OUTLINE_HLR_THREADS: usize = 0;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 const OUTLINE_HLR_THREADS: usize = 1;
 
 /// The outline of a solid seen along the sketch normal, from its exact faces and edges: the

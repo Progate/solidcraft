@@ -249,7 +249,7 @@ fn host_keeps_legacy_canvas_cloud_and_attachment_drafts_with_only_visible_footpr
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn host_clears_suppressed_assistant_geometry_without_losing_chat_or_tool_width() {
     let mut h = Harness::new();
@@ -283,7 +283,7 @@ fn host_clears_suppressed_assistant_geometry_without_losing_chat_or_tool_width()
     });
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn host_retains_the_existing_popped_assistant_window_path() {
     // Harness uses egui's embedded native-window fallback; this is not OS-window evidence.

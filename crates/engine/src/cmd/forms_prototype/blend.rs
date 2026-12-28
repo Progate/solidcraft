@@ -182,9 +182,9 @@ pub(super) fn export(s: &mut Session, p: &Value) -> Result<Value> {
         let summaries = summaries(&objects);
         (solidcraft_io::blend::write(&objects).map_err(error)?, summaries, Vec::new())
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     solidcraft_io::write_atomic(std::path::Path::new(&args.path), &bytes, true).map_err(error)?;
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     solidcraft_io::vfs::write(&args.path, &bytes).map_err(error)?;
     serde_json::to_value(params::BlendReply {
         path: args.path,

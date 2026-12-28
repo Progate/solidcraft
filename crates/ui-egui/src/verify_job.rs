@@ -50,7 +50,7 @@ fn start_with(app: &mut SolveApp, after_reuse: bool) -> bool {
         return false;
     };
     let disk = solidcraft_engine::io::design_lock::stamp(&path);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let (tx, rx) = mpsc::channel();
         let checked = path.clone();

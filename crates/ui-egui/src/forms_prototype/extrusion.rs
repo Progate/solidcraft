@@ -25,22 +25,22 @@ struct Pending {
     sequence: u64,
     done: std::sync::mpsc::Receiver<Result<solidcraft_engine::ComputedCommands, String>>,
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) struct WorkerPermit(std::sync::Arc<std::sync::atomic::AtomicBool>);
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl WorkerPermit {
     pub(super) fn acquire(gate: std::sync::Arc<std::sync::atomic::AtomicBool>) -> Option<Self> {
         use std::sync::atomic::Ordering;
         gate.compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire).ok().map(|_| Self(gate))
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Drop for WorkerPermit {
     fn drop(&mut self) {
         self.0.store(false, std::sync::atomic::Ordering::Release);
     }
 }
-#[cfg(all(not(test), not(target_arch = "wasm32")))]
+#[cfg(all(not(test), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(super) fn worker_gate() -> std::sync::Arc<std::sync::atomic::AtomicBool> {
     static GATE: std::sync::OnceLock<std::sync::Arc<std::sync::atomic::AtomicBool>> = std::sync::OnceLock::new();
     GATE.get_or_init(|| std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false))).clone()
@@ -64,7 +64,7 @@ struct Gesture {
 pub(super) struct State {
     gesture: Option<Gesture>,
     timing: Timing,
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     worker_gate: std::sync::Arc<std::sync::atomic::AtomicBool>,
 }
 #[derive(Default)]
@@ -393,7 +393,7 @@ fn dispatch(app: &mut SolveApp, ctx: &egui::Context) {
     if gesture.pending.is_some() || gesture.settled == Some(gesture.sequence) {
         return;
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     if !gesture.released {
         // Browser computations are synchronous until a worker host is available.
         return;
@@ -402,7 +402,7 @@ fn dispatch(app: &mut SolveApp, ctx: &egui::Context) {
     let axis = gesture.axis;
     let mut parameters = gesture.parameters.clone();
     parameters["checkpoint"] = json!(!gesture.accepted);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let permit = {
         #[cfg(test)]
         let gate = app.forms_prototype.extrusion.worker_gate.clone();
@@ -422,7 +422,7 @@ fn dispatch(app: &mut SolveApp, ctx: &egui::Context) {
     let preview_parameters = parameters.clone();
     let (preview_tx, preview_rx) = std::sync::mpsc::channel();
     let (tx, rx) = std::sync::mpsc::channel();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let wake = ctx.clone();
         if let Err(error) = std::thread::Builder::new().name("form-extrusion".into()).spawn(move || {
@@ -461,7 +461,7 @@ fn dispatch(app: &mut SolveApp, ctx: &egui::Context) {
             return;
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (prepare_preview, preview_parameters, preview_tx, axis);
         let result = copy.compute_commands(&[("form.prototype.extrude_drag".into(), parameters)], None).map_err(|e| e.to_string());
@@ -471,7 +471,7 @@ fn dispatch(app: &mut SolveApp, ctx: &egui::Context) {
     if let Some(gesture) = &mut app.forms_prototype.extrusion.gesture {
         gesture.preview_attempted |= prepare_preview;
         gesture.pending =
-            Some(Pending { preview: if prepare_preview && !cfg!(target_arch = "wasm32") { Some(preview_rx) } else { None }, sequence, done: rx });
+            Some(Pending { preview: if prepare_preview && !cfg!(all(target_arch = "wasm32", target_os = "unknown")) { Some(preview_rx) } else { None }, sequence, done: rx });
     }
 }
 
@@ -644,7 +644,7 @@ mod tests {
             assert_eq!(solidcraft_engine::recovery::capture_bytes(&app.session).unwrap(), recovery);
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn abandoned_native_work_holds_its_permit_across_editor_reset_until_completion() {
         let gate = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));

@@ -5,13 +5,13 @@ use solidcraft_ui_kit::BackingTooltipExt as _;
 
 enum Outcome {
     Imported(Result<Box<solidcraft_engine::ComputedCommands>, String>),
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     Exported(Result<serde_json::Value, String>),
 }
 pub(super) struct Pending {
     done: std::sync::mpsc::Receiver<Outcome>,
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn worker_permit() -> Option<finish::WorkerPermit> {
     #[cfg(test)]
     thread_local! {
@@ -75,7 +75,7 @@ fn start_export(app: &mut SolveApp, path: String, surface: bool) {
 }
 fn start_command(app: &mut SolveApp, import: bool, params: serde_json::Value) {
     let id = if import { "form.blend.import" } else { "form.blend.export" };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         // Closing the editor drops the receiver while its import or export may
         // still be computing. The worker owns the shared slot until it finishes.
@@ -99,7 +99,7 @@ fn start_command(app: &mut SolveApp, import: bool, params: serde_json::Value) {
             Err(error) => app.set_status(error.to_string(), true),
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let result = app.session.execute(id, &params).map_err(|e| e.to_string());
         complete(app, id, result);
@@ -140,7 +140,7 @@ pub(super) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
             }
             Err(error) => app.set_status(error, true),
         },
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         Outcome::Exported(result) => complete(app, "form.blend.export", result),
     }
 }
@@ -176,7 +176,7 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
 mod tests {
     use super::*;
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn native_interchange_capacity_survives_a_form_reset() {
         let mut app = SolveApp::new(Default::default(), Default::default());
@@ -250,7 +250,7 @@ mod tests {
         }
         std::fs::remove_file(source).unwrap();
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn blender_buttons_route_picked_paths_through_real_workers_without_publishing_or_changing_exported_source() {
         use std::{cell::Cell, rc::Rc, task::Poll};

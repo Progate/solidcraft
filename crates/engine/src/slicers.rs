@@ -16,12 +16,12 @@ const MAX_ENTRIES: usize = 5_000;
 /// Largest desktop entry read.
 const MAX_DESKTOP_BYTES: u64 = 64 * 1024;
 /// Largest slicer settings file read: OrcaSlicer's and Bambu Studio's are tens of kilobytes.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_SETTINGS_BYTES: u64 = 4 * 1024 * 1024;
 /// How long a send waits for a slicer's settings file before it answers without the note: a local
 /// file is read in well under a millisecond, while a settings folder on a stalled network share
 /// could hold the caller until the system gives up.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const SETTINGS_WAIT: std::time::Duration = std::time::Duration::from_millis(250);
 /// The file types (`MimeType=`) that make a desktop entry a program to send a mesh to: 3MF (and
 /// the name Windows software gave it) and STL.
@@ -363,7 +363,7 @@ pub fn detect() -> Vec<Slicer> {
     if let Some(made_up) = TEST_DETECTED.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone() {
         return made_up;
     }
-    if cfg!(target_arch = "wasm32") { Vec::new() } else { detect_in(&Env::current()) }
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { Vec::new() } else { detect_in(&Env::current()) }
 }
 
 /// Tests of the commands set the slicers `detect` finds, and the `busctl` that is asked, to ones they made up.
@@ -602,13 +602,13 @@ fn entries(dir: &Path) -> Vec<PathBuf> {
 
 /// Whether a settings read is out: one at most, so a settings folder that stalls holds one thread,
 /// not one per send (#22558 review).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 static SETTINGS_READ: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// What `ask` gives, when it gives it within `limit`; `None` when it takes longer, or while an
 /// earlier read still holds `slot`. `ask` runs on a thread of its own, which is left to finish on
 /// its own when it is late and frees `slot` when it ends.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn within<T: Send + 'static>(
     slot: &'static std::sync::atomic::AtomicBool,
     limit: std::time::Duration,
@@ -1084,7 +1084,7 @@ fn resolve_in(detected: Vec<Slicer>, chosen: &[String], spec: &str) -> Option<Sl
 
 /// The user's settings folder, where slicers keep their settings: `%APPDATA%` on Windows,
 /// `~/Library/Application Support` on macOS, `$XDG_CONFIG_HOME` or `~/.config` elsewhere.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn settings_home() -> Option<PathBuf> {
     let var = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
     if cfg!(target_os = "windows") {
@@ -1099,7 +1099,7 @@ fn settings_home() -> Option<PathBuf> {
 /// Whether a slicer's settings file says its one-window setting is on: the `single_instance` value
 /// of its `app` section. The file is JSON followed by a checksum line, so it is read up to its
 /// last `}`. `None` when it can't be read that way or the value is not true or false.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn one_window_in(text: &str) -> Option<bool> {
     let end = text.rfind('}')?;
     let json: serde_json::Value = serde_json::from_str(text.get(..=end)?).ok()?;
@@ -1108,7 +1108,7 @@ fn one_window_in(text: &str) -> Option<bool> {
 
 /// `args` with the file added: at the end, or inside the `@@ … @@` pair of a Flatpak command, which
 /// is how Flatpak lets the application see a file (`@@u` would hand it over as a URI).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn with_file(args: &[String], path: &str) -> Vec<String> {
     let mut out: Vec<String> = args.iter().map(|a| if a == "@@u" { "@@".to_string() } else { a.clone() }).collect();
     let marks: Vec<usize> = out.iter().enumerate().filter(|(_, a)| *a == "@@").map(|(i, _)| i).collect();
@@ -1146,7 +1146,7 @@ impl Slicer {
     /// A slicer on the wait table (the 3.0 launcher) gets the flag whatever `single_instance` says:
     /// it can't hand a file to a running instance without it (a send with no flag left a launcher
     /// process that never forwarded, and a start with a file and no flag loaded nothing).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn args(&self, path: &str, single_instance: bool) -> Vec<String> {
         let single_instance = single_instance || self.waits_for_ready().is_some();
         with_file(&self.base_args(single_instance), path)
@@ -1157,7 +1157,7 @@ impl Slicer {
     /// with the single-instance flag, whatever the preference says: a start that finds one already
     /// running (a slow first look at the bus can start it twice) hands over to it and exits, where
     /// without the flag it would open a second window.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn start_args(&self, single_instance: bool) -> Vec<String> {
         let single_instance = single_instance || self.waits_for_ready().is_some();
         self.base_args(single_instance).into_iter().filter(|a| a != "@@" && a != "@@u").collect()
@@ -1173,7 +1173,7 @@ impl Slicer {
     /// `None` when the slicer has no such setting, the setting is on, the file can't be read, or
     /// reading it takes longer than [`SETTINGS_WAIT`]: it is read on a thread of its own, so a
     /// stalled folder delays the send's answer by that much at most.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn one_window_off(&self) -> Option<&'static str> {
         // Measured on Windows only, with 3MF and STL sends alike (#22558): elsewhere which files
         // open a new window is not known, so there is no note.
@@ -1184,7 +1184,7 @@ impl Slicer {
         within(&SETTINGS_READ, SETTINGS_WAIT, move || me.one_window_off_in(&home))
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn one_window_off_in(&self, home: &Path) -> Option<&'static str> {
         // A Flatpak keeps its settings in a folder of its own, `--datadir` points the slicer at
         // another one, and a portable install keeps them in a `data_dir` folder beside the
@@ -1208,7 +1208,7 @@ impl Slicer {
         if self.id == "custom" { known_for(&self.name).map_or("", |k| k.id) } else { self.base_id() }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn base_args(&self, single_instance: bool) -> Vec<String> {
         let mut args: Vec<String> = self.command.iter().skip(1).cloned().collect();
         let has = |args: &[String]| args.iter().any(|a| a.starts_with("--single-instance"));
@@ -1232,18 +1232,18 @@ impl Slicer {
     /// Start the slicer with `path` loaded; does not wait for it to exit. With `single_instance`,
     /// a slicer that supports it loads the file in the window that is already open.
     pub fn open(&self, path: &str, single_instance: bool) -> std::result::Result<(), String> {
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = (path, single_instance);
             Err(format!("{} can't be started from the browser", self.name))
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.spawn(self.args(path, single_instance)).map_err(|e| format!("couldn't start {} ({e}); the file is saved at {path}", self.name))
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn spawn(&self, args: Vec<String>) -> std::io::Result<()> {
         use std::process::{Command, Stdio};
         let program = self.command.first().ok_or_else(|| std::io::Error::other("no program to start"))?;
@@ -1261,12 +1261,12 @@ impl Slicer {
 
     /// Start the slicer on its own, with no file. Does not wait for it to exit or to be ready.
     pub fn start(&self, single_instance: bool) -> std::result::Result<(), String> {
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = single_instance;
             Err(format!("{} can't be started from the browser", self.name))
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.spawn(self.start_args(single_instance)).map_err(|e| format!("couldn't start {} ({e})", self.name))
         }
@@ -1288,7 +1288,7 @@ impl Slicer {
 
     /// Whether this is a PrusaSlicer old enough that its `--single-instance-on-url` does not hand a
     /// file over, by the version read when it was detected.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn url_flag_swaps(&self) -> bool {
         self.target().on_url_swap_below.is_some_and(|below| self.prusa_major.is_some_and(|v| v < below))
     }
@@ -1307,9 +1307,9 @@ impl Slicer {
 
     pub(crate) fn ready_via(&self, busctl: &str, limit: std::time::Duration) -> Option<bool> {
         match (self.waits_for_ready()?, bus_list(busctl, limit)) {
-            #[cfg(all(unix, not(target_arch = "wasm32")))]
+            #[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
             (rule, Bus::Names(list)) => Some(has_bus_name(&list, rule.bus_prefix)),
-            #[cfg(all(unix, not(target_arch = "wasm32")))]
+            #[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
             (_, Bus::Slow) => Some(false),
             (_, Bus::Unknown) => None,
         }
@@ -1345,10 +1345,10 @@ pub const PROBE_LIMIT: std::time::Duration = std::time::Duration::from_secs(2);
 #[derive(Debug, PartialEq, Eq)]
 enum Bus {
     /// The names, one line each.
-    #[cfg(all(unix, not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     Names(String),
     /// `busctl` did not answer in time: nothing is known yet, which is not the same as "not up".
-    #[cfg(all(unix, not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     Slow,
     /// `busctl` is missing, failed, or this is not a system that has it: it can't be told.
     Unknown,
@@ -1357,11 +1357,11 @@ enum Bus {
 /// The variables the AppImage runtime sets for SolidCraft alone. A program started from here must not
 /// inherit them: a slicer installed on the system that keeps an inherited `APPDIR` looks for its own
 /// libraries under SolidCraft's mount, and exits at once (ticket T-7599).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const APPIMAGE_VARIABLES: [&str; 4] = ["APPDIR", "APPIMAGE", "ARGV0", "OWD"];
 
 /// Take the AppImage runtime's own variables out of the environment `command` starts with.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn without_appimage_variables(command: &mut std::process::Command) -> &mut std::process::Command {
     for name in APPIMAGE_VARIABLES {
         command.env_remove(name);
@@ -1372,12 +1372,12 @@ fn without_appimage_variables(command: &mut std::process::Command) -> &mut std::
 /// The session bus's names, as `busctl --user --no-legend --no-pager list` (`program` is
 /// `busctl`) prints them, or why they could not be had.
 fn bus_list(program: &str, limit: std::time::Duration) -> Bus {
-    #[cfg(any(target_arch = "wasm32", not(unix)))]
+    #[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), not(unix)))]
     {
         let _ = (program, limit);
         Bus::Unknown
     }
-    #[cfg(all(unix, not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     {
         use std::io::Read;
         use std::process::Stdio;
@@ -1434,7 +1434,7 @@ fn bus_list(program: &str, limit: std::time::Duration) -> Bus {
 
 /// Start the thread that reads `busctl`'s list. An error when the system gives no thread (its
 /// thread limit is reached), which tests can have it do.
-#[cfg(all(unix, not(target_arch = "wasm32")))]
+#[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn start_reader(work: impl FnOnce() + Send + 'static) -> std::io::Result<()> {
     #[cfg(test)]
     if REFUSE_THREADS.with(std::cell::Cell::get) {
@@ -1450,13 +1450,13 @@ thread_local! {
 }
 
 /// The first column of each line: the bus names.
-#[cfg(any(test, all(unix, not(target_arch = "wasm32"))))]
+#[cfg(any(test, all(unix, not(all(target_arch = "wasm32", target_os = "unknown")))))]
 fn bus_names(list: &str) -> impl Iterator<Item = &str> {
     list.lines().filter_map(|l| l.split_whitespace().next())
 }
 
 /// Whether the list has a name that starts with `prefix`.
-#[cfg(any(test, all(unix, not(target_arch = "wasm32"))))]
+#[cfg(any(test, all(unix, not(all(target_arch = "wasm32", target_os = "unknown")))))]
 fn has_bus_name(list: &str, prefix: &str) -> bool {
     bus_names(list).any(|n| n.starts_with(prefix))
 }
@@ -1533,7 +1533,7 @@ pub(crate) mod test_support {
 
 #[cfg(test)]
 mod tests {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_slicer_is_started_without_the_appimage_variables() {
         let mut command = std::process::Command::new("slicer");

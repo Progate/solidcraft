@@ -35,7 +35,7 @@ pub struct Autosaves {
     /// When a copy after a change last started: the next one waits [`COPY_GAP`].
     copy_started: Option<Instant>,
     /// Writes the record off the window thread, the latest last.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     record_writer: Option<RecordWriter>,
     /// The record last written here (no writer thread) failed.
     record_failed: bool,
@@ -47,7 +47,7 @@ pub struct Autosaves {
 
 /// The thread that writes the record of open designs ([`Autosaves::record`]), and removes it when
 /// the app closes, so neither waits on the recovery folder on the window thread.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct RecordWriter {
     send: std::sync::mpsc::Sender<Option<recovery::OpenDesigns>>,
     /// Its last write failed: the record is sent again after [`RECORD_RETRY`] (the writer wakes the
@@ -57,7 +57,7 @@ struct RecordWriter {
     done: std::sync::mpsc::Receiver<()>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl RecordWriter {
     /// `None` sent: the app is closing; the record goes and the thread ends.
     fn start(dir: PathBuf, ctx: Option<egui::Context>) -> Option<RecordWriter> {
@@ -109,7 +109,7 @@ const RECORD_REFRESH: Duration = Duration::from_secs(86_400);
 /// A record that failed to write is sent again after this long.
 const RECORD_RETRY: Duration = Duration::from_secs(5);
 /// How long closing waits for a record write under way (a stuck folder must not stall the close).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const RECORD_CLOSE_WAIT: Duration = Duration::from_secs(2);
 
 impl Autosaves {
@@ -117,9 +117,9 @@ impl Autosaves {
     /// old, or its write failed (again after [`RECORD_RETRY`]). Returns when to look again for a
     /// retry, if one waits.
     fn record(&mut self, open: recovery::OpenDesigns, ctx: &egui::Context) -> Option<Duration> {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let failed = self.record_failed || self.record_writer.as_ref().is_some_and(|w| w.failed.load(std::sync::atomic::Ordering::SeqCst));
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let failed = {
             let _ = ctx;
             self.record_failed
@@ -134,7 +134,7 @@ impl Autosaves {
             }
         }
         self.recorded = Some((open.clone(), Instant::now()));
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             if let Some(w) = &self.record_writer {
                 w.failed.store(false, std::sync::atomic::Ordering::SeqCst);
@@ -377,7 +377,7 @@ impl Startup {
                     recorded: None,
                     copy_failed: None,
                     copy_started: None,
-                    #[cfg(not(target_arch = "wasm32"))]
+                    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                     record_writer: None,
                     record_failed: false,
                     kept: Vec::new(),
@@ -540,13 +540,13 @@ pub fn close(app: &mut SolveApp) -> Vec<String> {
     if a.keep_current {
         // The writer removes the record after anything it still had to write, so nothing brings it
         // back; without one there is nothing it wrote.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(writer) = a.record_writer.take() {
             writer.close();
         } else {
             recovery::forget_open_designs(&a.dir);
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         recovery::forget_open_designs(&a.dir);
     }
     unkept
@@ -1708,7 +1708,7 @@ mod tests {
         assert!(copies.iter().all(|entry| offered(&next.app).contains(entry)));
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn startup_recovery_waits_for_reopened_tabs_and_only_acts_on_the_chosen_copy() {
         let mut h = crate::scenario::Harness::new();

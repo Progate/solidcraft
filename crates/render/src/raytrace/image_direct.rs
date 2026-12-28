@@ -17,12 +17,12 @@ struct Optical<'a> {
     pending: &'a mut Option<DielectricPixel>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) struct State {
     pending: PendingPixelSlot,
     optical: Option<DielectricPixel>,
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl State {
     pub(super) fn required_bytes() -> u64 {
         std::mem::size_of::<Self>() as u64 + PendingPixelSlot::required_bytes()
@@ -87,7 +87,7 @@ impl<'a> Context<'a> {
             pixel_output: None,
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn worker(
         common: TransportContext<'a>,
         state: &'a mut State,
@@ -116,13 +116,13 @@ impl<'a> Context<'a> {
             pixel_output: None,
         })
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn completed(&self) -> Option<Pixel> {
         self.pixel_output
     }
     /// The worker only drains its private continuation. The image owner still
     /// validates and publishes this result in ordinal order after the batch.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn finish_worker(self) -> job::Result<Pixel> {
         let pixel = self.pixel_output.ok_or_else(|| invalid("CPU direct worker result missing"))?;
         if self.optical.as_ref().is_some_and(|optical| optical.pending.is_some()) {

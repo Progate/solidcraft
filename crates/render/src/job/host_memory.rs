@@ -65,7 +65,7 @@ fn child_groups(dir: &std::path::Path) -> Option<Vec<std::path::PathBuf>> {
 /// sysinfo counts file cache as used in memory.current. Estimate the headroom after reclaiming
 /// inactive file pages at each limit separately: a parent's current includes its other children.
 /// Fall back to the original probe on an uncertain hierarchy or a changed limit (#33204).
-#[cfg(all(not(target_arch = "wasm32"), any(target_os = "linux", test)))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_os = "linux", test)))]
 pub(crate) fn with_file_cache(
     total: u64,
     free: u64,
@@ -150,7 +150,7 @@ pub(crate) fn with_file_cache(
     (limit == total && limit != u64::MAX).then(|| available.min(free.saturating_add(available.saturating_sub(unused))))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod native {
     use super::{HostMemoryAdmission, HostMemorySource, NativeMemoryPolicy};
     use crate::job::{ErrorCode, JobError, NATIVE_CPU_POOL_BYTES, Result};
@@ -486,7 +486,7 @@ mod native {
     }
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) use native::MemorySnapshot;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) use native::{MemoryActivity, MemoryLease, NativeMemoryPool, shared_native_memory};

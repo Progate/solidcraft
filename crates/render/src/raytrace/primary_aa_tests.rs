@@ -3071,7 +3071,7 @@ mod adaptive_cpu_images {
         }
         panic!("bounded adaptive image did not finish");
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn worker_fixture(threads: u16, path: bool, supersampling: u32, lens: bool) -> ImageTask {
         let original = adaptive_fixture(true, path, lens);
         let point = |x, y| {
@@ -3090,7 +3090,7 @@ mod adaptive_cpu_images {
         let request = ImageRequest { width: 17, height: 17, raytrace: Some(options.clone()), ..original.request };
         ImageTask::new(scene, request, CancelToken::default(), options).unwrap()
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn first_worker_batch(task: &mut ImageTask) {
         for _ in 0..100_000 {
             if !task.parallel.is_empty() {
@@ -3103,7 +3103,7 @@ mod adaptive_cpu_images {
         assert!(task.pixel > 0 && task.pixel < count, "the first batch leaves a nonzero cursor within this sweep");
         assert_eq!(task.progressive.as_ref().unwrap().film.samples(), 0);
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn native_adaptive_workers_preserve_pilot_and_production_outputs_counts_and_work() {
         for (path, supersampling, lens) in [(false, 1, false), (true, 1, false), (false, 2, false), (true, 2, true)] {
@@ -3125,7 +3125,7 @@ mod adaptive_cpu_images {
             }
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn native_adaptive_batches_cancel_or_exhaust_shared_work_without_publishing_future_pixels() {
         for path in [false, true] {
@@ -7414,7 +7414,7 @@ fn cpu_power_weighted_photons_preserve_single_source_prefix_and_refreshed_energy
 
 // Native workers use the same ordered transport/film contract as the explicit
 // serial continuation fixtures above. These tests compare bytes and real work.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn worker_quality_fixture(threads: u16, supersampling: u32, denoise: bool, diagnostics: bool) -> ImageTask {
     let original = path_fixture(4, 3, true);
     let options = RaytraceOptions {
@@ -7429,7 +7429,7 @@ fn worker_quality_fixture(threads: u16, supersampling: u32, denoise: bool, diagn
     ImageTask::new(original.scene, request, CancelToken::default(), options).unwrap()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_camera_workers_preserve_every_path_and_direct_prefix_raw_master_and_work() {
     let serial = complete_presentation(worker_quality_fixture(1, 1, false, false), 1);
@@ -7470,7 +7470,7 @@ fn native_camera_workers_preserve_every_path_and_direct_prefix_raw_master_and_wo
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_photon_workers_preserve_deposit_order_refreshed_maps_and_image_prefixes() {
     let render = |threads| {
@@ -7509,7 +7509,7 @@ fn native_photon_workers_preserve_deposit_order_refreshed_maps_and_image_prefixe
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_worker_batches_cancel_or_exhaust_one_shared_budget_before_film_publication() {
     for threads in [2, 4] {
@@ -7538,7 +7538,7 @@ fn native_worker_batches_cancel_or_exhaust_one_shared_budget_before_film_publica
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn cpu_supersampling_filters_internal_grid_preserves_raw_and_returns_final_dimensions() {
     let plain = complete_presentation(worker_quality_fixture(1, 2, false, false), 1);
@@ -7616,7 +7616,7 @@ fn supersampling_is_scene_linear_premultiplied_and_exact_coverage_rounds_up() {
     panic!("synthetic supersample output did not finish")
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 #[ignore = "manual native renderer timing probe; run alone with --ignored --nocapture"]
 fn cpu_parallel_timing_probe() {
@@ -7661,7 +7661,7 @@ fn cpu_parallel_timing_probe() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_auto_admission_charges_exactly_its_recorded_worker_count() {
     let source = worker_quality_fixture(1, 1, false, false);
@@ -7684,7 +7684,7 @@ fn native_auto_admission_charges_exactly_its_recorded_worker_count() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_auto_execution_retains_its_admitted_workers_and_serial_radiance() {
     let serial = complete_presentation(worker_quality_fixture(1, 1, false, false), 1);
@@ -7708,7 +7708,7 @@ fn native_auto_execution_retains_its_admitted_workers_and_serial_radiance() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_worker_admission_rejects_invalid_counts_and_custom_reduction() {
     let source = worker_quality_fixture(2, 1, false, false);
@@ -7719,7 +7719,7 @@ fn native_worker_admission_rejects_invalid_counts_and_custom_reduction() {
     assert_eq!(admit_layout_with_workers(&source.scene, &source.request, &source.options, 2).unwrap().cpu_workers, Some(2));
 }
 
-#[cfg(all(not(target_arch = "wasm32"), target_pointer_width = "64"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), target_pointer_width = "64"))]
 #[test]
 fn workstation_admits_combined_maximum_quality_and_optional_pilots_photons_without_allocating_film() {
     let scene = ProductScene { meshes: Vec::new(), bounds: Aabb3::EMPTY };
@@ -7816,7 +7816,7 @@ fn workstation_admits_combined_maximum_quality_and_optional_pilots_photons_witho
     assert!(bvh_bytes <= bvh_limits.max_memory_bytes, "all admitted geometry still fits the unchanged BVH envelope");
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 #[test]
 fn browser_refuses_custom_native_workers_without_rewriting_saved_intent() {
     let source = fixture(1, 1, Some(true));

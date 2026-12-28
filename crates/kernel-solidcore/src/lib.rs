@@ -1152,11 +1152,11 @@ pub fn crash_test() -> Result<()> {
 /// a panic there during a command is held with that command, instead of being written at once.
 /// The browser build has no pool.
 pub fn on_pool_thread() -> bool {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         rayon::current_thread_index().is_some()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         false
     }
@@ -1192,12 +1192,12 @@ pub fn crash_test_worker_panic_raw(message: &str) -> Result<()> {
 /// The panic hook runs on that worker before this returns.
 #[allow(clippy::panic)]
 fn catch_worker_panic(message: &str) -> Result<std::thread::Result<()>> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = message;
         Err(KernelError::Failed("no worker pool in this build".into()))
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let message = message.to_string();
         let pool = rayon::ThreadPoolBuilder::new()

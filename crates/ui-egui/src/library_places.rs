@@ -26,13 +26,13 @@ pub struct Places {
     failed: Vec<(Place, String)>,
     /// Scans under way. A rescan drops its place's worker, so a result that comes too late is
     /// never taken.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     running: Vec<(Place, crate::starting::Worker<Scanned>)>,
     /// Places a changed-only refresh asked about, checked from the next frame.
     to_check: Vec<Place>,
     /// Checks under way ([`library::rescan_if_changed`]): a new scan when the place's files
     /// changed. Dropped like `running`, and by a write, whose place they may have listed before it.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     checking: Vec<(Place, crate::starting::Worker<Option<Scanned>>)>,
 }
 
@@ -43,7 +43,7 @@ impl Places {
         self.found.retain(|s| keep(s.place()));
         self.failed.retain(|(p, _)| keep(p));
         self.to_check.retain(keep);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.running.retain(|(p, _)| keep(p));
             self.checking.retain(|(p, _)| keep(p));
@@ -55,7 +55,7 @@ impl Places {
     fn check(&mut self, place: Option<&Place>) {
         for scan in &self.found {
             let wanted = place.is_none_or(|p| p == scan.place());
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             let wanted = wanted && !self.checking.iter().any(|(p, _)| p == scan.place());
             if wanted && !self.to_check.contains(scan.place()) {
                 self.to_check.push(scan.place().clone());
@@ -76,7 +76,7 @@ impl Places {
         self.found.retain(|s| listed(s.place()));
         self.failed.retain(|(p, _)| listed(p));
         self.to_check.retain(listed);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.running.retain(|(p, _)| listed(p));
             self.checking.retain(|(p, _)| listed(p));
@@ -129,7 +129,7 @@ pub fn sync(app: &mut SolveApp, ctx: &egui::Context) {
     let places = &mut app.library_places;
     let Some(current) = places.current.clone() else { return };
     let mut changed = false;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use crate::starting::Poll;
         for (place, worker) in std::mem::take(&mut places.running) {
@@ -159,12 +159,12 @@ pub fn sync(app: &mut SolveApp, ctx: &egui::Context) {
     }
     for place in std::mem::take(&mut places.to_check) {
         let Some(scan) = places.found.iter().find(|s| *s.place() == place).cloned() else { continue };
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Ok(worker) = start_check(scan, ctx) {
             places.checking.push((place, worker));
         }
         // As a scan there: in the frame.
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         if let Some(fresh) = library::rescan_if_changed(&scan) {
             places.replace(fresh);
             changed = true;
@@ -174,7 +174,7 @@ pub fn sync(app: &mut SolveApp, ctx: &egui::Context) {
         if *state != library::RowState::Scanning {
             continue;
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if !places.running.iter().any(|(p, _)| *p == row.place) {
             match start(&row.place, ctx) {
                 Ok(worker) => places.running.push((row.place.clone(), worker)),
@@ -185,7 +185,7 @@ pub fn sync(app: &mut SolveApp, ctx: &egui::Context) {
             }
         }
         // The browser's files are in memory: a scan there is quick and runs in the frame.
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = ctx;
             places.found.push(Arc::new(scan(&row.place)));
@@ -209,7 +209,7 @@ fn scan(place: &Place) -> Scanned {
     as_the_app(place, || library::scan(place))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn start(place: &Place, ctx: &egui::Context) -> Result<crate::starting::Worker<Scanned>, String> {
     let scope = vfs::current_scope();
     let place = place.clone();
@@ -218,7 +218,7 @@ fn start(place: &Place, ctx: &egui::Context) -> Result<crate::starting::Worker<S
 
 /// A changed-only check of `scan`'s place on a thread of its own, as [`start`] scans one. A check
 /// that can't start leaves the scan as it is: the next refresh asks again.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn start_check(scan: Arc<Scanned>, ctx: &egui::Context) -> std::io::Result<crate::starting::Worker<Option<Scanned>>> {
     let scope = vfs::current_scope();
     crate::starting::Worker::spawn("library check", ctx.clone(), move || {
@@ -301,7 +301,7 @@ pub fn write_names(id: &str, params: &Value) -> Option<String> {
 pub fn adopt(session: &Session, places: &mut Places) {
     let fresh = Arc::clone(&session.libraries);
     // A check may have listed the place before the write: its answer is out of date.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     places.checking.clear();
     for scan in fresh.set().places().iter().skip(1) {
         if let Some(old) = places.found.iter_mut().find(|s| s.place() == scan.place()) {
@@ -312,7 +312,7 @@ pub fn adopt(session: &Session, places: &mut Places) {
 }
 
 /// Wait for every scan and check under way, up to `limit` each (tests).
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) fn finish(app: &mut SolveApp, ctx: &egui::Context, limit: std::time::Duration) {
     use crate::starting::Poll;
     for (place, worker) in std::mem::take(&mut app.library_places.running) {

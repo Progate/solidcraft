@@ -157,7 +157,7 @@ impl Painter {
             );
         }
 
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if gl.version().major < 2 {
             // this checks on desktop that we are not using opengl 1.1 microsoft sw rendering context.
             // ShaderVersion::get fn will segfault due to SHADING_LANGUAGE_VERSION (added in gl2.0)
@@ -174,7 +174,7 @@ impl Painter {
         log::trace!("OpenGL extensions: {supported_extensions:?}");
         let srgb_textures = false; // egui wants normal sRGB-unaware textures
 
-        let supports_srgb_framebuffer = !cfg!(target_arch = "wasm32")
+        let supports_srgb_framebuffer = !cfg!(all(target_arch = "wasm32", target_os = "unknown"))
             && supported_extensions.iter().any(|extension| {
                 // {GL,GLX,WGL}_ARB_framebuffer_sRGB, …
                 extension.ends_with("ARB_framebuffer_sRGB")

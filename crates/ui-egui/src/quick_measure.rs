@@ -150,11 +150,11 @@ fn start(app: &SolveApp, key: &Key) -> Option<std::sync::mpsc::Receiver<Option<V
     let measure = move || {
         let _ = tx.send(measure(&session, &selection));
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         std::thread::Builder::new().name("quick measure".into()).spawn(measure).ok()?;
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     measure();
     Some(rx)
 }

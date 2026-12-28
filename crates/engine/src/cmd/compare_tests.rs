@@ -368,7 +368,7 @@ fn a_cancelled_cut_says_so_and_the_bodies_cut_again() {
     let r = super::cut_pieces(a, b, super::CutLimits { checks: 1, ..budget });
     assert!(matches!(r, Err(super::CutFailure::OverBudget(1))), "{r:?}");
 
-    if cfg!(not(target_arch = "wasm32")) {
+    if cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) {
         let r = super::cut_pieces(a, b, super::CutLimits { time: Duration::ZERO, ..budget });
         assert!(matches!(r, Err(super::CutFailure::OverTime(t)) if t.is_zero()), "{r:?}");
     }
@@ -384,7 +384,7 @@ fn a_cancelled_cut_says_so_and_the_bodies_cut_again() {
 /// A cut past its time limit is stopped and says after how long; its regions fall back to
 /// sampled volumes (`measured_by: "sampled"`), while the comparison still warns that the exact
 /// cut was stopped. A zero limit stops each cut before it starts, so the test waits for no clock.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_cut_past_its_time_limit_falls_back_to_sampled_volume() {
     let mut s = moved_hole();
@@ -408,7 +408,7 @@ fn a_cut_past_its_time_limit_falls_back_to_sampled_volume() {
 
 /// The timer that bounds a cut stops the work under it once its time has passed, and ends with
 /// the work: work that finishes first is neither stopped nor kept waiting for the limit.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn the_cut_timer_stops_late_work_and_ends_with_quick_work() {
     let started = std::time::Instant::now();

@@ -42,7 +42,7 @@ web-time = { workspace = true }
 # (vendor/occt-capi/README.md has the licence terms).
 occt-capi = { path = "../../vendor/occt-capi", optional = true }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 rayon = { workspace = true }
 sysinfo = { workspace = true }
 

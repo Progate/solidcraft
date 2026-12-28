@@ -96,7 +96,7 @@ impl Query {
         })
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn run_cancellable(mut self, stop: Arc<AtomicBool>) -> Result<BTreeSet<Element>, String> {
         self.stop = Some(stop);
         self.run()

@@ -27,7 +27,7 @@ pub fn read_design_thumbnail(bytes: &[u8]) -> Option<Vec<u8>> {
 }
 /// Read a portable picture without importing or reading the source blobs.
 pub fn read_design_thumbnail_file(path: &str) -> Option<Vec<u8>> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let source = {
         crate::vfs::check(path).ok()?;
         let metadata = std::fs::metadata(path).ok()?;
@@ -41,7 +41,7 @@ pub fn read_design_thumbnail_file(path: &str) -> Option<Vec<u8>> {
         }
         source
     };
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let source = Cursor::new(crate::vfs::read(path, max_design()).ok()?);
     DesignContainerReader::new(source).ok()?.thumbnail()
 }

@@ -27,7 +27,7 @@ spade = { workspace = true, default-features = false, features = ["std"] }
 # The browser build's worker pool (`par::map`); the desktop keeps its Rayon pool.
 solidcore-par = { path = "../solidcore-par" }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 rayon = { workspace = true }
 
 [dev-dependencies]

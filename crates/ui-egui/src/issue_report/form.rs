@@ -26,10 +26,10 @@ fn with_visual_context(body: &str, instruction: &str) -> String {
 
 fn screenshot_path(token: u64) -> String {
     let name = format!("solidcraft-issue-{token}-{:.0}.png", crate::now_ms());
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let name = std::env::temp_dir().join(name).to_string_lossy().into_owned();
     // The web host downloads only writes under this prefix; other VFS paths stay in memory.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let name = format!("/downloads/{name}");
     name
 }
@@ -55,7 +55,7 @@ pub(super) fn open_github(draft: &mut Draft, ctx: &egui::Context, path: &str) {
         if let Some(image) = &draft.image {
             match crate::control::write_screenshot(image, path) {
                 Ok(()) => {
-                    #[cfg(target_arch = "wasm32")]
+                    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
                     let path = path.strip_prefix("/downloads/").unwrap_or(path);
                     let key = "ui.report_screenshot_drag";
                     // The issue is public: it names the file only, never the folder (which can hold the

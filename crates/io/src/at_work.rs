@@ -86,31 +86,31 @@ pub fn dir() -> Option<PathBuf> {
 }
 
 /// A server's report, kept while this lives; dropping it removes the report.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub struct Reporting {
     path: PathBuf,
     /// Set when dropped; the lock also keeps a write from coming after the removal.
     ended: std::sync::Arc<std::sync::Mutex<bool>>,
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub struct Reporting;
 
 /// Start reporting what `server` does in [`dir`], and answer requests to stop. None when there is
 /// nowhere to write: the server then runs as before and counts as at work.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn report(server: Server) -> Option<Reporting> {
     report_in(dir()?, server, std::time::Duration::from_millis(200), || std::process::exit(0))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn report(_server: Server) -> Option<Reporting> {
     None
 }
 
 /// [`report`] into `dir`, looking at `server` every `every`; `end` ends the process once it has
 /// agreed to stop (tests end the thread instead).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn report_in(dir: PathBuf, server: Server, every: std::time::Duration, end: impl Fn() + Send + 'static) -> Option<Reporting> {
     use std::sync::{Arc, Mutex};
     let pid = std::process::id();
@@ -168,7 +168,7 @@ pub fn request_stop(pid: u32) -> bool {
     dir().is_some_and(|d| std::fs::write(d.join(format!("{pid}.stop")), b"").is_ok())
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Drop for Reporting {
     fn drop(&mut self) {
         let mut ended = self.ended.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -179,7 +179,7 @@ impl Drop for Reporting {
 }
 
 /// When this process started, as [`crate::processes::list`] lists it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn own_start() -> Option<u64> {
     use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
     let mut system = System::new().ok()?;
@@ -189,7 +189,7 @@ fn own_start() -> Option<u64> {
 }
 
 /// Write `report` whole: to a file beside it, then renamed over it, so a reader never sees half.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn write(path: &std::path::Path, report: &Report) -> std::io::Result<()> {
     let text = serde_json::to_vec(report).map_err(std::io::Error::other)?;
     let temp = path.with_extension("json.part");

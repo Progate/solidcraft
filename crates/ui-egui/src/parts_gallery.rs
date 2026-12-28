@@ -62,7 +62,7 @@ pub struct Gallery {
     /// Families still to draw, with the recipe their picture is drawn from.
     queued: Vec<(String, Value)>,
     /// The pictures the drawing thread sends as it finishes them.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     drawing: Option<std::sync::mpsc::Receiver<(String, Option<ui_kit::PreviewImage>)>>,
     /// The resource a card's picture was handed to the dialog under, while that dialog is open:
     /// freed again once it closes (`show`), so a closed dialog holds no picture of its own.
@@ -115,7 +115,7 @@ impl Gallery {
     }
 
     /// Hand the queued pictures to the drawing thread, leaving them blank until they come back.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn start_drawing(&mut self) {
         if self.drawing.is_some() || self.queued.is_empty() {
             return;
@@ -139,16 +139,16 @@ impl Gallery {
     }
 
     /// The web has no threads: it draws one picture a frame instead.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn start_drawing(&mut self) {}
 
     /// Whether pictures are still on their way.
     fn drawing(&self) -> bool {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.drawing.is_some()
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             false
         }
@@ -444,7 +444,7 @@ fn hand_over(app: &mut SolveApp, ctx: &egui::Context) {
 
 /// Take the pictures that are drawn: from the thread on the desktop, one a frame on the web.
 fn install(app: &mut SolveApp, ctx: &egui::Context) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(rx) = app.parts_gallery.drawing.take() {
         let mut live = true;
         loop {
@@ -461,7 +461,7 @@ fn install(app: &mut SolveApp, ctx: &egui::Context) {
             app.parts_gallery.drawing = Some(rx);
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     if let Some((family, recipe)) = app.parts_gallery.queued.pop() {
         let image = picture(&recipe);
         keep(&mut app.parts_gallery.pictures, ctx, &family, image);

@@ -1,11 +1,11 @@
 //! Manifest placements drawn by the host, opening the Plugins menu entry dialog.
 use std::path::{Path, PathBuf};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::sync::Arc;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::Receiver;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::sync::mpsc::{RecvTimeoutError, Sender, TryRecvError};
 
 use crate::{SolveApp, plugins, ui_kit};
@@ -13,9 +13,9 @@ use crate::{SolveApp, plugins, ui_kit};
 /// How often the folder watcher looks at the plugins' directory ([`start_watch`]): a plugin
 /// dropped in while the app runs appears within about this long, and an idle app draws nothing
 /// meanwhile.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const WATCH_MS: u64 = 2000;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use solidcraft_engine::plugin::UiSlot;
 
 #[derive(Clone)]
@@ -45,20 +45,20 @@ pub(crate) struct State {
     inventory: Option<Inventory>,
     /// The window, set by the app bar each frame: a finished scan and the folder watcher ask for
     /// the frame that takes their news through it, so nothing polls while the folder is settled.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     ctx: Option<egui::Context>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     watch: Option<Watch>,
     /// The [`signature`] of what the latest scan read, taken by the scan's worker before it reads:
     /// the watcher compares the folder with this, so a change made while a scan runs, or before
     /// the watcher's first look, is never taken as the settled state.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     scanned_signature: Arc<AtomicU64>,
 }
 
 /// What the watcher and the scan read: the plugins' directory and the packages inspected from
 /// elsewhere (`plugin.inspect`), which the scan reads as well.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Clone, PartialEq)]
 struct Watched {
     root: Option<PathBuf>,
@@ -67,7 +67,7 @@ struct Watched {
 
 /// A thread that looks at the plugins' directory every [`WATCH_MS`], and asks for a frame only
 /// when what it holds changed: the alternative to rescanning the folder on a timer.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct Watch {
     watched: Watched,
     changed: Arc<AtomicBool>,
@@ -97,12 +97,12 @@ pub(crate) fn skipped(app: &SolveApp) -> &[plugins::Skipped] {
 /// The window the app bar draws into: a finished scan and the folder watcher ask for the frame
 /// that takes their news through it, so nothing polls while the folder is settled.
 pub(crate) fn set_context(app: &mut SolveApp, ctx: &egui::Context) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         app.plugin_slots.ctx = Some(ctx.clone());
     }
     // The web has no threads: nothing to wake, and the plugins are read when the page loads.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = (app, ctx);
 }
 /// The ribbon tab a manifest's `ribbon` slot names, when it is one besides Model. Model's Plugins
@@ -118,7 +118,7 @@ pub(crate) fn menu_name(name: &str) -> Option<&'static str> {
         _ => None,
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn declared(plugin: &plugins::Plugin) -> Vec<Item> {
     let mut items = Vec::new();
     for entry in &plugin.entries {
@@ -168,9 +168,9 @@ pub(crate) fn invalidate(app: &mut SolveApp) {
     app.plugin_menu.loaded = false;
 }
 
-#[cfg(any(test, not(target_arch = "wasm32")))]
+#[cfg(any(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn discovered(app: &mut SolveApp, inventory: Inventory) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         if inventory.root.as_deref().is_some_and(Path::is_dir) {
             let present = |id: &str| inventory.plugins.iter().any(|p| p.id == id) || inventory.skipped.iter().any(|s| s.folder == id);
@@ -182,7 +182,7 @@ fn discovered(app: &mut SolveApp, inventory: Inventory) {
     let root = inventory.root.clone();
     // The Plugins menu and the Model tab's ribbon list what this scan found, once, here: no frame
     // reads the plugin folders itself (#21594).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if !app.plugin_menu.loaded {
         crate::plugin_menu::adopt(app, &inventory.plugins);
     }
@@ -190,9 +190,9 @@ fn discovered(app: &mut SolveApp, inventory: Inventory) {
     app.plugin_slots.scanned = Some((crate::now_ms(), root));
 }
 pub(crate) fn refresh(app: &mut SolveApp) {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = app;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let root = app.session.plugin_state.plugins_dir();
         let inspected = app.session.plugin_state.packages.values().map(PathBuf::from).collect();
@@ -224,7 +224,7 @@ pub(crate) fn refresh(app: &mut SolveApp) {
 
 /// Read the plugins' directory once, on a worker: when it finishes it sends the inventory and
 /// asks for one frame, so the app bar needs no timer while the scan runs.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn start_scan(app: &mut SolveApp, root: Option<PathBuf>) {
     let inspected = app.session.plugin_state.packages.clone();
     let ctx = app.plugin_slots.ctx.clone();
@@ -250,7 +250,7 @@ fn start_scan(app: &mut SolveApp, root: Option<PathBuf>) {
 /// Watch the plugins' directory (and inspected packages) for changes, once per set: a plugin
 /// dropped in or edited while the app runs asks for a frame, which rescans the folder. Nothing is
 /// read while it stays the same.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn start_watch(app: &mut SolveApp, watched: Watched, every: std::time::Duration) {
     let Some(ctx) = app.plugin_slots.ctx.clone() else { return };
     if app.plugin_slots.watch.as_ref().is_some_and(|w| w.watched == watched) {
@@ -267,7 +267,7 @@ fn start_watch(app: &mut SolveApp, watched: Watched, every: std::time::Duration)
 /// The watcher's thread: every `every` it compares what it watches with what the latest scan read
 /// (`scanned`), and wakes the window once for each new state that differs. It never takes a
 /// state as settled by itself, so nothing that changed around a scan is missed.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn spawn_watch(watched: Watched, every: std::time::Duration, scanned: Arc<AtomicU64>, wake: impl Fn() + Send + 'static) -> Option<Watch> {
     let changed = Arc::new(AtomicBool::new(false));
     let (stop, stopped) = std::sync::mpsc::channel::<()>();
@@ -289,7 +289,7 @@ fn spawn_watch(watched: Watched, every: std::time::Duration, scanned: Arc<Atomic
 /// (`scanned`), and it has not already woken it for this folder against this scan. The scan is
 /// part of the memory, so after another scan reads something else the same folder wakes it again
 /// (the folder going B, scanned, A, scanned, back to B is a change to report).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn should_wake(woken_for: &mut Option<(u64, u64)>, now: u64, scanned: u64) -> bool {
     if now == scanned || *woken_for == Some((now, scanned)) {
         return false;
@@ -304,7 +304,7 @@ fn should_wake(woken_for: &mut Option<(u64, u64)>, now: u64, scanned: u64) -> bo
 /// changes no folder's time. A dropped-in, replaced, edited or removed plugin changes it; nothing
 /// else does. Symbolic links are described as links, as the scan reads them (it skips a linked
 /// folder or manifest).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn signature(watched: &Watched) -> u64 {
     use std::hash::{Hash, Hasher};
     let mut h = std::collections::hash_map::DefaultHasher::new();
@@ -329,10 +329,10 @@ fn signature(watched: &Watched) -> u64 {
 }
 
 /// A name, size, modification time and whether it is a folder, without following a link.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 type Described = (std::ffi::OsString, u64, u128, bool);
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn describe(path: &Path) -> Option<Described> {
     let meta = std::fs::symlink_metadata(path).ok()?;
     let modified = meta.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_nanos());
@@ -341,7 +341,7 @@ fn describe(path: &Path) -> Option<Described> {
 
 /// A plugin folder's `plugin.json` always, then up to 256 of the other entries it holds directly,
 /// so a folder with very many files neither hides its manifest nor costs much to look at.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn plugin_folder(dir: &Path) -> Vec<Described> {
     let mut inner: Vec<Described> = std::fs::read_dir(dir)
         .map(|children| children.flatten().filter(|c| c.file_name() != "plugin.json").take(256).filter_map(|c| describe(&c.path())).collect())
@@ -531,7 +531,7 @@ pub(crate) fn wait_for_discovery(app: &mut SolveApp) {
     }
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod tests {
     use super::*;
     use serde_json::json;

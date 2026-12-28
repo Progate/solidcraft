@@ -45,7 +45,7 @@ mod actions;
 mod assistant;
 mod assistant_entry;
 mod attention;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod blur_plan;
 pub mod calendar;
 mod card;
@@ -314,7 +314,7 @@ pub use value_focus::*;
 pub use viewport_status::*;
 pub use wheel::{panel_scroll_offset, plain_wheel_sideways};
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod blur_plan_tests;
 #[cfg(any(test, feature = "test-support"))]
 #[path = "gallery_tests.rs"]

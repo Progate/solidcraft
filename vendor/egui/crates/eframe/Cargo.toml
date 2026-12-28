@@ -165,7 +165,7 @@ serde = { workspace = true, optional = true }
 
 # -------------------------------------------
 # native:
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 egui-winit = { workspace = true, default-features = false }
 image = { workspace = true, features = ["png"] } # Needed for app icon
 winit = { workspace = true, default-features = false, features = ["rwh_06"] }
@@ -221,7 +221,7 @@ windows-sys = { workspace = true, features = [
 
 # -------------------------------------------
 # web:
-[target.'cfg(target_arch = "wasm32")'.dependencies]
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
 bytemuck.workspace = true
 egui = { workspace = true, features = ["web_file"] }
 image = { workspace = true, features = ["png"] } # For copying images
@@ -297,5 +297,5 @@ egui-wgpu = { workspace = true, optional = true, features = [
 wgpu = { workspace = true, optional = true }
 
 # Native dev dependencies for testing
-[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dev-dependencies]
 directories.workspace = true

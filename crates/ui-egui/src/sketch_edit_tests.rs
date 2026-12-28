@@ -1442,7 +1442,7 @@ fn model_sketch_fallback_preserves_render_and_sheet_ground_views() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn moving_a_sketching_view_to_another_window_keeps_its_owner_and_camera_return() {
     use serde_json::json;
@@ -1479,7 +1479,7 @@ fn closing_the_sketch_owner_finishes_before_removing_its_runtime_identity() {
     crate::sketch_view::sync(&mut app).unwrap();
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn starting_a_sketch_in_another_window_changes_only_the_destination_camera() {
     use serde_json::json;
@@ -1600,7 +1600,7 @@ fn model_sketch_fallback_parks_one_card_in_a_full_sheet_or_render_layout() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn refused_new_edit_finishes_and_notifies_the_original_window_exactly_once() {
     use serde_json::json;
@@ -1690,7 +1690,7 @@ fn malformed_new_sketch_target_keeps_the_previous_sketch_finished() {
     assert_eq!(app.sketch_notices.latest_for(app.session.uid, 0).unwrap().sketch, first);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn closing_local_siblings_never_finishes_a_sketch_in_another_window() {
     use serde_json::json;
@@ -1713,7 +1713,7 @@ fn closing_local_siblings_never_finishes_a_sketch_in_another_window() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn changing_an_unfocused_window_layout_keeps_the_live_sketch_registry_and_focus() {
     use serde_json::json;
@@ -1736,7 +1736,7 @@ fn changing_an_unfocused_window_layout_keeps_the_live_sketch_registry_and_focus(
     assert!(app.docs.views.views_of(window).unwrap().is_tiled());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn reopening_a_notice_follows_its_moved_owner_even_from_a_foreign_child() {
     use serde_json::json;
@@ -1779,7 +1779,7 @@ fn reopening_a_notice_with_a_closed_owner_resolves_a_live_model_view() {
     assert_eq!(app.session.active_sketch, Some(sketch));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn closing_an_earlier_sketch_refreshes_the_restored_model_without_another_tool() {
     use serde_json::json;
@@ -1806,7 +1806,7 @@ fn closing_an_earlier_sketch_refreshes_the_restored_model_without_another_tool()
     assert!(h.app.sketch_refreshes.is_empty());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_refused_drawing_tool_refreshes_a_finished_model_sketch_without_a_history_command() {
     use serde_json::json;
@@ -1835,7 +1835,7 @@ fn a_refused_drawing_tool_refreshes_a_finished_model_sketch_without_a_history_co
     assert!(h.app.sketch_notices.latest_for(uid, 0).is_some());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_new_edit_supersedes_a_tool_waiting_for_sketch_model_catch_up() {
     use serde_json::json;
@@ -1857,7 +1857,7 @@ fn a_new_edit_supersedes_a_tool_waiting_for_sketch_model_catch_up() {
     assert!(h.app.dialog.is_none());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn stopped_sketch_catch_up_rejects_even_an_already_finished_worker_result() {
     use serde_json::json;
@@ -1885,7 +1885,7 @@ fn stopped_sketch_catch_up_rejects_even_an_already_finished_worker_result() {
     assert!(!h.app.session.stop_token().is_stopped(), "stopping one refresh leaves the document usable");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn sketch_model_refreshes_are_bounded_and_current_design_gets_the_first_slot() {
     use serde_json::json;
@@ -1947,7 +1947,7 @@ fn sheet_sketch_mode_owns_one_sheet_view_and_never_turns_its_camera() {
     assert_eq!(app.cam, before);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn sheet_sketch_fallback_opens_beside_the_focused_child_without_changing_the_main_host() {
     use serde_json::json;
@@ -2035,7 +2035,7 @@ fn closing_a_sheet_sketch_owner_finishes_and_its_notice_resolves_a_replacement_s
     assert!(app.pre_sketch_cam.is_none());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn sheet_sketch_moving_between_windows_keeps_owner_and_routes_its_finish_notice() {
     use serde_json::json;

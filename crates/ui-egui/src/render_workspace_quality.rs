@@ -85,7 +85,7 @@ pub(super) fn cpu_threads_controls(app: &mut SolveApp, ui: &mut egui::Ui) {
         tr!(app, "render.cpu_threads_custom").to_string(),
     ];
     let label = tr!(app, "render.cpu_threads").to_string();
-    ui.add_enabled_ui(!cfg!(target_arch = "wasm32"), |ui| {
+    ui.add_enabled_ui(!cfg!(all(target_arch = "wasm32", target_os = "unknown")), |ui| {
         let response = ui_kit::row(ui, &label, |ui| {
             let response = ui.scope(|ui| {
                 if ui_kit::segmented(
@@ -117,7 +117,7 @@ pub(super) fn cpu_threads_controls(app: &mut SolveApp, ui: &mut egui::Ui) {
         }
     });
     app.render_workspace.view.dirty |= before != app.render_workspace.view.raytrace.threads;
-    let key = if cfg!(target_arch = "wasm32") { "render.cpu_threads_web" } else { "render.cpu_threads_help" };
+    let key = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { "render.cpu_threads_web" } else { "render.cpu_threads_help" };
     ui_kit::text(ui, app.tr_by_id(key), ui_kit::Text::Note(key));
 }
 

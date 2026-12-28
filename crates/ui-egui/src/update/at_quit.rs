@@ -82,7 +82,7 @@ pub fn root(kind: &InstallKind, exe: &Path) -> Option<PathBuf> {
 
 /// Whether this quit looks for the other programs at all.
 fn looks(app: &SolveApp) -> bool {
-    !cfg!(target_arch = "wasm32")
+    !cfg!(all(target_arch = "wasm32", target_os = "unknown"))
         && !super::STORE_BUILD
         && app.quit_requested
         // Answered by the user or the control channel; not the system's own quit.
@@ -220,7 +220,7 @@ fn end(app: &mut SolveApp, ending: Ending) {
         return;
     }
     log::info!("quit: ending {}", others::describe(&[ending.guarded.as_slice(), ending.consented.as_slice()].concat()));
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         app.updater.at_quit.ending = crate::worker::spawn_or_run("quit-end-others", move || {
             let mut still = others::close(&ending.guarded, false, &others::system());
@@ -231,7 +231,7 @@ fn end(app: &mut SolveApp, ending: Ending) {
         });
     }
     // The browser app has no other programs to end ([`looks`] never starts there).
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = ending;
 }
 

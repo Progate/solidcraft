@@ -334,7 +334,7 @@ impl egui::Plugin for InspectionPlugin {
 ///
 /// # Errors
 /// When the env-configured address can't be bound.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn attach_from_env(ctx: &Context, label: Option<String>) -> std::io::Result<bool> {
     let Some(addr) = crate::bind_addr_from_env() else {
         return Ok(false);
@@ -354,7 +354,7 @@ pub fn attach_from_env(ctx: &Context, label: Option<String>) -> std::io::Result<
 ///
 /// # Errors
 /// When `addr` can't be parsed or bound.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn serve(ctx: &Context, addr: &str) -> std::io::Result<()> {
     use std::net::{TcpListener, ToSocketAddrs as _};
 
@@ -400,7 +400,7 @@ pub fn serve(ctx: &Context, addr: &str) -> std::io::Result<()> {
 ///
 /// # Errors
 /// On any socket I/O failure.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn serve_connection(stream: std::net::TcpStream, ctx: &Context) -> std::io::Result<()> {
     use crate::protocol::{read_message, write_handshake, write_message};
 

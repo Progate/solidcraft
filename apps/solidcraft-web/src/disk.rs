@@ -6,7 +6,7 @@
 //! API (Firefox, Safari) keep designs in the origin private file system (`files.rs`).
 //!
 //! The path logic is plain Rust and tested natively; the browser calls are wasm-only.
-#![cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+#![cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), allow(dead_code))]
 
 /// Where a design on the computer's disk appears to the engine.
 pub const PREFIX: &str = "/disk/";
@@ -421,10 +421,10 @@ pub fn rename_kind_refusal(from: &str, to: &str) -> Option<String> {
     (io::is_drawing_path(from) && !io::is_drawing_path(to)).then(|| format!("keep a drawing's extension (.{})", io::DRAWING_EXT))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub use web::*;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod web {
     use std::cell::RefCell;
     use std::collections::HashMap;

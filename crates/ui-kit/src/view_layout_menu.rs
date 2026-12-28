@@ -183,7 +183,7 @@ pub(crate) fn definition(strip: &TabStrip<'_>, data: &LayoutMenu) -> Vec<crate::
     rows.push(item("layout.reset_cameras", &data.text.reset, ""));
     let mut clean = item("layout.clean", &data.text.clean, "");
     // F11 toggles the browser's fullscreen and never reaches the app there (#26128).
-    if crate::key_reaches_the_app("F11", cfg!(target_arch = "wasm32")) {
+    if crate::key_reaches_the_app("F11", cfg!(all(target_arch = "wasm32", target_os = "unknown"))) {
         clean = clean.key("F11");
     }
     clean.checked = Some(data.clean);

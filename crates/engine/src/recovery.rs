@@ -621,10 +621,10 @@ struct DocumentMatch {
     equal: bool,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct WakeAfterWrite<F: FnOnce()>(Option<F>);
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl<F: FnOnce()> Drop for WakeAfterWrite<F> {
     fn drop(&mut self) {
         if let Some(wake) = self.0.take() {
@@ -830,7 +830,7 @@ impl Autosaver {
             return Ok(false);
         }
         let Some(snapshot) = self.begin(s) else { return Ok(false) };
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let (tx, rx) = std::sync::mpsc::channel();
             let source = snapshot.source.clone();
@@ -852,7 +852,7 @@ impl Autosaver {
                 }
             }
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             drop(wake);
             self.write(s, snapshot)?;
@@ -1655,7 +1655,7 @@ mod tests {
 
     /// A leftover marker makes the next launch skip all saved tabs. Match each finished
     /// design by its path even if the spelling changed while opening it (#27594).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn reopen_guard_clears_equivalent_paths_without_looking_up_the_design() {
         let d = dir("reopen-paths");

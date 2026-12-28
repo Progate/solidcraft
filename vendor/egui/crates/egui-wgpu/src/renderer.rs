@@ -9,13 +9,13 @@ use wgpu::util::DeviceExt as _;
 
 // Only implements Send + Sync on wasm32 in order to allow storing wgpu resources on the type map.
 #[cfg(not(all(
-    target_arch = "wasm32",
+    all(target_arch = "wasm32", target_os = "unknown"),
     not(feature = "fragile-send-sync-non-atomic-wasm"),
 )))]
 /// You can use this for storage when implementing [`CallbackTrait`].
 pub type CallbackResources = type_map::concurrent::TypeMap;
 #[cfg(all(
-    target_arch = "wasm32",
+    all(target_arch = "wasm32", target_os = "unknown"),
     not(feature = "fragile-send-sync-non-atomic-wasm"),
 ))]
 /// You can use this for storage when implementing [`CallbackTrait`].
@@ -1325,7 +1325,7 @@ impl ScissorRect {
 // On wasm this only holds with `fragile-send-sync-non-atomic-wasm` and without threads;
 // look at the feature flag for an explanation.
 #[cfg(any(
-    not(target_arch = "wasm32"),
+    not(all(target_arch = "wasm32", target_os = "unknown")),
     all(
         feature = "fragile-send-sync-non-atomic-wasm",
         not(target_feature = "atomics")

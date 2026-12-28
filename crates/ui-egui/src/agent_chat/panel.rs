@@ -6,7 +6,7 @@ use crate::ui_kit::{Container, Edge, Surface};
 use egui::{Align, Align2, Color32, Id, Layout, Rect, RichText, Sense, Stroke, pos2, vec2};
 use solidcraft_engine::panels::Flow;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use super::export::export_dialog;
 use super::*;
 use crate::ui_kit;
@@ -28,7 +28,7 @@ impl AgentPanelPrefs {
         Self { popped: p.agent_chat_popped, window: p.agent_chat_window }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn write(&self, p: &mut crate::prefs::Prefs) {
         p.agent_chat_popped = self.popped;
         p.agent_chat_window = self.window;
@@ -44,14 +44,14 @@ pub enum PanelAction {
     /// New chat, confirmed.
     NewChat,
     /// Save a snapshot of the retained conversation.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     ExportConversation {
         include_tools: bool,
     },
     /// Look for installed agents again (desktop only, as discovery and agents are).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     Refresh,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     Connect,
     Disconnect,
     /// Talk to another agent (the current one is disconnected).
@@ -72,7 +72,7 @@ pub enum PanelAction {
     SetMode(String),
     SetModel(String),
     SetCustomModel(String),
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     SetServiceTier(agents::ServiceTier),
     SetConfigOption {
         id: String,
@@ -93,7 +93,7 @@ pub enum PanelAction {
     /// (macOS).
     ChooseAny,
     /// Attach the clipboard's picture (desktop only, as the clipboard reader is).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     PastePicture,
     /// Answer the permission request at this index with an option (none: cancel).
     AnswerPermission(usize, Option<String>),
@@ -107,7 +107,7 @@ pub enum PanelAction {
         mode: agents::Mode,
     },
     /// Attach a picture pasted into the text box (desktop only).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     AttachPicture(super::paste::Picture),
     /// Continue the task the agent could not finish (the provider's usage limit, or any other
     /// error): it goes again with a note that it was cut short (#16318).
@@ -137,11 +137,11 @@ pub fn run(app: &mut SolveApp, ctx: &egui::Context, action: PanelAction) {
     match action {
         PanelAction::RequestNewChat => request_new_chat(app),
         PanelAction::NewChat => new_chat(app),
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         PanelAction::ExportConversation { include_tools } => save_conversation(app, ctx, include_tools),
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         PanelAction::Refresh => refresh(app, ctx),
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         PanelAction::Connect => connect(app, ctx),
         PanelAction::Disconnect => disconnect(app),
         PanelAction::SwitchAgent(id) => {
@@ -168,7 +168,7 @@ pub fn run(app: &mut SolveApp, ctx: &egui::Context, action: PanelAction) {
         PanelAction::SetCustomModel(m) => {
             set_custom_model(app, &m);
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         PanelAction::SetServiceTier(tier) => super::set_service_tier(app, tier),
         PanelAction::SetConfigOption { id, value } => set_config_option(app, &id, &value),
         PanelAction::StartPick { at } => start_pick(app, at),
@@ -180,7 +180,7 @@ pub fn run(app: &mut SolveApp, ctx: &egui::Context, action: PanelAction) {
         }
         PanelAction::ChooseFolder => app.pick_folders(|app, paths| attach_dropped(app, paths.into_iter().map(std::path::PathBuf::from))),
         PanelAction::ChooseAny => app.pick_files_or_folders(|app, paths| attach_dropped(app, paths.into_iter().map(std::path::PathBuf::from))),
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         PanelAction::PastePicture => {
             if let Err(e) = paste_picture(app) {
                 app.agent_chat.notice(e, true);
@@ -193,7 +193,7 @@ pub fn run(app: &mut SolveApp, ctx: &egui::Context, action: PanelAction) {
             app.preferences.agent_permissions.insert(id, mode);
         }
         PanelAction::SetPermission { agent: None, mode } => app.preferences.ai_permissions = mode,
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         PanelAction::AttachPicture(p) => {
             if let Err(e) = attach_rgba(app, p.width, p.height, &p.rgba) {
                 app.agent_chat.notice(e, true);
@@ -217,7 +217,7 @@ pub fn run(app: &mut SolveApp, ctx: &egui::Context, action: PanelAction) {
 /// What the pointer is on in the chat, to light its target in the model: the panel says which pill
 /// or chip, the host looks up what it stands for after the draw ([`light_hovered`]). View state, not
 /// something asked: it lasts the frame.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Hovered {
     /// A pill in the message box, by its number.
@@ -436,9 +436,9 @@ fn toggle_pressed_on(ctx: &egui::Context, keys: &[String], windows: bool) -> boo
     })
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const THUMB_MAX: (f32, f32) = (150.0, 56.0);
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const PREVIEW_MAX: (f32, f32) = (560.0, 380.0);
 
 /// Show or hide the panel (a folded panel unfolds first).
@@ -557,7 +557,7 @@ pub fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
             ctx.request_repaint();
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if visible {
         new_chat_shortcut(&mut app.agent_chat, &ctx);
         if app.agent_chat.detection.is_none() && app.agent_chat.detecting.is_none() {
@@ -585,7 +585,7 @@ pub(crate) fn prepare_shared(app: &mut SolveApp, ctx: &egui::Context) {
     if shown(app) {
         new_chat_shortcut(&mut app.agent_chat, ctx);
         run_actions(app, ctx);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if app.agent_chat.open && app.agent_chat.detection.is_none() && app.agent_chat.detecting.is_none() {
             refresh(app, ctx);
         }
@@ -602,7 +602,7 @@ pub(crate) fn finish_shared(app: &mut SolveApp, ctx: &egui::Context) {
     }
     if !shown(app) || !app.agent_chat.open {
         app.agent_chat.keyboard_owned = false;
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         app.agent_chat.quote_anchor.clear();
         app.agent_chat.hover.clear();
         if super::entity_links::expire_hover(app) {
@@ -613,7 +613,7 @@ pub(crate) fn finish_shared(app: &mut SolveApp, ctx: &egui::Context) {
     }
     if app.agent_chat.panel_rect.is_none() {
         app.agent_chat.keyboard_owned = false;
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         app.agent_chat.quote_anchor.clear();
         // Not drawn this frame: nothing in it is under the pointer.
         app.agent_chat.hover.clear();
@@ -621,7 +621,7 @@ pub(crate) fn finish_shared(app: &mut SolveApp, ctx: &egui::Context) {
             ctx.request_repaint();
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if !shared_section(app).is_some_and(|section| section.location.zone() == solidcraft_engine::panels::Zone::Window) {
         gallery_window(&mut app.agent_chat, ctx);
         export_dialog(&mut app.agent_chat, ctx);
@@ -643,7 +643,7 @@ pub(crate) fn shared_content(app: &mut SolveApp, ui: &mut egui::Ui, flow: Flow) 
     draw_content(&mut app.agent_chat, &view, &prefs, ui, flow);
     hand_over(app, ui);
     let ctx = ui.ctx().clone();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if ctx.viewport_id() != egui::ViewportId::ROOT {
         if ui.is_enabled() {
             window_input(&mut app.agent_chat, &ctx, ui.max_rect());
@@ -660,7 +660,7 @@ pub(crate) fn shared_content(app: &mut SolveApp, ui: &mut egui::Ui, flow: Flow) 
     run_actions(app, &ctx);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn finish_native_window(app: &mut SolveApp, ctx: &egui::Context) {
     export_dialog(&mut app.agent_chat, ctx);
     run_actions(app, ctx);
@@ -715,7 +715,7 @@ const CHIP_CHARS: usize = 26;
 const CHIP_PAD: f32 = 13.0;
 
 /// One thing in a group's rows: its heading, a chip for an item, or the "+N more" note.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 enum ChipPart<'a> {
     Heading(String),
     /// An item and its place among all of the context's items.
@@ -728,7 +728,7 @@ enum ChipPart<'a> {
 /// model. `gone` flags the items that have left the design (struck through); each chip is
 /// published as `{handle}:chip:{place}`. The rows are filled by hand: egui wraps plain widgets,
 /// not framed ones, and one row wider than the chat would widen the whole panel.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn context_chips(ui: &mut egui::Ui, context: &Context, gone: &[bool], handle: &str) -> ChipEvents {
     let mut events = ChipEvents::default();
     if context.is_empty() {
@@ -820,21 +820,21 @@ fn context_chips(ui: &mut egui::Ui, context: &Context, gone: &[bool], handle: &s
 }
 
 /// What happened to a row of chips this frame: the pointer is on one (its place in the context).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Default)]
 struct ChipEvents {
     hovered: Option<usize>,
 }
 
 /// `s` cut to `max` characters, with an ellipsis.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn shorten(s: &str, max: usize) -> String {
     if s.chars().count() <= max { s.to_string() } else { format!("{}…", s.chars().take(max.saturating_sub(1)).collect::<String>()) }
 }
 
 /// The pictures of a message as small thumbnails in a row. Hovering one shows it bigger for as long
 /// as the pointer stays; a click returns its place in the row, to open the viewer there.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn picture_strip(ui: &mut egui::Ui, n: usize, pictures: &[Picture]) -> Option<usize> {
     let t = Tokens::get();
     let mut clicked = None;
@@ -873,7 +873,7 @@ fn picture_strip(ui: &mut egui::Ui, n: usize, pictures: &[Picture]) -> Option<us
 }
 
 /// `size` scaled to fit in `max`, keeping its shape (never below one point).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn fit(size: egui::Vec2, max: egui::Vec2) -> egui::Vec2 {
     let scale = (max.x / size.x.max(1.0)).min(max.y / size.y.max(1.0)).min(2.0);
     vec2((size.x * scale).max(1.0), (size.y * scale).max(1.0))
@@ -881,7 +881,7 @@ fn fit(size: egui::Vec2, max: egui::Vec2) -> egui::Vec2 {
 
 /// The viewer: a message's pictures over the app, one at a time with a counter, Previous and Next
 /// (also the arrow keys), closed with the button, Esc or a click outside.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn gallery_window(chat: &mut AgentChat, ctx: &egui::Context) {
     let Some(mut gallery) = chat.gallery.take() else { return };
     let count = gallery.pictures.len();
@@ -934,19 +934,19 @@ fn gallery_window(chat: &mut AgentChat, ctx: &egui::Context) {
 
 /// While files are dragged over the window: if they would drop on the chat, say so over it.
 fn show_drop_hint(chat: &AgentChat, ctx: &egui::Context) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(rect) = chat.drop_rect
         && ctx.input(|i| !i.raw.hovered_files.is_empty())
         && drop_is_ours(chat, ctx)
     {
         drop_hint(ctx, rect);
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = (chat, ctx);
 }
 
 /// Where dragged files will go: a tinted zone over the chat with a line of text.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn drop_hint(ctx: &egui::Context, area: Rect) {
     let t = Tokens::get();
     let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, Id::unique("sc_agent_chat_drop_hint")));
@@ -972,21 +972,21 @@ pub(crate) fn request_new_chat(app: &mut SolveApp) {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl AgentChat {
     pub(crate) fn can_export_conversation(&self) -> bool {
         self.items.iter().any(|item| matches!(item, Item::User { .. } | Item::Agent { thought: false, .. }))
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn request_export(chat: &mut AgentChat) {
     if chat.can_export_conversation() {
         chat.export_tools = Some(false);
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn save_conversation(app: &mut SolveApp, ctx: &egui::Context, include_tools: bool) {
     use crate::starting::{Poll, Worker};
 
@@ -1014,7 +1014,7 @@ fn save_conversation(app: &mut SolveApp, ctx: &egui::Context, include_tools: boo
     });
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn report_conversation_save(app: &mut SolveApp, result: std::io::Result<()>) {
     match result {
         Ok(()) => app.set_status(tr!("ui.agent_chat_export_saved"), false),
@@ -1061,7 +1061,7 @@ pub fn window_builder(document: &str, placed: bool, prefs: &AgentPanelPrefs, own
 /// The chat in its own window, named after the design: a native window on the desktop, which can
 /// go to another screen, or a window floating inside the app where the system can't open one.
 /// The system's close button closes the chat (it opens there again); Dock puts it back.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn window(chat: &mut AgentChat, view: &PanelView, ctx: &egui::Context, prefs: &mut AgentPanelPrefs, blur: &mut crate::blur::State) {
     let builder = window_builder(&view.document, chat.window_placed, prefs, ctx.viewport_id());
     chat.window_placed = true;
@@ -1105,7 +1105,7 @@ fn window(chat: &mut AgentChat, view: &PanelView, ctx: &egui::Context, prefs: &m
 }
 
 /// A detached Assistant owns its file drops and keyboard input in that viewport.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn window_input(chat: &mut AgentChat, ctx: &egui::Context, area: Rect) {
     let dropped = ctx.input_mut(|input| std::mem::take(&mut input.raw.dropped_files));
     if !dropped.is_empty() {
@@ -1127,7 +1127,7 @@ pub fn take_focus_for_text(popped: bool, over_text: bool, chat_active: Option<bo
 }
 
 /// A small drawn button for the standalone window.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn glyph_button(ui: &mut egui::Ui, kind: &str, tip: &str) -> egui::Response {
     let t = Tokens::get();
     let (r, resp) = ui.allocate_exact_size(vec2(t.form_close_size, t.form_close_size), Sense::click());
@@ -1161,7 +1161,7 @@ fn glyph_button(ui: &mut egui::Ui, kind: &str, tip: &str) -> egui::Response {
 }
 
 /// The standalone Assistant window title and actions.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn header(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui, prefs: &mut AgentPanelPrefs) {
     let t = Tokens::get();
     let state = chat.state();
@@ -1250,7 +1250,7 @@ fn header(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui, prefs: &mut
     });
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn body(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui, prefs: &mut AgentPanelPrefs) {
     header(chat, view, ui, prefs);
     content(chat, view, ui, Flow::Tall, prefs);
@@ -1258,21 +1258,21 @@ fn body(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui, prefs: &mut A
 }
 
 fn content(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui, flow: Flow, prefs: &AgentPanelPrefs) {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = (chat, view, flow, prefs);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if !view.shared {
         ui_kit::assistant_controls(ui, |ui| switcher(chat, view, ui));
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         ui.label(tr!("ui.agent_chat_desktop_only"));
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     desktop_body(chat, view, ui, flow, prefs);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn desktop_body(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui, flow: Flow, prefs: &AgentPanelPrefs) {
     let top = ui.cursor().top();
     let shared = view.shared;
@@ -1318,7 +1318,7 @@ fn desktop_body(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui, flow:
     finish_composer(chat, outcome);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn new_chat_confirmation(chat: &mut AgentChat, ui: &mut egui::Ui) {
     if chat.confirm_new {
         ui_kit::scope(ui, |ui| {
@@ -1341,19 +1341,19 @@ fn new_chat_confirmation(chat: &mut AgentChat, ui: &mut egui::Ui) {
 }
 
 /// Where the conversation keeps the height of its waiting Allow / Deny cards between frames.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn waiting_card_id() -> Id {
     Id::unique("sc_agent_chat_waiting_card")
 }
 
 /// The height from the first card that waits for an answer to the end of the conversation, as
 /// last drawn; `None` when no card waits.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn waiting_card_height(ctx: &egui::Context) -> Option<f32> {
     ctx.data(|d| d.get_temp::<f32>(waiting_card_id())).filter(|h| h.is_finite() && *h > 0.0)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn set_waiting_card_height(ctx: &egui::Context, height: Option<f32>) {
     ctx.data_mut(|d| {
         if let Some(h) = height {
@@ -1364,7 +1364,7 @@ fn set_waiting_card_height(ctx: &egui::Context, height: Option<f32>) {
     });
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn top_controls(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui, state: State, shared: bool, card: Option<f32>) -> f32 {
     let top = ui.cursor().top();
     let reveal_confirmation = shared && {
@@ -1417,7 +1417,7 @@ fn top_controls(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui, state
     ui.cursor().top() - top - picker.inner_rect.height().min(picker.content_size.y) + picker.content_size.y
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct ComposerOutcome {
     height: f32,
     send_clicked: bool,
@@ -1429,7 +1429,7 @@ struct ComposerOutcome {
     locked: bool,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn composer(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui, state: State, prefs: &AgentPanelPrefs) -> ComposerOutcome {
     // The input sits at the bottom of the panel and grows upwards: a long message makes its box
     // taller up to `edit_max`, then it scrolls, and the conversation takes what is left above. It
@@ -1489,7 +1489,7 @@ fn composer(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui, state: St
                     chat.thumbs.clear();
                 }
                 // Ctrl/Cmd+V: files and pictures on the clipboard attach; text goes to the box below.
-                #[cfg(not(target_arch = "wasm32"))]
+                #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                 if input_enabled
                     && focused
                     && let Some(action) = super::paste::handle(chat, ui)
@@ -1700,7 +1700,7 @@ fn composer(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui, state: St
 }
 
 /// Compact human-readable token count (`850`, `12.4k`, `200k`, `1.2M`).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn format_tokens(n: u64) -> String {
     if n >= 1_000_000 {
         let m = n as f64 / 1_000_000.0;
@@ -1714,7 +1714,7 @@ fn format_tokens(n: u64) -> String {
 }
 
 /// Compact token/context readout and detailed hover tooltip for the composer footer.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn format_usage(usage: backend::Usage) -> (String, String) {
     let effective_window = |win: u64| usage.compact_window.filter(|&c| c > 0 && c < win).unwrap_or(win);
     let short = match (usage.input_tokens, usage.output_tokens, usage.context_window) {
@@ -1750,7 +1750,7 @@ pub(super) fn format_usage(usage: backend::Usage) -> (String, String) {
     (short, lines.join("\n"))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Default)]
 pub(crate) struct QuoteAnchor {
     selecting: bool,
@@ -1762,7 +1762,7 @@ pub(crate) struct QuoteAnchor {
     latched_text: Option<String>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl QuoteAnchor {
     pub(crate) fn clear(&mut self) {
         self.selecting = false;
@@ -1774,7 +1774,7 @@ impl QuoteAnchor {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn quote_selection_overlay(chat: &mut AgentChat, ui: &egui::Ui, prose_rects: &[Rect]) {
     let ctx = ui.ctx();
     let (primary_pressed, primary_down, primary_released, press_origin, latest_pos) = ctx.input(|i| {
@@ -1896,7 +1896,7 @@ fn quote_selection_overlay(chat: &mut AgentChat, ui: &egui::Ui, prose_rects: &[R
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn transcript_body(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui) -> f32 {
     // Select All and Copy of the whole conversation, read before its labels see the keys.
     super::select_all::handle(chat, ui.ctx());
@@ -1958,7 +1958,7 @@ fn transcript_body(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui) ->
     stage_height + conversation.content_size.y
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn finish_composer(chat: &mut AgentChat, outcome: ComposerOutcome) {
     let ComposerOutcome { send_clicked, stop_clicked, enter, steer, esc, no_agent, locked, .. } = outcome;
     if esc || stop_clicked {
@@ -1984,7 +1984,7 @@ fn finish_composer(chat: &mut AgentChat, outcome: ComposerOutcome) {
 
 /// The header's second row: the agent this conversation uses (a compact switcher), the agent's
 /// own mode when it has modes, and the state of its login.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn switcher(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui) {
     let t = Tokens::get();
     let all = &view.agents;
@@ -2138,23 +2138,23 @@ fn switcher(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui) {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const FLATPAK_OVERRIDE: &str = "flatpak override --user io.tangencylabs.solidcraft --filesystem=~/.nvm:ro --filesystem=~/.local/bin:ro --filesystem=~/.local/share/claude:ro --filesystem=~/.claude --filesystem=~/.claude.json --share=network";
 
 /// The strictly confined Snap can neither see nor start the agents installed on the computer, and
 /// no permission the user can grant changes that (#1458).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn snap() -> bool {
     crate::update::is_snap(&|k: &str| std::env::var(k).ok().filter(|v| !v.trim().is_empty()))
 }
 
 /// A sandbox hides the agents installed on the computer, so an empty list says why.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn sandboxed() -> bool {
     std::env::var_os("FLATPAK_ID").is_some() || snap()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn no_agents_message() -> String {
     if std::env::var_os("FLATPAK_ID").is_some() {
         tr!("ui.agent_chat_flatpak_none_found")
@@ -2166,7 +2166,7 @@ pub(super) fn no_agents_message() -> String {
     .to_string()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn no_agents(ui: &mut egui::Ui) {
     let flatpak = std::env::var_os("FLATPAK_ID").is_some();
     let style = if sandboxed() { ui_kit::Text::Report("none", false) } else { ui_kit::Text::Note("none") };
@@ -2184,7 +2184,7 @@ pub(super) fn no_agents(ui: &mut egui::Ui) {
 
 /// The width of a provider or model picker: its label's, from the usual picker width up to 200
 /// points and never wider than the panel, so a short name is read whole and a long one truncates.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn picker_width(ui: &egui::Ui, label: &str) -> f32 {
     let t = Tokens::get();
     let label: String = label.chars().take(64).collect();
@@ -2193,7 +2193,7 @@ fn picker_width(ui: &egui::Ui, label: &str) -> f32 {
     text.clamp(t.form_label_width, most)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn service_tier_picker(chat: &mut AgentChat, ui: &mut egui::Ui, entry: &agents::Entry) {
     let tiers = entry.service_tiers();
     if tiers.is_empty() {
@@ -2220,13 +2220,13 @@ fn service_tier_picker(chat: &mut AgentChat, ui: &mut egui::Ui, entry: &agents::
     response.backing_on_hover_text(format!("{label}\n{}", tr!("ui.agent_chat_service_tier_tip")));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn is_service_tier_option(option: &acp::ConfigOption) -> bool {
     matches!(option.category.as_str(), "speed" | "service_tier" | "service-tier")
         || (option.category.is_empty() && matches!(option.id.as_str(), "service_tier" | "service-tier"))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn config_choice_name<'a>(option: &acp::ConfigOption, choice: &'a acp::ConfigChoice) -> &'a str {
     // Codex ACP's fast-mode select advertises On and Off but expects those choices by ID.
     match (option.category.as_str(), option.id.as_str(), choice.value.as_str()) {
@@ -2236,18 +2236,18 @@ pub(super) fn config_choice_name<'a>(option: &acp::ConfigOption, choice: &'a acp
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn config_value<'a>(option: &'a acp::ConfigOption, current: Option<&'a acp::ConfigChoice>) -> &'a str {
     current.map_or(option.current_value.as_str(), |choice| config_choice_name(option, choice))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn config_name(option: &acp::ConfigOption) -> &str {
     if option.name.is_empty() { &option.id } else { &option.name }
 }
 
 /// "Name · value", so each picker says what it sets.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn config_button_label(option: &acp::ConfigOption, current: Option<&acp::ConfigChoice>) -> String {
     let selected = config_value(option, current);
     if is_service_tier_option(option) {
@@ -2258,12 +2258,12 @@ fn config_button_label(option: &acp::ConfigOption, current: Option<&acp::ConfigC
 }
 
 /// The most characters of a picker's label that are shown.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const CONFIG_LABEL_CHARS: usize = 64;
 
 /// An agent's select options are authoritative. Compact value pickers share a strip below the
 /// agent switcher; only a narrow chat wraps them, rather than spending two full rows per option.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn config_selects(chat: &mut AgentChat, ui: &mut egui::Ui, options: &[acp::ConfigOption], visible_models: &[String]) {
     let t = Tokens::get();
     let pending = chat.config_pending;
@@ -2298,7 +2298,7 @@ fn config_selects(chat: &mut AgentChat, ui: &mut egui::Ui, options: &[acp::Confi
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn config_select(chat: &mut AgentChat, ui: &mut egui::Ui, option: &acp::ConfigOption, width: f32, pending: bool, visible_models: &[String]) {
     let t = Tokens::get();
     let is_model = super::is_model_option(option);
@@ -2427,7 +2427,7 @@ fn config_select(chat: &mut AgentChat, ui: &mut egui::Ui, option: &acp::ConfigOp
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn compact_text(text: &str, max_chars: usize) -> String {
     let mut chars = text.chars();
     let short: String = chars.by_ref().take(max_chars).collect();
@@ -2435,7 +2435,7 @@ fn compact_text(text: &str, max_chars: usize) -> String {
 }
 
 #[cfg(test)]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod config_ui_tests {
     use super::*;
 
@@ -2769,13 +2769,13 @@ mod config_ui_tests {
 
 /// What is drawn under the agent switcher keeps the switcher's side margin (#10172): it starts
 /// where the switcher's fields start, not at the panel's edge.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn inset<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
     egui::Frame::NONE.inner_margin(egui::Margin::symmetric(Tokens::get().space_12 as i8, 0)).show(ui, add).inner
 }
 
 /// Before the first connection: what's installed, how to install the rest, and Add agent.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn picker(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui) {
     let open = chat.picking.unwrap_or(!chat.state().running() && chat.items.is_empty());
     if !open {
@@ -2785,7 +2785,7 @@ fn picker(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui) {
 }
 
 /// [`picker`]'s content: the agents found, Refresh and Add agent, and what isn't installed.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn agent_list(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui) {
     let all = &view.agents;
     let current = view.current.clone();
@@ -2823,7 +2823,7 @@ fn agent_list(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui) {
     missing_agents(ui, "sc_agent_missing", heading, all.is_empty(), chat.detection.as_ref());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn missing_agents(ui: &mut egui::Ui, id: &str, heading: &str, default_open: bool, detection: Option<&discover::Detection>) {
     let Some(detection) = detection else { return };
     if snap() || detection.missing.is_empty() {
@@ -2844,7 +2844,7 @@ pub(super) fn missing_agents(ui: &mut egui::Ui, id: &str, heading: &str, default
     });
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn auth_box(chat: &mut AgentChat, ui: &mut egui::Ui) {
     ui_kit::section(ui, "authentication", tr!("ui.agent_chat_auth_title"), true, |ui| {
         ui.set_width(ui.available_width());
@@ -2898,7 +2898,7 @@ fn auth_box(chat: &mut AgentChat, ui: &mut egui::Ui) {
 /// message — the prompt as entered, or the assistant's original Markdown — and nothing else.
 /// A streaming reply copies the stable text received so far, which is what `text` holds.
 /// Returns whether the button holds keyboard focus.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn copy_message_button(ui: &mut egui::Ui, n: usize, text: &str) -> bool {
     let b = ui_kit::button(ui, tr!("ui.agent_chat_copy_message"), ui_kit::Button::Small);
     solidcraft_ui_registry::publish_handle(&format!("agent_chat:copy:{n}"), b.rect.center());
@@ -2909,7 +2909,7 @@ fn copy_message_button(ui: &mut egui::Ui, n: usize, text: &str) -> bool {
 }
 
 /// When a message or tool call came in, small and dim ("3 min ago"); its exact time on hover.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn time_label(ui: &mut egui::Ui, n: usize, stamp: &times::Stamp, now: f64) {
     let (Some(ago), Some(exact)) = (times::ago(stamp, now), times::exact(stamp)) else { return };
     let t = Tokens::get();
@@ -2918,7 +2918,7 @@ fn time_label(ui: &mut egui::Ui, n: usize, stamp: &times::Stamp, now: f64) {
 }
 
 /// After the last item of an answer: how long it took ("Answered in 23 min").
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn took_line(ui: &mut egui::Ui, stamp: &times::Stamp) {
     if let Some(text) = times::took(stamp) {
         let t = Tokens::get();
@@ -2933,7 +2933,7 @@ fn took_line(ui: &mut egui::Ui, stamp: &times::Stamp) {
 /// With text selected, the menu first offers Copy for just that text (#10882): the right-click
 /// keeps the selection, and the menu holds the text it opened with, since the press on its row
 /// ends the selection before the click is reported.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn copy_message_menu(ui: &egui::Ui, response: &egui::Response, n: usize, text: &str, allow_quote: bool) -> Option<String> {
     solidcraft_ui_registry::publish_rect(&format!("agent_chat:msg:{n}"), response.rect);
     ui_kit::keep_selection_on_right_click(response);
@@ -2986,7 +2986,7 @@ fn copy_message_menu(ui: &egui::Ui, response: &egui::Response, n: usize, text: &
 /// that edge does: a click, a double click or a held press on a line by the edge, or a drag from
 /// there into the conversation, scrolls nothing. `ui`: the conversation's scroll area, once its
 /// content is drawn.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn scroll_while_selecting(ui: &egui::Ui) {
     // Scrolling starts this far inside the edge, and goes this many points a second for each
     // point further out, up to four times as far out; once the pointer has moved more than
@@ -3016,7 +3016,7 @@ fn scroll_while_selecting(ui: &egui::Ui) {
 }
 
 /// Layout key invalidating cached transcript block heights when wrapping, typography, or theme changes.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 struct TranscriptLayoutKey {
     width_px: i32,
@@ -3025,7 +3025,7 @@ struct TranscriptLayoutKey {
     fonts: [(i32, i32); 2],
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Clone, Copy, Debug)]
 struct MeasuredBlock {
     sig: u64,
@@ -3034,7 +3034,7 @@ struct MeasuredBlock {
 }
 
 /// Measured per-block heights and pinning state for viewport-virtualized transcript layout.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Clone, Debug, Default)]
 pub(super) struct TranscriptLayoutCache {
     key: Option<TranscriptLayoutKey>,
@@ -3052,7 +3052,7 @@ pub(super) struct TranscriptLayoutCache {
     pub(super) full_layout: bool,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl TranscriptLayoutCache {
     pub(super) fn clear(&mut self) {
         self.key = None;
@@ -3093,7 +3093,7 @@ impl TranscriptLayoutCache {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct ConversationAcc {
     prose_rects: Vec<Rect>,
     answer: Option<(usize, Option<String>)>,
@@ -3111,7 +3111,7 @@ struct ConversationAcc {
     clear_quote: bool,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn block_signature(chat: &AgentChat, view: &PanelView, ctx: &egui::Context, range: std::ops::Range<usize>, current: &Revision) -> Option<u64> {
     use std::hash::{Hash, Hasher};
 
@@ -3233,7 +3233,7 @@ fn block_signature(chat: &AgentChat, view: &PanelView, ctx: &egui::Context, rang
     Some(h.finish())
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[allow(clippy::too_many_arguments)]
 fn draw_conversation_block(
     chat: &mut AgentChat,
@@ -3622,7 +3622,7 @@ fn draw_conversation_block(
 }
 
 /// Whether laying out the block starting at item `n` emits at least one keyboard Tab stop (`Sense::FOCUSABLE`).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn block_has_tab_stop(chat: &AgentChat, view: &PanelView, ctx: &egui::Context, n: usize, current: &Revision, screen_reader: bool) -> bool {
     if is_tool_run_item(&chat.items[n]) {
         // Either the group toggle header (when collapsible) or at least one visible tool card
@@ -3654,7 +3654,7 @@ fn block_has_tab_stop(chat: &AgentChat, view: &PanelView, ctx: &egui::Context, n
 }
 
 /// Lay out all items and trailing prompt queue when drawing without scroll viewport culling.
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(super) fn conversation(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui, room: f32) -> Vec<Rect> {
     conversation_in_viewport(chat, view, ui, room, None, None)
 }
@@ -3665,7 +3665,7 @@ pub(super) fn conversation(chat: &mut AgentChat, view: &PanelView, ui: &mut egui
 /// Lays out visible blocks inside `clip_y`, measuring unmeasured or changed blocks for real until
 /// two consecutive frames match, and allocating exact cached height for culled off-screen blocks
 /// unless pinned by selection or keyboard focus (plus the nearest Tab-stop neighbors).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn conversation_in_viewport(
     chat: &mut AgentChat,
     view: &PanelView,
@@ -4057,7 +4057,7 @@ fn conversation_in_viewport(
 /// comes from their height the frame before; a frame that measures a new height is laid out
 /// again, so they never show in the wrong place. Taller than the room, the conversation keeps its
 /// bottom in view, so the hint stays just above the message box and the start scrolls up.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn new_chat_intro(ui: &mut egui::Ui, room: f32) {
     let t = Tokens::get();
     let id = ui.scope_id().with("sc_agent_chat_intro_height");
@@ -4080,7 +4080,7 @@ fn new_chat_intro(ui: &mut egui::Ui, room: f32) {
 }
 
 /// The files that went (or will go) with a message, by name.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn files_line<'a>(ui: &mut egui::Ui, names: impl Iterator<Item = &'a str>) {
     let list = names.collect::<Vec<_>>().join(", ");
     if !list.is_empty() {
@@ -4099,7 +4099,7 @@ pub(super) const CHIPS_MAX_HEIGHT: f32 = 112.0;
 /// The items of a message that are not pills in its text (those of Attach selection, or all of them
 /// when the message has no pills), with their "gone" flags and each one's place among all of the
 /// message's items: the chips below the message.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn unplaced<'a>(context: &'a Context, gone: &'a [bool]) -> (std::borrow::Cow<'a, Context>, std::borrow::Cow<'a, [bool]>, Vec<usize>) {
     use std::borrow::Cow;
     if context.groups.is_empty() {
@@ -4120,7 +4120,7 @@ fn unplaced<'a>(context: &'a Context, gone: &'a [bool]) -> (std::borrow::Cow<'a,
 /// the design, which strikes through the pills they are in; `selected`: the whole transcript is
 /// selected (#10676). Returns the number of the pill under the pointer (its group), for the host to
 /// light what it stands for.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[allow(clippy::too_many_arguments)]
 fn user_text(
     ui: &mut egui::Ui,
@@ -4179,19 +4179,19 @@ fn user_text(
 }
 
 /// The id of the message box.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn input_id() -> Id {
     Id::unique("sc_agent_chat_input")
 }
 
 /// Where the caret is in the message box (a character), if it has been in it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn caret(ctx: &egui::Context) -> Option<usize> {
     egui::TextEdit::load_state(ctx, input_id()).and_then(|s| s.cursor.char_range()).map(|r| r.primary.index.0)
 }
 
 /// Put the caret of the message box at a character, and focus the box.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn place_caret(ctx: &egui::Context, at: usize) {
     let mut state = egui::TextEdit::load_state(ctx, input_id()).unwrap_or_default();
     state.cursor.set_char_range(Some(egui::text::CCursorRange::one(egui::text::CCursor::new(at))));
@@ -4203,7 +4203,7 @@ fn place_caret(ctx: &egui::Context, at: usize) {
 /// [`pills`]), so the box edits, selects and pastes as always; what is added here: the caret goes
 /// after a pill just made, Backspace and Delete take a pill whole, typing `@` asks the host to open
 /// the picker where the `@` was, and the pointer on a pill shows what it stands for.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn pill_input(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui, focused: bool, hint: &str) -> egui::Response {
     let ctx = ui.ctx().clone();
     let t = Tokens::get();
@@ -4310,7 +4310,7 @@ fn pill_input(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui, focused
 /// a file mark), the name cut to fit, and a × that takes the file off. Laid out by hand: egui
 /// wraps plain widgets, not framed groups, and one row wider than the chat widens all below it.
 /// Past eight files and [`CHIPS_MAX_HEIGHT`], the rows scroll.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn attachment_chips(chat: &mut AgentChat, ui: &mut egui::Ui) {
     // Thumbnails of files no longer on the message are let go.
     let keep: Vec<u64> = chat.attachments.iter().filter(|f| f.thumb.is_some()).map(|f| f.id).collect();
@@ -4359,7 +4359,7 @@ fn attachment_chips(chat: &mut AgentChat, ui: &mut egui::Ui) {
 
 /// What a chip says when the pointer rests on it: the file's name; for one that goes by its path,
 /// that place (and for a folder, what the agent does with it).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn chip_tip(f: &attach::Attachment) -> String {
     match &f.content {
         attach::Content::Reference { path, .. } => path.display().to_string(),
@@ -4369,14 +4369,14 @@ pub(super) fn chip_tip(f: &attach::Attachment) -> String {
 }
 
 /// What a chip's × says: an imported part stays in the design when it comes off the message.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn remove_tip(f: &attach::Attachment) -> &'static str {
     tr_by_id(if matches!(f.content, attach::Content::Imported) { "ui.agent_chat_remove_imported" } else { "ui.agent_chat_remove_file" })
 }
 
 /// The chip of a file still being read or imported: a spinner, the name, and a × that takes it
 /// off (an import goes on: its part lands in the design).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn loading_chip(ui: &mut egui::Ui, name: &str, importing: bool, i: usize, w: f32) -> bool {
     let t = Tokens::get();
     let mut clicked = false;
@@ -4418,7 +4418,7 @@ fn loading_chip(ui: &mut egui::Ui, name: &str, importing: bool, i: usize, w: f32
 }
 
 /// One file chip, `w` wide in all; true when its × was clicked.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn chip(ui: &mut egui::Ui, thumbs: &mut std::collections::HashMap<u64, egui::TextureHandle>, f: &attach::Attachment, i: usize, w: f32) -> bool {
     let t = Tokens::get();
     let mut clicked = false;
@@ -4491,7 +4491,7 @@ fn chip(ui: &mut egui::Ui, thumbs: &mut std::collections::HashMap<u64, egui::Tex
 /// The + button: choose files, several at once, or paste the clipboard's picture. For a coding
 /// agent, folders too, and files of any type (in one dialog where the host's dialog mixes them;
 /// else one item for each).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn add_menu(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui) {
     let takes_paths = view.current.as_ref().is_some_and(|e| !e.kind.is_api());
     let entry = |id: &str, label: &'static str, handle: &str, tip: Option<&'static str>| {
@@ -4526,7 +4526,7 @@ fn add_menu(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui) {
 }
 
 /// A tool call as its card shows it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct ToolCall<'a> {
     /// The agent's title, shown when there are no words for the call.
     title: &'a str,
@@ -4543,11 +4543,11 @@ struct ToolCall<'a> {
 }
 
 /// Longest raw text shown under a card's Details (characters).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_DETAIL: usize = 8000;
 
 /// Display text for a tool call and whether it should use monospace.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn tool_label(title: &str, words: Option<&str>) -> (String, bool) {
     if let Some(words) = words {
         return (words.to_owned(), false);
@@ -4560,7 +4560,7 @@ fn tool_label(title: &str, words: Option<&str>) -> (String, bool) {
 }
 
 /// Summary of the currently active command in a collapsed tool run, preferring `InProgress`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn active_tool_label(items: &[Item], units: summary::Units<'_>) -> Option<String> {
     let active = items.iter().find(|item| matches!(item, Item::Tool { status: Some(ToolStatus::InProgress), .. })).or_else(|| {
         items.iter().find(|item| matches!(item, Item::Tool { status, .. } if !matches!(status, Some(ToolStatus::Completed | ToolStatus::Failed))))
@@ -4574,7 +4574,7 @@ fn active_tool_label(items: &[Item], units: summary::Units<'_>) -> Option<String
     (!compact.is_empty()).then_some(compact)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn header_click_label(ui: &mut egui::Ui, text: RichText, truncate: bool) -> egui::Response {
     let mut label = egui::Label::new(text).sense(Sense::click()).selectable(false);
     if truncate {
@@ -4584,19 +4584,19 @@ fn header_click_label(ui: &mut egui::Ui, text: RichText, truncate: bool) -> egui
 }
 
 /// Whether a transcript item belongs inside a collapsible tool-call run.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn is_tool_run_item(item: &Item) -> bool {
     matches!(item, Item::Tool { .. })
 }
 
 /// Failed tool calls and tool calls waiting for approval stay visible even when their run is collapsed.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn tool_pinned_visible(item: &Item) -> bool {
     matches!(item, Item::Tool { status: Some(ToolStatus::Failed | ToolStatus::Pending), .. })
 }
 
 /// Single-click header for a run of two or more consecutive tool calls; returns whether it toggled.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn tool_group_header(ui: &mut egui::Ui, n: usize, id: Id, open: bool, items: &[Item], units: summary::Units<'_>) -> bool {
     let t = Tokens::get();
     let count = items.iter().filter(|item| matches!(item, Item::Tool { .. })).count();
@@ -4643,7 +4643,7 @@ fn tool_group_header(ui: &mut egui::Ui, n: usize, id: Id, open: bool, items: &[I
 /// A tool call as a card: its state and what it did in words on one line (the agent's own title
 /// when there are none); a click on the line unfolds Details, the raw arguments and what it
 /// returned.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn tool_card(ui: &mut egui::Ui, n: usize, slot: u64, call: &ToolCall) {
     let t = Tokens::get();
     let status = call.status;
@@ -4711,7 +4711,7 @@ fn tool_card(ui: &mut egui::Ui, n: usize, slot: u64, call: &ToolCall) {
 }
 
 /// One part of a card's Details: a bounded, scrolling preview and a Copy action for the full text.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn tool_detail(ui: &mut egui::Ui, heading: &str, text: &str, id: Id) -> egui::Response {
     let t = Tokens::get();
     let copy = ui
@@ -4736,7 +4736,7 @@ fn tool_detail(ui: &mut egui::Ui, heading: &str, text: &str, id: Id) -> egui::Re
 
 /// A small status mark drawn as a shape (no glyph a system font might lack): filled when the
 /// step is running or done, hollow while it waits.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn status_dot(ui: &mut egui::Ui, color: Color32, filled: bool) {
     let (r, _) = ui.allocate_exact_size(vec2(10.0, 10.0), Sense::hover());
     if filled {
@@ -5486,7 +5486,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn seed_long_conversation(chat: &mut AgentChat, count: usize) {
         chat.open = true;
         for i in 0..count {
@@ -5502,7 +5502,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn draw_transcript_with_events(
         ctx: &egui::Context,
         chat: &mut AgentChat,
@@ -5527,14 +5527,14 @@ mod tests {
         (offset_y, repaint)
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn draw_transcript_in_scope(ctx: &egui::Context, chat: &mut AgentChat, view: &PanelView, scope_key: &str, size: egui::Vec2) -> (f32, bool) {
         draw_transcript_with_events(ctx, chat, view, scope_key, size, Vec::new())
     }
 
     /// #28309: Switching design tabs in a shared conversation keeps bottom stickiness and current
     /// scroll position on the very first frame on the new tab and when returning later.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn shared_conversation_keeps_bottom_scroll_across_tab_scope_switches() {
         let ctx = crate::fonts::test_context();
@@ -5573,7 +5573,7 @@ mod tests {
 
     /// #28309: Separate per-tab conversations sharing the same host scope keep independent scroll
     /// positions instead of overwriting one another.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn per_tab_conversations_keep_independent_scroll_in_same_host_scope() {
         let ctx = crate::fonts::test_context();
@@ -5643,7 +5643,7 @@ mod tests {
     }
 
     /// #28309: Clearing a conversation forgets saved scroll state cleanly.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn new_chat_resets_conversation_scroll_state() {
         let ctx = crate::fonts::test_context();

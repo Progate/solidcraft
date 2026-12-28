@@ -259,7 +259,7 @@ impl State {
 }
 
 fn enabled(app: &SolveApp) -> bool {
-    !cfg!(target_arch = "wasm32") && !app.preferences.render_legacy_image_defaults && app.render_workspace.view.method != ImageMethod::Raster
+    !cfg!(all(target_arch = "wasm32", target_os = "unknown")) && !app.preferences.render_legacy_image_defaults && app.render_workspace.view.method != ImageMethod::Raster
 }
 fn rounded_size(rect: Rect) -> [u32; 2] {
     let width = f64::from(rect.width().max(1.0));
@@ -371,7 +371,7 @@ fn target(request: &Value) -> u32 {
     samples.checked_add(pilots).unwrap_or(0)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn capture(app: &SolveApp, identity: &Identity, generation: u64) -> Result<Pending, String> {
     let mut owner = app.session.scratch();
     let request = identity.request.clone();
@@ -487,7 +487,7 @@ fn tick_at(app: &mut SolveApp, ctx: &Context, now: f64) {
     state.poll_pixels(ctx);
     if !navigating && state.pending.is_none() && state.running.is_none() && state.draining.is_empty() && !state.attempted && now >= state.due {
         state.attempted = true;
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(identity) = &state.identity {
             match capture(app, identity, state.generation) {
                 Ok(pending) => state.pending = Some(pending),

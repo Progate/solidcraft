@@ -618,7 +618,7 @@ fn solids_read_on_several_threads_are_the_ones_read_on_one() {
     let (index, partners) = (Index::new(&ex), EdgePartners::new());
     let ahead = |threads, budget| read_ahead(&ex, &items, &index, None, &partners, threads, budget);
     assert!(ahead(1, MAX_FILE_FACES).is_empty());
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         assert_eq!(ahead(4, MAX_FILE_FACES).len(), items.len(), "every solid is read on the threads");
         // The first four list 1, 2, 3 and 4 faces, the fifth 6.
@@ -656,7 +656,7 @@ fn solids_that_share_a_shell_are_read_ahead_within_the_budget() {
         assert_eq!(one.solids.len(), 6.min(budget / 3), "{:?}", one.failures);
         assert_eq!(format!("{several:?}"), format!("{one:?}"), "{budget} faces");
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let made = read_ahead(&ex, &items, &Index::new(&ex), None, &EdgePartners::new(), 4, 10);
         assert_eq!(made.len(), 3);
@@ -10060,7 +10060,7 @@ fn solids_read_on_several_threads_are_read_under_the_callers_settings() {
             assert_eq!((*certified, *fuel), (certify, limit), "{thread:?}");
         }
         assert!(on_one.iter().all(|s| s.0 == here));
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         assert!(on_several.iter().all(|s| s.0 != here), "read on the threads");
     }
 }

@@ -1104,7 +1104,7 @@ fn individually_pinned(app: &SolveApp, plugin: &Listed, entry: &solidcraft_engin
 /// Explicit menus replace only their own entries. Without declarations, the menu's original
 /// order, labels and individual buttons are preserved. Empty on the web build.
 pub(crate) fn ribbon_buttons(app: &SolveApp) -> Vec<RibbonButton> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return Vec::new();
     }
     let mut buttons = Vec::new();
@@ -1231,7 +1231,7 @@ pub(crate) fn toggle_ribbon_group(app: &mut SolveApp, ctx: &egui::Context, id: &
 /// Read the installed plugins now when no discovery has listed them since they last changed. For
 /// a plugin's own request (a form to open): never from a frame, which waits for the discovery.
 pub(crate) fn ensure_listed(app: &mut SolveApp) {
-    if !app.plugin_menu.loaded && !cfg!(target_arch = "wasm32") {
+    if !app.plugin_menu.loaded && !cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         refresh(app);
     }
 }
@@ -1404,7 +1404,7 @@ pub(crate) fn refresh(app: &mut SolveApp) {
     app.plugin_menu.loaded = true;
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// Take a background discovery's plugins as the listed ones. No file is read here but the panel
 /// declarations of the plugins that have panels, and only when the installed plugins changed.
 pub(crate) fn adopt(app: &mut SolveApp, plugins: &[Listed]) {

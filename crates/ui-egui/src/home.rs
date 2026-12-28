@@ -72,34 +72,34 @@ pub struct HomeState {
     samples: HashMap<usize, Session>,
     /// Keys asked for and not made yet.
     queued: Vec<String>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     rx: Option<std::sync::mpsc::Receiver<Made>>,
     /// Building a selected sample must not wait for a cold recent file.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     sample_rx: Option<std::sync::mpsc::Receiver<Made>>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     /// The pictures of opened and saved designs being drawn, by key: one each, since a design
     /// can be opened before the picture of the one before it is taken up.
     remembering: Vec<(String, std::sync::mpsc::Receiver<Made>)>,
     /// Watches the designs the picture threads open and build, and stops them when the app
     /// closes ([`finish_pictures`]): closing must not wait for every cold recent file (#8398).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     stop: std::sync::Arc<solidcraft_engine::doc::progress::Progress>,
     /// What building recent designs for their cards may still take this launch, and the one being built.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     cold: std::sync::Arc<ColdPictures>,
     /// The same for the selected sample's design. Apart from `stop`, which also ends when the recent
     /// files have had their time ([`COLD_PICTURES`]): a sample still opens after that.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     sample_stop: std::sync::Arc<solidcraft_engine::doc::progress::Progress>,
     /// A sample picked before its design was ready.
     wanted: Option<usize>,
     /// Whether each recent file is there, found off the window thread (a stat of a slow or
     /// disconnected drive must not hold up the page); unknown counts as there.
     present: HashMap<String, bool>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     present_asked: std::collections::HashSet<String>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     present_rx: Vec<std::sync::mpsc::Receiver<(String, u64, bool, Option<solidcraft_engine::io::ProvenanceSummary>)>>,
     /// What each recent design's provenance says (read without verifying): absent means not read
     /// yet, `Some(None)` unsigned, `Some(Some(summary))` signed.
@@ -111,7 +111,7 @@ pub struct HomeState {
 
 impl HomeState {
     /// Wait for the background check of the recent files to answer (tests only).
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     pub(crate) fn wait_for_existence_checks(&mut self) {
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
         // A path asked about again keeps its old `present` answer: `signed` says the new one is in.
@@ -166,7 +166,7 @@ impl HomeState {
             // Only an answered "not there" (its `signed` entry says it was answered), so a check
             // still under way is not started twice.
             if self.present.get(path) == Some(&false) && self.signed.remove(path).is_some() {
-                #[cfg(not(target_arch = "wasm32"))]
+                #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                 self.present_asked.remove(path);
             }
         }
@@ -188,7 +188,7 @@ impl HomeState {
         // A save can change what it says and whether it is there: ask again.
         self.signed.remove(path);
         *self.generation.entry(path.to_string()).or_default() += 1;
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.present_asked.remove(path);
         // Opening or saving a design undoes an earlier removal from the list.
         self.forgotten.retain(|p| !same_path_text(p, path));
@@ -207,7 +207,7 @@ impl HomeState {
             self.thumbs.remove(path);
             self.failed.remove(path);
             *self.generation.entry(path.clone()).or_default() += 1;
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             self.present_asked.remove(path);
         }
     }
@@ -254,7 +254,7 @@ fn footprint(mask: Vec<u8>) -> PreviewShadow {
 }
 
 /// File identity, not just its path: saving or replacing a design invalidates its picture.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn cache_path(key: &str) -> Option<std::path::PathBuf> {
     use std::hash::{Hash, Hasher};
     let meta = std::fs::metadata(key).ok()?;
@@ -276,7 +276,7 @@ fn cache_path(key: &str) -> Option<std::path::PathBuf> {
 }
 
 /// How long a picture no recent design has asked for is kept.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const KEEP_PICTURES: std::time::Duration = std::time::Duration::from_secs(30 * 24 * 3600);
 
 /// How long one launch builds recent designs for their cards alone, all of them together. Opening
@@ -284,7 +284,7 @@ const KEEP_PICTURES: std::time::Duration = std::time::Duration::from_secs(30 * 2
 /// rare, and a card's placeholder costs nothing: an idle Start page must not keep every core busy
 /// for minutes (#24402, #28021). The design being built when it ends is asked to stop, and does at the next step of its
 /// build: a file being read is read to its end first. No other design is started after it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const COLD_PICTURES: std::time::Duration = std::time::Duration::from_secs(10);
 
 #[cfg(test)]
@@ -296,7 +296,7 @@ thread_local! {
 
 /// Where Home keeps its pictures: the per-user cache folder, which is still there after a restart,
 /// so a design that has not changed is not rebuilt for its picture at every launch.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn pictures_dir() -> Option<std::path::PathBuf> {
     // Tests never touch the user's real folder.
     #[cfg(test)]
@@ -311,7 +311,7 @@ fn pictures_dir() -> Option<std::path::PathBuf> {
 /// Building the recent designs that have no picture: the time the launch has left for it, whatever number of lists
 /// they are asked for in, and the mark of the design being built ([`no_picture_mark`]). The picture thread
 /// and the closing app share it, so a mark is never written, or left behind, once the app is closing.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct ColdPictures {
     /// Apart from the rest, which is locked while a mark is written or deleted: the closing window must not wait for
     /// a slow drive.
@@ -322,7 +322,7 @@ struct ColdPictures {
     elsewhere: std::sync::atomic::AtomicUsize,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct Cold {
     left: std::time::Duration,
     /// When `left` ends for the list being built. Asked before each design, as the thread that stops the build
@@ -337,17 +337,17 @@ struct Cold {
 /// How many builds of a recent design may end with nothing known, not even that it has no picture: the app was ended
 /// by the design, or went before it could take the mark back. The last of them is the answer, so a design that ends
 /// the app is not built at every launch, and one that was only interrupted is tried again.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const TRIES: u64 = 2;
 
 /// How long a design that another window is building is left before it is looked at again.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const ELSEWHERE: std::time::Duration = std::time::Duration::from_millis(100);
 
 /// The mark of the design this app is building, locked until that is done: while it is, another window, or the next
 /// start of the app, does not take it for an answer ([`gave_no_picture`]). The system lets go of it with the process.
 /// Its length counts the builds started and not finished, and is [`TRIES`] once one has found that there is no picture.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct Mark {
     path: std::path::PathBuf,
     held: std::fs::File,
@@ -364,7 +364,7 @@ struct Mark {
 }
 
 /// Why a build that has ended leaves it open whether the design has a picture ([`Mark`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Clone, Copy)]
 enum Open {
     /// Designs before it had used a part of the time, and the rest was not enough: it does not count. The next launch, where
@@ -376,7 +376,7 @@ enum Open {
 }
 
 /// Why a recent design is not built ([`ColdPictures::start`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Debug, PartialEq)]
 enum NotBuilt {
     /// Another window is building it, and may soon have its picture.
@@ -385,7 +385,7 @@ enum NotBuilt {
     Done,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Mark {
     /// Counts a build that starts, unless another window holds the mark or it has its [`TRIES`]: that is asked with the
     /// mark locked, as another window may have used the last one since it was read. `None` where no mark can be
@@ -451,27 +451,27 @@ impl Mark {
 
 /// Whether the open file `held` is the one at `path`, and not one deleted or replaced since. A drive that can't tell
 /// files apart is taken at its word.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn is_at(held: &std::fs::File, path: &std::path::Path) -> bool {
     let Ok(there) = same_file::Handle::from_path(path) else { return false };
     held.try_clone().and_then(same_file::Handle::from_file).map_or(true, |held| held == there)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Default for ColdPictures {
     fn default() -> Self {
         Self::lasting(COLD_PICTURES)
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Cold {
     fn time_is_up(&self) -> bool {
         self.left.is_zero() || self.until.is_some_and(|until| std::time::Instant::now() >= until)
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl ColdPictures {
     fn lasting(left: std::time::Duration) -> Self {
         Self {
@@ -624,7 +624,7 @@ impl ColdPictures {
 /// The mark kept in place of a design's picture once building it for its card gave none (it is too
 /// large to draw, took too long, or ended the app [`TRIES`] times). It goes by the file's identity like the
 /// picture, so a changed file is tried again, and [`clean_old_pictures`] deletes it as it does a picture.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn no_picture_mark(key: &str) -> Option<std::path::PathBuf> {
     let path = cache_path(key)?;
     // Windows' own number of the file, which its path, size and times do not hold: another file put
@@ -644,7 +644,7 @@ fn no_picture_mark(key: &str) -> Option<std::path::PathBuf> {
 /// Whether building the design before gave no picture: its mark says so, or counts [`TRIES`] builds that did not finish,
 /// and no window that is still building it holds it ([`Mark`]). A mark asked for is in use, so it is kept as a picture
 /// is ([`cached`]); one that can't be read or touched still stands.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn gave_no_picture(key: &str) -> bool {
     let Some(mark) = no_picture_mark(key) else { return false };
     let held = match std::fs::File::options().read(true).write(true).open(&mark) {
@@ -665,7 +665,7 @@ fn gave_no_picture(key: &str) -> bool {
 
 /// Delete the pictures not read for [`KEEP_PICTURES`], once a run, off the window thread: saving a
 /// design leaves its earlier picture behind (the file's identity changed), and nothing else removes it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn clean_old_pictures() {
     static ONCE: std::sync::Once = std::sync::Once::new();
     ONCE.call_once(|| {
@@ -675,7 +675,7 @@ fn clean_old_pictures() {
     });
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn cached(key: &str) -> Option<PreviewImage> {
     let path = cache_path(key)?;
     if std::fs::metadata(&path).ok()?.len() > MAX_PICTURE_BYTES as u64 {
@@ -724,24 +724,24 @@ fn checked_thumbnail(bytes: Vec<u8>) -> Result<PreviewImage, String> {
 /// Imported STEP/mesh files open as unsaved designs, with no session path. Cache their
 /// pictures under the source file identity too, so Home need not reimport them on each launch.
 pub(crate) fn remember_file(s: &Session, key: &str) -> Option<PreviewImage> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let identity = cache_path(key);
     remember_at(
         s,
         key,
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         identity,
     )
 }
 
-fn remember_at(s: &Session, key: &str, #[cfg(not(target_arch = "wasm32"))] identity: Option<std::path::PathBuf>) -> Option<PreviewImage> {
+fn remember_at(s: &Session, key: &str, #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))] identity: Option<std::path::PathBuf>) -> Option<PreviewImage> {
     // Off the window's thread: the app may still be setting up the renderer that draws it (#1210).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     solidcraft_engine::capture::wait_for_renderer(std::time::Duration::from_secs(60));
     draw_at(
         s,
         key,
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         identity,
     )
     .ok()
@@ -752,12 +752,12 @@ fn remember_at(s: &Session, key: &str, #[cfg(not(target_arch = "wasm32"))] ident
 fn draw_at(
     s: &Session,
     key: &str,
-    #[cfg(not(target_arch = "wasm32"))] identity: Option<std::path::PathBuf>,
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))] identity: Option<std::path::PathBuf>,
 ) -> Result<Option<PreviewImage>, DrawFailed> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = key;
     let Some(drawn) = render(s)? else { return Ok(None) };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(path) = identity.filter(|p| cache_path(key).as_ref() == Some(p))
         && let Some(bytes) = solidcraft_engine::thumbnail::encode(&drawn)
         && let Some(dir) = path.parent()
@@ -770,7 +770,7 @@ fn draw_at(
 
 /// Tells the threads drawing Home pictures to stop, without waiting for them, and has the mark of a recent design cut
 /// off by it taken back: the channel closes once it is gone ([`ColdPictures::close`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn stop_pictures(h: &HomeState) -> std::sync::mpsc::Receiver<()> {
     // First: a design that stops must find that the app is closing, or it would keep its mark.
     let mark = h.cold.close();
@@ -781,7 +781,7 @@ fn stop_pictures(h: &HomeState) -> std::sync::mpsc::Receiver<()> {
 
 /// [`stop_pictures`], waiting up to `within` for the mark alone: this process may end right after, and the mark
 /// would then answer for a design that never had its time.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn stop_pictures_within(h: &HomeState, within: std::time::Duration) {
     let _ = stop_pictures(h).recv_timeout(within);
 }
@@ -791,7 +791,7 @@ pub(crate) fn stop_pictures_within(h: &HomeState, within: std::time::Duration) {
 /// They are told to stop first: the design being built stops at its next feature and the cold
 /// recent files after it are left alone, so closing waits for one picture at most, not for every
 /// recent design to be imported and rebuilt (#8398).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn finish_pictures(h: &mut HomeState, within: std::time::Duration) {
     let end = std::time::Instant::now() + within;
     let mark = stop_pictures(h);
@@ -822,7 +822,7 @@ pub(crate) fn remember_session(h: &mut HomeState, s: &Session) {
 
 /// Draw an opened file's picture after adoption, including imports with no save path.
 pub(crate) fn remember_source(h: &mut HomeState, s: &Session, key: &str) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let identity = cache_path(key);
         let snapshot = s.scratch();
@@ -843,7 +843,7 @@ pub(crate) fn remember_source(h: &mut HomeState, s: &Session, key: &str) {
             h.thumbs.insert(key.to_owned(), None);
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (h, s, key);
     }
@@ -867,7 +867,7 @@ pub(crate) fn install(h: &mut HomeState, ctx: &egui::Context, key: &str, img: Op
 
 /// A file's picture for the parts library (on a worker thread): the one it already has, or,
 /// for a file without one, drawn by opening it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn part_picture(key: &str) -> Option<PreviewImage> {
     if let Some(img) = picture(key) {
         return Some(img);
@@ -887,7 +887,7 @@ pub(crate) fn install_texture(map: &mut HashMap<String, Option<PreviewTextures>>
 
 /// Read a disposable picture without evaluating, importing or meshing a model.
 fn picture(key: &str) -> Option<PreviewImage> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(img) = cached(key) {
         return Some(img);
     }
@@ -906,21 +906,21 @@ fn sample_picture(i: usize) -> Option<PreviewImage> {
 }
 
 /// Build what a key stands for (on the web, which has no threads; elsewhere [`make_watched`]).
-#[cfg(any(test, target_arch = "wasm32"))]
+#[cfg(any(test, all(target_arch = "wasm32", target_os = "unknown")))]
 fn make(key: &str) -> Made {
     make_unless(key, &|| false, &|| true, &|| {})
 }
 
 /// [`make`] on a picture thread watched by `stop` ([`HomeState::stop`]): once stopped, the
 /// design is built no further and no picture is drawn or cached.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn make_watched(key: &str, stop: &std::sync::Arc<solidcraft_engine::doc::progress::Progress>) -> Made {
     make_begun(key, stop, &|| true, &|| {})
 }
 
 /// [`make_watched`], which reads a design only if `begin` lets it ([`ColdPictures::begin`]), and says when its picture was
 /// `not_drawn` ([`ColdPictures::not_drawn`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn make_begun(key: &str, stop: &std::sync::Arc<solidcraft_engine::doc::progress::Progress>, begin: &dyn Fn() -> bool, not_drawn: &dyn Fn()) -> Made {
     if stop.is_cancelled() {
         return (key.to_string(), None, None);
@@ -934,7 +934,7 @@ fn make_begun(key: &str, stop: &std::sync::Arc<solidcraft_engine::doc::progress:
 /// [`make`], with no picture once `stopped` says so: a build stopped part way is not the design,
 /// and its picture must not be cached as the design's. `begin` is asked right before a design is read, and `not_drawn` told
 /// that the renderer failed on its picture, or that its file can't be read just now.
-#[cfg_attr(target_arch = "wasm32", expect(unused_variables, reason = "the web keeps no mark of a design"))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), expect(unused_variables, reason = "the web keeps no mark of a design"))]
 fn make_unless(key: &str, stopped: &dyn Fn() -> bool, begin: &dyn Fn() -> bool, not_drawn: &dyn Fn()) -> Made {
     let sample = key.strip_prefix("sample:").and_then(|i| i.parse::<usize>().ok());
     if sample.is_none()
@@ -944,7 +944,7 @@ fn make_unless(key: &str, stopped: &dyn Fn() -> bool, begin: &dyn Fn() -> bool, 
     }
     let mut s = Session::default();
     // The file as it is before it is read: one saved over meanwhile does not take this picture as its own.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let identity = sample.is_none().then(|| cache_path(key)).flatten();
     // A picture shows the parts as read: it does not wait for the check of them.
     s.set_answers_import_checks(false);
@@ -964,7 +964,7 @@ fn make_unless(key: &str, stopped: &dyn Fn() -> bool, begin: &dyn Fn() -> bool, 
         None => {
             let read = begin() && s.execute("doc.open", &serde_json::json!({ "path": key })).is_ok();
             // A file that can't be read at all just now (its drive is away, another program has it) says nothing of the design.
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             if !read && std::fs::File::open(key).is_err() {
                 not_drawn();
             }
@@ -982,12 +982,12 @@ fn make_unless(key: &str, stopped: &dyn Fn() -> bool, begin: &dyn Fn() -> bool, 
         Some(i) => sample_picture(i),
         // The picture thread has waited for the renderer before the first design ([`build_cold`]), and the time a
         // design has must not go on waiting for it again.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         None => draw_at(&s, key, identity).unwrap_or_else(|DrawFailed| {
             not_drawn();
             None
         }),
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         None => remember_file(&s, key),
     };
     (key.to_string(), img, sample.map(|_| s))
@@ -1019,7 +1019,7 @@ fn past_the_size_limit(key: &str) -> bool {
 /// Send every readable picture before starting any cold model work. A portable picture in a
 /// later file must not wait for an earlier STEP import or legacy design rebuild. A design that gave no
 /// picture before is answered here too ([`gave_no_picture`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn read_pictures(keys: Vec<String>, tx: &std::sync::mpsc::Sender<Made>) -> Option<Vec<String>> {
     let mut cold = Vec::new();
     for key in keys {
@@ -1039,7 +1039,7 @@ fn read_pictures(keys: Vec<String>, tx: &std::sync::mpsc::Sender<Made>) -> Optio
 /// Send the pictures already there, then `sweep` the old ones ([`clean_old_pictures`]): reading a
 /// picture marks it as in use, so the recent designs' pictures are kept even after a month without
 /// a launch, and only those of designs that went cold are rebuilt. Returns those designs.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn read_then_sweep(mut keys: Vec<String>, tx: &std::sync::mpsc::Sender<Made>, sweep: impl FnOnce()) -> Option<Vec<String>> {
     // Prefer local PNGs; even the metadata checks belong off the window thread.
     keys.sort_by_key(|k| !cache_path(k).is_some_and(|p| p.exists()));
@@ -1048,7 +1048,7 @@ fn read_then_sweep(mut keys: Vec<String>, tx: &std::sync::mpsc::Sender<Made>, sw
     cold
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn start_jobs(h: &mut HomeState) {
     if h.rx.is_some() || h.queued.is_empty() {
         return;
@@ -1068,14 +1068,14 @@ fn start_jobs(h: &mut HomeState) {
 /// Whether a design just drawn will not be built again. One stopped while its picture was being kept has none for the next
 /// launch, though this one shows it: its mark stays, or it would use up the time of every launch. A file in the picture's
 /// place that is not one, from before, is none either ([`cached`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn needs_no_mark(key: &str, stop: &solidcraft_engine::doc::progress::Progress) -> bool {
     !stop.is_cancelled() || cached(key).is_some()
 }
 
 /// The answer for a recent design that is not built: the picture it has by now, as another window may have made or
 /// saved it since the list was read, or none. A closing app reads no more.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn unbuilt(key: String, budget: &ColdPictures) -> Made {
     let img = if budget.closing() { None } else { std::panic::catch_unwind(|| picture(&key)).ok().flatten() };
     (key, img, None)
@@ -1086,7 +1086,7 @@ fn unbuilt(key: String, budget: &ColdPictures) -> Made {
 /// there, and the rest keep their placeholder, unless they have a picture by now ([`unbuilt`]). A design that
 /// gave no picture is not built again until its file changes ([`no_picture_mark`]); one there is not the memory for now is tried again. One that
 /// another window is building comes after the rest, once that window is done with it: its picture is shown then.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn build_cold(
     cold: Vec<String>,
     tx: &std::sync::mpsc::Sender<Made>,
@@ -1142,7 +1142,7 @@ fn build_cold(
     budget.spend(started.elapsed());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn start_sample(h: &mut HomeState) {
     let Some(i) = h.wanted.filter(|i| !h.samples.contains_key(i)) else { return };
     if h.sample_rx.is_some() {
@@ -1166,9 +1166,9 @@ fn start_sample(h: &mut HomeState) {
 /// threads).
 fn poll(app: &mut SolveApp, ctx: &egui::Context) {
     let mut done: Vec<Made> = Vec::new();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let mut remembered: Vec<Made> = Vec::new();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         start_sample(&mut app.home);
         if let Some(rx) = &app.home.sample_rx {
@@ -1215,7 +1215,7 @@ fn poll(app: &mut SolveApp, ctx: &egui::Context) {
             ctx.request_repaint_after(std::time::Duration::from_millis(100));
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     if let Some(i) = app.home.wanted {
         done.push(make(&format!("sample:{i}")));
         ctx.request_repaint();
@@ -1298,7 +1298,7 @@ pub fn open_recent(app: &mut SolveApp, path: &str) {
 
 /// Find out whether the recent files are there: on a thread, so the page never waits on a drive.
 fn ask_present(h: &mut HomeState, ctx: &egui::Context, recent: &[String]) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let new: Vec<(String, u64)> =
             recent.iter().filter(|p| h.present_asked.insert((*p).clone())).map(|p| (p.clone(), h.generation.get(p).copied().unwrap_or(0))).collect();
@@ -1328,7 +1328,7 @@ fn ask_present(h: &mut HomeState, ctx: &egui::Context, recent: &[String]) {
         }
     }
     // The browser's files are in memory, so they are looked up here; no thread wakes the page.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = ctx;
         for p in recent {
@@ -1450,12 +1450,12 @@ pub fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
         if !app.home.thumbs.contains_key(&key) {
             // Decoded on the thumbnail thread where there is one; the card shows its placeholder
             // until the picture arrives.
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             {
                 app.home.queued.push(format!("samplepic:{i}"));
                 app.home.thumbs.insert(key, None);
             }
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             install(&mut app.home, ui.ctx(), &key, sample_picture(i));
         }
     }
@@ -1666,7 +1666,7 @@ fn recent_entry<'a>(app: &'a SolveApp, index: usize, path: &'a str) -> start_pag
         friendly_path(path).into()
     };
     let mut menu = vec![(crate::ui_kit::Item::action("forget", app.tr_label("Remove from list"), "delete"), FileAction::ForgetRecent(index))];
-    if !cfg!(target_arch = "wasm32") {
+    if !cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         menu.push((crate::ui_kit::Item::action("folder", app.tr_label("Show in folder"), "folder"), FileAction::ShowInFolder(index)));
     }
     let mut kind = recent_kind(app, path);
@@ -1814,7 +1814,7 @@ fn export_tiles(app: &SolveApp) -> start_page::Tiles<'_, FileAction> {
     let mut tiles: Vec<_> = formats
         .into_iter()
         // cadmpeg's Rhino writer needs a temporary file, which the browser has not.
-        .filter(|(id, ..)| *id != "3dm" || !cfg!(target_arch = "wasm32"))
+        .filter(|(id, ..)| *id != "3dm" || !cfg!(all(target_arch = "wasm32", target_os = "unknown")))
         .map(|(id, format, hint, chosen)| start_page::Tile {
             id: format!("home:export:{id}").into(),
             icon: start_page::Icon::Kit("export"),
@@ -2109,7 +2109,7 @@ mod tests {
 
     /// The web build draws the start page before its browser storage has loaded, so a stored
     /// design is first answered "missing"; once the files are in, asking again says it is there.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_recent_design_marked_missing_before_its_files_loaded_is_found_by_asking_again() {
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
@@ -2136,7 +2136,7 @@ mod tests {
 
     /// A design that was away (a drive not plugged in, a moved file) is looked for again when the
     /// user comes back: to the Start page, or to the window.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_recent_design_that_is_back_is_no_longer_marked_missing() {
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
@@ -2166,7 +2166,7 @@ mod tests {
 
     /// A picture job started while the file was away may fail after the user has come back: the
     /// failure does not stay once the file is found.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_picture_that_failed_while_a_recent_design_was_away_is_tried_again() {
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
@@ -2188,7 +2188,7 @@ mod tests {
     }
 
     /// Rebuild the shipped pictures from the authoritative sample command scripts.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     #[ignore = "asset authoring: writes assets/samples/exports"]
     fn regenerate_sample_thumbnails() {
@@ -2215,7 +2215,7 @@ mod tests {
         std::fs::write(embedded.join("scripts.json"), &hashes).unwrap();
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn cached_recent_uses_a_separate_png_without_reading_or_changing_design_json() {
         if !crate::gpu::test_picture_renderer() {
@@ -2242,7 +2242,7 @@ mod tests {
         std::fs::remove_file(png).unwrap();
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn portable_thumbnail_loads_without_a_local_picture_or_model_rebuild() {
         if !crate::gpu::test_picture_renderer() {
@@ -2296,7 +2296,7 @@ mod tests {
         assert_eq!(image.picture, egui::ColorImage::from_rgba_unmultiplied(THUMB, &rgba));
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn transparent_recent_pictures_use_a_visible_portable_picture_or_regenerate_the_cache() {
         if !crate::gpu::test_picture_renderer() {
@@ -2343,7 +2343,7 @@ mod tests {
 
     /// A picture Home still reads is kept by the sweep of old pictures; one no design reads any
     /// more (the design was saved again, so its identity changed) goes once it is old.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn reading_a_picture_keeps_it_from_the_sweep_of_old_ones() {
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
@@ -2378,7 +2378,7 @@ mod tests {
 
     /// Home reads the recent designs' pictures before it sweeps the old ones: after a month without
     /// a launch, the pictures it is about to show are still there, not rebuilt from the designs.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn the_first_pass_reads_the_pictures_before_sweeping_old_ones() {
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
@@ -2407,7 +2407,7 @@ mod tests {
     }
 
     /// Designs opened one after another, before Start is shown again, each keep their picture.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn pictures_of_designs_opened_one_after_another_are_all_kept() {
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
@@ -2440,7 +2440,7 @@ mod tests {
     }
 
     /// STEP opens deliberately have no save path, but their source still gets a cache entry.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn imported_step_picture_is_cached_under_its_source_without_a_save_path() {
         if !crate::gpu::test_picture_renderer() {
@@ -2477,7 +2477,7 @@ mod tests {
 
     /// #28021: a recent STEP file that may need more memory than there is for it is not imported
     /// at startup to draw its card; its card settles on the placeholder.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_recent_step_file_too_big_for_the_memory_is_not_imported_for_its_picture() {
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
@@ -2495,7 +2495,7 @@ mod tests {
         std::fs::remove_file(path).unwrap();
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn portable_pictures_are_sent_before_any_cold_recent_is_built() {
         if !crate::gpu::test_picture_renderer() {
@@ -2524,7 +2524,7 @@ mod tests {
 
     /// Closing the app with cold recent files still being imported for their pictures stops
     /// them: it does not wait for each to be built, and nothing built part way is cached (#8398).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn closing_stops_the_cold_recent_pictures_instead_of_waiting_for_them() {
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
@@ -2563,14 +2563,14 @@ mod tests {
     }
 
     /// Waits for the answer to each of `keys`, as the Start page does.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn answers(h: &mut HomeState, keys: &[String]) -> Vec<Made> {
         let rx = h.rx.take().unwrap();
         keys.iter().map(|_| rx.recv_timeout(std::time::Duration::from_secs(60)).expect("every card gets an answer")).collect()
     }
 
     /// Waits until the picture thread has started on a design.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn being_built(h: &HomeState) {
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
         while h.stop.features().1 == 0 && std::time::Instant::now() < deadline {
@@ -2579,7 +2579,7 @@ mod tests {
     }
 
     /// STEP files of a small block, each to be built for its card: a STEP file holds no picture.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn cold_recents(tag: &str, count: usize) -> Vec<String> {
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
         let mut part = solidcraft_engine_app::session();
@@ -2596,7 +2596,7 @@ mod tests {
 
     /// #24402, #28021: a recent design that gives no picture (here nothing in it is shown) is built
     /// for its card once, not at every launch, and again only after its file changes.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_recent_design_that_gives_no_picture_is_built_once_until_its_file_changes() {
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
@@ -2629,7 +2629,7 @@ mod tests {
     /// #24402: the recent designs built for their cards have one time limit together. The one being
     /// built then stops and is not started again at the next launch; the ones after it are answered
     /// without being built, and are still tried later. A list asked for after that is answered too.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn building_recent_designs_for_their_cards_stops_when_the_time_is_up() {
         let keys = cold_recents("time-is-up", 3);
@@ -2675,7 +2675,7 @@ mod tests {
     /// The time is for the launch, not for each list of recent designs: a design saved later asks for its picture in
     /// a list of its own, and that one starts with what the first left (#36829 review). Two lists of one design each take
     /// it down twice, by less than a second's design would, and a list asked for once it is all gone builds nothing.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_later_list_of_recent_designs_has_only_the_time_the_first_left() {
         let keys = cold_recents("one-budget", 3);
@@ -2715,7 +2715,7 @@ mod tests {
     /// A build may outlast the app's close: reading a file does not notice that it is stopped. So closing takes back the
     /// mark of the design being built by itself, and none is written afterwards, while a design that had used the
     /// time up keeps its own (#36829 review).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn closing_takes_back_the_mark_of_the_design_being_built_without_waiting_for_it() {
         let dir = std::env::temp_dir().join(format!("solidcraft-cold-marks-{}", std::process::id()));
@@ -2743,7 +2743,7 @@ mod tests {
     /// The time can run out while a closing app still waits to delete the mark of the design it cut off (#36829 review).
     /// The close came first, so the design never had its time and its mark goes; before, the mark was kept and answered
     /// for it at the next launch. Both ways to the mark are taken: the closing app's own, and the build's end.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn time_that_runs_out_after_the_close_leaves_no_mark() {
         let dir = std::env::temp_dir().join(format!("solidcraft-close-then-late-{}", std::process::id()));
@@ -2769,7 +2769,7 @@ mod tests {
 
     /// The time is asked for before each design, not only by the thread that stops the build (#36829 review): that one
     /// can come late, and the next design was then started and read after the time was over.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn no_design_begins_after_the_time_though_nothing_has_stopped_it_yet() {
         let dir = std::env::temp_dir().join(format!("solidcraft-late-stop-{}", std::process::id()));
@@ -2797,7 +2797,7 @@ mod tests {
 
     /// A design built after a wait for another window has not had the launch's whole time (#36829 review), so running out
     /// of it says nothing of the design. Before, the wait was not counted, and the design was never tried again.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_wait_for_another_window_is_not_the_designs_own_time() {
         let dir = std::env::temp_dir().join(format!("solidcraft-waited-{}", std::process::id()));
@@ -2815,7 +2815,7 @@ mod tests {
 
     /// A build with the rest of the time that ends after it, but before the thread that stops it has said so, is cut off
     /// all the same (#36829 review). Before, its mark became the answer. A design that had all of the time answers.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_build_that_ends_before_the_late_stop_is_judged_by_the_time() {
         let dir = std::env::temp_dir().join(format!("solidcraft-late-stop-end-{}", std::process::id()));
@@ -2833,7 +2833,7 @@ mod tests {
 
     /// A file that can't be read when its card is drawn says nothing of the design (#36829 review), while one that is read and
     /// is no design does.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_file_that_cant_be_read_just_now_is_no_answer() {
         let dir = std::env::temp_dir().join(format!("solidcraft-unreadable-{}", std::process::id()));
@@ -2851,7 +2851,7 @@ mod tests {
 
     /// A picture the renderer failed on says nothing about its design (#36829 review): that is tried once more, as after a
     /// build that did not finish, and a second failure is the answer. Before, the first one was.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_design_whose_picture_was_not_drawn_is_tried_once_more() {
         let dir = std::env::temp_dir().join(format!("solidcraft-not-drawn-{}", std::process::id()));
@@ -2869,7 +2869,7 @@ mod tests {
 
     /// A design stopped after it was drawn and before its picture was kept is shown now, and is not built at every launch
     /// (#36829 review): its mark goes only for a picture the next launch finds. Before, it went for the one shown.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_picture_the_stop_kept_from_the_cache_leaves_the_mark() {
         let own = std::env::temp_dir().join(format!("solidcraft-not-kept-{}", std::process::id()));
@@ -2893,7 +2893,7 @@ mod tests {
     /// closing app waits (#36829 review). One such end is no answer, so the next launch builds the design again; before,
     /// it never got a picture. A second one is the answer, so a design that ends the app does so twice at most. A
     /// build that finishes answers at once, and one cut off by a close that could delete the mark counts for nothing.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_design_whose_build_did_not_finish_is_tried_once_more() {
         let own = std::env::temp_dir().join(format!("solidcraft-not-finished-{}", std::process::id()));
@@ -2930,7 +2930,7 @@ mod tests {
     /// A design whose turn came too late to be read leaves its mark as it found it (#36829 review): the build before it did
     /// not finish, and still counts. Before, the mark went, so a design that ends the app was built at more launches than
     /// [`TRIES`] whenever one between them had no time left for it. One with no build before leaves no mark.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_design_never_read_keeps_the_builds_counted_before() {
         let own = std::env::temp_dir().join(format!("solidcraft-never-read-{}", std::process::id()));
@@ -2958,7 +2958,7 @@ mod tests {
 
     /// A design file dated before 1970 has a mark too, and another one once its date changes (#36829 review). Before, it had
     /// none, so one that gives no picture was built at every launch.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_design_dated_before_1970_that_gives_no_picture_is_not_built_again() {
         let own = std::env::temp_dir().join(format!("solidcraft-before-1970-{}", std::process::id()));
@@ -3008,7 +3008,7 @@ mod tests {
 
     /// The window that is closing waits neither for a mark being written or deleted on a slow drive nor for the
     /// deleting of its own (#36829 review): here another thread holds the marks until closing has returned.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn closing_returns_while_a_mark_is_being_written() {
         let cold = std::sync::Arc::new(ColdPictures::lasting(std::time::Duration::from_secs(600)));
@@ -3028,7 +3028,7 @@ mod tests {
     }
 
     /// The time for the recent designs ends the build only when it runs out, not when the list is done before.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn the_time_for_recent_designs_stops_them_only_when_it_runs_out() {
         let run = |left: std::time::Duration, done_first: bool| {
@@ -3047,7 +3047,7 @@ mod tests {
 
     /// What a launch leaves to be built of these recent designs, and how many cards it answers at once. The pictures
     /// not used for a month are deleted on the way, in `own` alone.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn left_to_build(keys: &[String], own: &std::path::Path) -> (Vec<String>, usize) {
         let (tx, rx) = std::sync::mpsc::channel();
         let sweep = || {
@@ -3059,7 +3059,7 @@ mod tests {
     /// Two windows can want the picture of one recent design (#36829 review). While the first builds it, its mark says
     /// nothing yet: the second does not take it for an answer, and leaves the design and the mark to the first. Once no
     /// window holds it, the mark is the answer.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_mark_held_by_a_window_still_building_the_design_is_no_answer() {
         let own = std::env::temp_dir().join(format!("solidcraft-two-windows-{}", std::process::id()));
@@ -3083,7 +3083,7 @@ mod tests {
     /// its card then has the picture the other made, or none. Before, it was built here too, uncounted, so a design that
     /// had ended the app once was started twice more. The other window finds no picture, makes one, or ends in its second
     /// build.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_design_another_window_is_building_is_waited_for_and_not_built_again() {
         let own = std::env::temp_dir().join(format!("solidcraft-other-window-{}", std::process::id()));
@@ -3139,7 +3139,7 @@ mod tests {
     /// A window can delete its mark after another has opened it and before that one locks it (#36829 review). The lock
     /// then has to be on the file that is there now: one on the deleted file counted nothing, and kept no other window
     /// from building the design as well.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_mark_deleted_before_it_is_locked_is_made_again() {
         let dir = std::env::temp_dir().join(format!("solidcraft-mark-deleted-{}", std::process::id()));
@@ -3166,7 +3166,7 @@ mod tests {
     /// A lock on a mark that is deleted or replaced by the time it is held is never counted (#36829 review): the file at
     /// the path is the mark, and only the handle that is on it says so. Before, the last look at the path could lock a
     /// file another window was deleting, and the build was counted where no launch looks.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn only_the_file_at_the_path_is_the_mark() {
         let dir = std::env::temp_dir().join(format!("solidcraft-mark-at-path-{}", std::process::id()));
@@ -3184,7 +3184,7 @@ mod tests {
     /// The mark answers only for a design whose reading had begun (#36829 review). When there is no memory for it by
     /// then, or its time ran out before, nothing is known of it, and a later launch tries it. Before, both were kept as
     /// "no picture" until the file changed.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_design_that_was_never_read_is_not_answered_for() {
         let keys = cold_recents("never-read", 1);
@@ -3209,7 +3209,7 @@ mod tests {
 
     /// A picture made elsewhere after the list was read is shown, though there is no time left to build anything
     /// (#36829 review): it needs none.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_picture_that_came_meanwhile_is_shown_with_no_time_left() {
         let own = std::env::temp_dir().join(format!("solidcraft-came-meanwhile-{}", std::process::id()));
@@ -3234,7 +3234,7 @@ mod tests {
     /// A design answered from its mark at each launch keeps the mark, as a picture in use is kept (#36829 review): the
     /// sweep of what was not used for a month took it away, and the design was built again. A mark that can't be
     /// touched (here a folder of its name) still answers.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_mark_in_use_outlives_the_sweep_of_old_pictures() {
         let own = std::env::temp_dir().join(format!("solidcraft-mark-in-use-{}", std::process::id()));
@@ -3260,7 +3260,7 @@ mod tests {
     /// A file over the largest size to open is not begun, and so not marked (#36829 review): the size can be raised in
     /// Preferences, and the design then gets its chance. One of the largest size is read. Each kind of file has the limit
     /// it is opened under: a part, an assembly and a drawing that of a design.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_recent_design_over_the_size_limit_is_not_begun() {
         use solidcraft_engine::io::limits::Kind;
@@ -3288,7 +3288,7 @@ mod tests {
 
     /// Too little memory just now says nothing about the design (#36829 review): it is not built, and not marked, so a
     /// later launch tries it.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_recent_design_there_is_no_memory_for_now_keeps_its_chance() {
         let keys = cold_recents("no-memory-now", 1);
@@ -3306,7 +3306,7 @@ mod tests {
 
     /// Closing the app soon after its start says nothing about the design being built: it is not
     /// marked, so the next launch tries it again.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn closing_before_the_time_is_up_leaves_the_recent_design_to_the_next_launch() {
         let keys = cold_recents("closing-early", 1);
@@ -3364,7 +3364,7 @@ mod tests {
         assert!(h.app.agent_chat.panel_rect.is_some(), "the restored Assistant must draw its contents in the new document");
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn selecting_a_sample_does_not_wait_for_a_running_cold_recent() {
         let mut app = SolveApp::new(Session::default(), Default::default());
@@ -3388,7 +3388,7 @@ mod tests {
     /// The shipped picture of the sample being opened can arrive after it was asked for: that is
     /// not its build failing, and the sample still opens (#4349 fixed it; it had made the
     /// `s15_start_page_sample_save_reopen` scenario fail depending on timing).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_sample_picture_arriving_while_the_sample_builds_is_not_a_failed_build() {
         let mut app = SolveApp::new(Session::default(), Default::default());
@@ -3466,7 +3466,7 @@ mod tests {
     }
 
     /// Samples build in the background and make a picture; picking one opens its design.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn sample_card_makes_a_picture_and_opens() {
         solidcraft_engine_app::install();

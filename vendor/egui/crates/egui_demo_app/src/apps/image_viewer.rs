@@ -61,7 +61,7 @@ impl crate::DemoApp for ImageViewer {
                     self.current_uri = self.uri_edit_text.clone();
                 }
 
-                #[cfg(not(target_arch = "wasm32"))]
+                #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                 if ui.button("file…").clicked()
                     && let Some(path) = rfd::FileDialog::new().pick_file()
                 {

@@ -119,14 +119,14 @@ impl SolveApp {
             Ok((original, rolled))
         };
         let (tx, done) = std::sync::mpsc::channel();
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Err(error) = std::thread::Builder::new().name("feature edit".into()).spawn(move || {
             let _ = tx.send(compute());
         }) {
             self.set_status(format!("could not prepare feature editor: {error}"), true);
             return;
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let _ = tx.send(compute());
         self.pending_feature_edit =
             Some(PendingFeatureEdit { source, done, feature: Some(feature), next_command: None, marker, started: crate::now_ms() });

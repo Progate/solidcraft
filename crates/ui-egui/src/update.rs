@@ -195,7 +195,7 @@ pub struct Probe<'a> {
 }
 
 pub fn detect(p: &Probe) -> InstallKind {
-    if p.os == "unknown" || cfg!(target_arch = "wasm32") {
+    if p.os == "unknown" || cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return InstallKind::Web;
     }
     if !p.release_build {
@@ -276,11 +276,11 @@ fn app_bundle(exe: &Path) -> Option<PathBuf> {
 
 /// This machine's installation, looked up once.
 pub fn this_install() -> InstallKind {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         InstallKind::Web
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let env = |k: &str| std::env::var(k).ok();
         let exists = |p: &Path| p.exists();
@@ -307,7 +307,7 @@ fn msi_install_dir(machine: bool) -> Option<PathBuf> {
     key.get_value::<String, _>("InstallDir").ok().map(PathBuf::from)
 }
 
-#[cfg(all(not(windows), not(target_arch = "wasm32")))]
+#[cfg(all(not(windows), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn msi_install_dir(_machine: bool) -> Option<PathBuf> {
     None
 }
@@ -328,7 +328,7 @@ const LAUNCHER_APP_ID: &str = "solidcraft";
 const MAX_MANAGER_NAME: usize = 64;
 
 /// A launcher's record file is a few KB; this is room for a hundred apps.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_RECORD_FILE: u64 = 1 << 20;
 
 /// `a` is `b` or inside it. Slashes, a trailing separator and Windows' `\\?\` prefix don't count;
@@ -402,7 +402,7 @@ pub fn managed_by(
 }
 
 /// This machine's manager, looked up once.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn this_managed_by(kind: &InstallKind) -> Option<String> {
     use std::io::Read;
     let env = |k: &str| std::env::var(k).ok();
@@ -414,7 +414,7 @@ fn this_managed_by(kind: &InstallKind) -> Option<String> {
     managed_by(std::env::consts::OS, &env, std::env::current_exe().ok().as_deref(), kind, &read)
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn this_managed_by(_kind: &InstallKind) -> Option<String> {
     None
 }
@@ -884,7 +884,7 @@ pub fn tick(app: &mut SolveApp, ctx: &egui::Context) {
     forget_cancelled_restart(app);
     if !app.updater.started {
         app.updater.started = true;
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             install::clean_up_after_update(std::env::current_exe().ok().as_deref());
             // Only the Windows relaunch writes the installer's exit code; elsewhere the shared
@@ -1028,7 +1028,7 @@ fn start(app: &mut SolveApp, ctx: &egui::Context, manual: bool) {
         }
         Ok(release)
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let ctx = ctx.clone();
         let spawned = std::thread::Builder::new().name("update-check".into()).spawn(move || {
@@ -1040,7 +1040,7 @@ fn start(app: &mut SolveApp, ctx: &egui::Context, manual: bool) {
             app.updater.status = if manual { Status::Failed(error.to_string()) } else { Status::Idle };
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (ctx, tx, fetch);
         app.updater.rx = None;
@@ -1103,12 +1103,12 @@ pub fn install_method(app: &mut SolveApp) -> Option<install::Method> {
     if app.services.http_get.is_none() || app.services.http_download.is_none() {
         return None;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let exe = std::env::current_exe().ok();
         install::method(app.updater.kind(), exe.as_deref())
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         None
     }
@@ -1135,7 +1135,7 @@ pub fn start_install(app: &mut SolveApp, ctx: &egui::Context) {
     let (tx, rx) = std::sync::mpsc::channel();
     app.updater.installed = None;
     app.updater.job = Some((rx, progress.clone()));
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let ctx = ctx.clone();
         let staging = install::staging_dir();
@@ -1150,7 +1150,7 @@ pub fn start_install(app: &mut SolveApp, ctx: &egui::Context) {
             app.updater.installed = Some(Err(e.to_string()));
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (ctx, tx, release, method, get, download, kind, feed, feed_url, cap);
         app.updater.job = None;

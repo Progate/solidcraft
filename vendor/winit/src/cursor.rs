@@ -57,10 +57,10 @@ impl From<CustomCursor> for Cursor {
 /// let h = 10;
 /// let rgba = vec![255; (w * h * 4) as usize];
 ///
-/// #[cfg(not(target_family = "wasm"))]
+/// #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// let source = CustomCursor::from_rgba(rgba, w, h, w / 2, h / 2).unwrap();
 ///
-/// #[cfg(target_family = "wasm")]
+/// #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 /// let source = {
 ///     use winit::platform::web::CustomCursorExtWebSys;
 ///     CustomCursor::from_url(String::from("http://localhost:3000/cursor.png"), 0, 0)

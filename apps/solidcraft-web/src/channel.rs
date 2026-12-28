@@ -23,13 +23,13 @@ pub fn name_in(channel: &str, name: &str) -> String {
     if channel.is_empty() { name.to_owned() } else { format!("{channel}:{name}") }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn current() -> &'static str {
     web_sys::window().and_then(|w| w.location().pathname().ok()).map_or("", |p| of_path(&p))
 }
 
 /// A storage key (local storage, IndexedDB database name) of the running channel.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn key(name: &str) -> String {
     name_in(current(), name)
 }

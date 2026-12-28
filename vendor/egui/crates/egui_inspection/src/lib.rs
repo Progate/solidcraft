@@ -32,7 +32,7 @@ mod plugin;
 #[cfg(feature = "plugin")]
 pub use plugin::InspectionPlugin;
 
-#[cfg(all(feature = "plugin", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "plugin", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub use plugin::{attach_from_env, serve};
 
 /// Resolve the bind address from [`INSPECTION_ENV_VAR`], returning `None` when inspection is

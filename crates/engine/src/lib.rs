@@ -22,7 +22,7 @@ pub mod control_pending;
 pub mod cosmetic_threads;
 pub mod crash;
 pub mod crash_share;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod crash_symbols;
 pub mod cut_face;
 pub mod drawing_balloon_paper;
@@ -42,7 +42,7 @@ pub mod forms_prototype;
 pub mod frames;
 pub mod fuzz;
 pub mod generator;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod gpg;
 pub mod kernel_case;
 pub mod licences;
@@ -70,7 +70,7 @@ pub mod schema;
 pub mod script_api;
 mod section_attachment;
 pub mod selection_context;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod slicer_files;
 mod slicer_icon;
 pub mod slicers;
@@ -2654,7 +2654,7 @@ thread_local! {
 /// measuring) is left to a worker, and only what is done is answered. The browser has no worker
 /// threads: there the work stays where it is asked for (bounded as everywhere).
 pub fn mark_window_thread() {
-    if cfg!(not(target_arch = "wasm32")) {
+    if cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) {
         WINDOW_THREAD.with(|w| w.set(true));
     }
 }

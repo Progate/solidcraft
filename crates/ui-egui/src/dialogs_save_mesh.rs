@@ -1072,9 +1072,9 @@ fn save(app: &mut SolveApp, params: Value, path: &str) {
     let Value::Object(options) = params else { return };
     let mut request = crate::file_load::Request::new(path, crate::file_load::Kind::ExportMesh);
     request.options = options;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let _ = crate::file_load::queue(app, request);
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = crate::file_load::begin_request(app, request);
 }
 

@@ -34,7 +34,7 @@ pub(crate) const CACHE_BYTES: usize = 768 << 20;
 /// A body smaller than this on screen (its box's longer side, physical pixels) is not refined.
 pub(crate) const MIN_PX: f64 = 32.0;
 /// Refinements planned at once, off the UI thread.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_JOBS: usize = 2;
 
 /// A refined plan and its CPU mesh (none: the body has no plan at that step).
@@ -148,7 +148,7 @@ struct Entry {
     used: u64,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct Job {
     key: (usize, DisplayQuality, u8),
     holder: Holder,
@@ -188,10 +188,10 @@ pub(crate) struct Lod {
     /// A placed copy's refinement moved into its place, by [`body_id`]: made the first time the
     /// scene asks for it ([`Lod::refined`]), kept while the copy is drawn at that step.
     moved: std::cell::RefCell<HashMap<(usize, DisplayQuality, u8), (Holder, Arc<TessPlan>, Arc<Mesh>)>>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     jobs: Vec<Job>,
     /// The web plans one refinement per frame: more are waiting.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     more: bool,
     /// The edge tolerance step each body's edges are drawn at, by [`body_id`] (absent: the edges
     /// as meshed). See [`crate::edge_detail`].
@@ -351,11 +351,11 @@ impl Lod {
 
     /// Whether refinements are still being planned (the viewport repaints to collect them).
     pub fn busy(&self) -> bool {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             !self.jobs.is_empty()
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             self.more
         }
@@ -368,7 +368,7 @@ impl Lod {
 
     /// Collect finished refinements; whether any finished. They are swapped in by the next
     /// choice of steps ([`Lod::update`]).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn collect(&mut self) -> bool {
         let mut done = Vec::new();
         self.jobs.retain(|j| match j.rx.try_recv() {
@@ -389,7 +389,7 @@ impl Lod {
         any
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     pub fn collect(&mut self) -> bool {
         self.more
     }
@@ -398,7 +398,7 @@ impl Lod {
     /// web has no threads: one per frame, right away).
     fn start(&mut self, q: DisplayQuality, candidates: &[Candidate<'_>], mut requests: Vec<(usize, u8)>) {
         requests.sort_by(|a, b| candidates[b.0].err_px.total_cmp(&candidates[a.0].err_px));
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         for (i, k) in requests {
             if self.jobs.len() >= MAX_JOBS {
                 break;
@@ -425,11 +425,11 @@ impl Lod {
                 }
             }
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             self.more = requests.len() > 1;
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         if let Some((i, k)) = requests.into_iter().next() {
             let body = candidates[i].body;
             let (id, holder) = source_id(body);
@@ -463,7 +463,7 @@ impl Lod {
         self.stats.refined_triangles = drawn.iter().filter_map(|e| e.refined.as_ref()).map(|(_, m)| m.triangles.len()).sum();
         self.stats.cached = self.cache.len();
         self.stats.cache_bytes = self.cache.values().map(|e| e.bytes).sum();
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.stats.planning = self.jobs.len();
         }
@@ -684,7 +684,7 @@ mod tests {
         assert_ne!(body_id(&a).0, body_id(&b).0);
         lod.update(q, cands, &live);
         assert_eq!(lod.stats.planning, 1, "one refinement fits the budget");
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         assert_eq!(lod.jobs[0].key.0, body_id(&b).0, "the larger error first");
     }
 }

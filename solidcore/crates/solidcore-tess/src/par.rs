@@ -49,7 +49,7 @@ pub(crate) fn guard<T>(what: &str, f: impl FnOnce() -> Result<T>) -> Result<T> {
 
 /// The mesher's worker pool, its threads with [`STACK`]; `None` when it cannot start (the work
 /// then runs on the calling thread).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn pool() -> Option<&'static rayon::ThreadPool> {
     static POOL: std::sync::OnceLock<Option<rayon::ThreadPool>> = std::sync::OnceLock::new();
     POOL.get_or_init(|| {
@@ -74,7 +74,7 @@ pub(crate) fn map<T: Sync, R: Send>(
 ) -> Vec<Result<R>> {
     let one = |item: &T| guard(what, || f(item));
     // The browser build: over its worker pool where it has one (solidcore_par), else here.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     if parallel && items.len() > 1 && solidcore_par::threads() > 1 {
         return solidcore_par::map(what, items, usize::MAX, &one)
             .into_iter()
@@ -83,7 +83,7 @@ pub(crate) fn map<T: Sync, R: Send>(
             })
             .collect();
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         if parallel && items.len() > 1 {

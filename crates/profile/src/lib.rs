@@ -492,12 +492,12 @@ mod imp {
         .unwrap_or(0)
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn thread_name(tid: u32) -> String {
         std::thread::current().name().map_or_else(|| format!("thread {tid}"), str::to_string)
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn thread_name(_: u32) -> String {
         "main".into()
     }

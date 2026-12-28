@@ -1285,7 +1285,7 @@ fn context<'a>(
         max_rays: opts.max_rays,
         freeform: opts.freeform,
         workers: match opts.threads {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             0 => std::thread::available_parallelism().map_or(1, usize::from),
             n => n,
         }

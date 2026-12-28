@@ -102,7 +102,7 @@ impl MeshLods {
         }
         // A single-threaded browser cannot spawn a native worker. Wait until the
         // scene has counted the placements before deciding which meshes to queue.
-        if !cfg!(target_arch = "wasm32") {
+        if !cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             queue(&mut state, &self.0, key, mesh, body);
         }
         None
@@ -163,7 +163,7 @@ impl MeshLods {
                 keep
             });
             by_mesh.retain(|k, (_, levels)| levels.is_none() || used.contains(k));
-            if head_removed && !cfg!(target_arch = "wasm32") {
+            if head_removed && !cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
                 start_worker(&mut state, &self.0);
             }
         }

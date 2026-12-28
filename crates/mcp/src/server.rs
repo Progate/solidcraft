@@ -3,26 +3,26 @@
 
 use std::collections::{BTreeSet, VecDeque};
 use std::sync::Arc;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::{AtomicBool, Ordering};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::sync::{Mutex, mpsc};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 use solidcraft_engine::io::vfs::{self, PathScope};
 use solidcraft_mcp_server::{Contents, Info, ProgressReporter, Reference, ResourceError, Tools, notification};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use solidcraft_mcp_server::{Incoming, Work, cancelled_notification, read_message, response};
 
 use crate::backend::{Backend, DesignState};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use crate::backend::{ChangeEvent, Remote, SubscribeOutcome};
 use crate::options::Options;
 use crate::tools::{ASSISTANT_TOOLS, CONJURE_TOOLS, CORE_TOOLS, CallContext, call_tool_with_context, tool_definitions_with};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use crate::tools::{call_tool_with, text_result};
 
 /// Maximum number of resource URIs a single MCP session may subscribe to simultaneously.
@@ -33,12 +33,12 @@ pub const MAX_RESOURCE_SUBSCRIPTIONS: usize = 256;
 const MAX_PENDING_NOTIFICATIONS: usize = 1024;
 
 /// How often [`Server::serve`] polls a bridged desktop app for external design changes while idle.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const DEFAULT_POLL_INTERVAL: Duration = Duration::from_millis(500);
 
 /// Backoff after an idle poll cannot reach the bridged app, avoiding repeated reconnect attempts
 /// while the app is not running.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const FAILED_POLL_BACKOFF: Duration = Duration::from_secs(5);
 
 /// Callback receiving server-to-client JSON-RPC 2.0 notifications as they are emitted.
@@ -418,7 +418,7 @@ fn design_files(name: &str, args: &Value) -> Vec<String> {
 /// Read-only status/inspection `tools/call` answered apart from any in-flight tool call (#14007,
 /// #25) so `running`, `measure`, `inspect_design`, `body_topology`, and read-only `execute` /
 /// `call_command` queries never stall behind a long or wedged call.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn side_call(line: &str) -> Option<(Value, String, Value)> {
     let msg: Value = serde_json::from_str(line.trim()).ok()?;
     // Any other id takes its turn and is refused there, as when nothing is in flight.
@@ -446,12 +446,12 @@ pub(crate) fn side_call(line: &str) -> Option<(Value, String, Value)> {
 
 /// How a side call reaches the app: a bridge, the options and folder scope tools run with now, and
 /// this client's own tab, which a call that names no `document` acts on (#27584).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 type Side = (Remote, Options, Option<PathScope>, Option<String>);
 
 /// A fresh bridge to the app for answering a side call while another call is in progress, with the
 /// options, folder scope and own tab tools run with now; `None` when the backend is not bridged.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn side_probe(side: &Mutex<Option<Side>>) -> Option<Side> {
     let side = side.lock().ok()?;
     let (template, options, scope, own) = side.as_ref()?;
@@ -459,18 +459,18 @@ fn side_probe(side: &Mutex<Option<Side>>) -> Option<Side> {
 }
 
 /// Cap queued cancellations tracked ahead of execution so hostile input cannot grow memory.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_QUEUED_CANCELS: usize = 256;
 
 /// Cap the requests a headless `running` lists, for the same reason: requests read behind the
 /// first 256 still waiting are answered as ever but not listed.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_LISTED: usize = 256;
 
 /// The JSON-RPC requests carried by one incoming line (one for a single request object, or every
 /// request in a JSON-RPC batch array), each as `{id, method, tool?}`: how a headless `running`
 /// lists it, never with its arguments. Notifications and invalid JSON yield none.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn requests(line: &str) -> Vec<Value> {
     let Ok(msg) = serde_json::from_str::<Value>(line.trim()) else { return Vec::new() };
     let one = |v: &Value| {
@@ -494,7 +494,7 @@ fn requests(line: &str) -> Vec<Value> {
 
 /// Request IDs currently executing or queued in [`Server::serve`], shared with the stdin reader so
 /// out-of-band `notifications/cancelled` matches the exact request and ignores mismatched IDs.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct FlightState {
     current_ids: Vec<Value>,
     current_cancel: Arc<AtomicBool>,
@@ -508,7 +508,7 @@ struct FlightState {
     options: Options,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl FlightState {
     fn new(options: Options) -> Self {
         Self {
@@ -594,11 +594,11 @@ impl FlightState {
 /// A line for the stdout writer, with the message it answers counted as at work until the line
 /// is written and flushed (`solidcraft_mcp_server::Work`): the process never agrees to stop
 /// (`solidcraft_io::at_work`) between a reply made and a reply delivered. Notifications carry none.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 type Outgoing = (String, Option<Work>);
 
 /// Items processed by the main [`Server::serve`] loop without polling timers when subscribed.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 enum ServeEvent {
     /// A message read, its requests' ids, and the message counted as at work until its reply is
     /// flushed.
@@ -609,10 +609,10 @@ enum ServeEvent {
 }
 
 /// Sends a [`ServeEvent`] whenever a worker thread exits, even on error.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct EventDoneGuard<'a>(&'a mpsc::Sender<ServeEvent>, fn() -> ServeEvent);
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Drop for EventDoneGuard<'_> {
     fn drop(&mut self) {
         let _ = self.0.send((self.1)());
@@ -620,7 +620,7 @@ impl Drop for EventDoneGuard<'_> {
 }
 
 /// External change-observation mode for [`Server::serve`] on out-of-process backends.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 enum WatchMode {
     Idle,
     Subscribed { target: Option<String>, _guard: Box<dyn Send> },
@@ -670,7 +670,7 @@ struct Agent {
     defer_remote_baseline: bool,
     /// Set when a remote-reaching tool call completes without an unavailable error, allowing
     /// [`Server::serve`] to exit subscription backoff immediately when an app comes online.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     remote_call_succeeded: bool,
 }
 
@@ -960,7 +960,7 @@ impl Tools for Agent {
             self.own_document = if named { document_id_from_tool_result(&result) } else { None };
         }
         say_own_tab_gone(&mut result, own_args.as_ref());
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if !matches!(name, "find_commands" | "skill_reference" | "running")
             && !Self::result_unavailable(&result)
             && result["isError"] != true
@@ -1107,15 +1107,15 @@ impl Tools for Agent {
 }
 
 /// Tests: set while every thread `serve` asks for is to be refused.
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 type Refuse = Arc<AtomicBool>;
 /// Outside tests the operating system alone refuses threads.
-#[cfg(all(not(test), not(target_arch = "wasm32")))]
+#[cfg(all(not(test), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 struct Refuse;
 
 /// Start `work` on a thread of `scope`. An error when the operating system gives no thread (its
 /// thread limit is reached), where `Scope::spawn` would panic and end the session (#26214).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn start_thread<'scope, T: Send + 'scope>(
     refuse: &Refuse,
     name: &str,
@@ -1132,7 +1132,7 @@ fn start_thread<'scope, T: Send + 'scope>(
 }
 
 /// Spawn a detached thread with the same test-only thread-refusal hook as [`start_thread`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn spawn_thread<T: Send + 'static>(
     refuse: &Refuse,
     name: &str,
@@ -1147,7 +1147,7 @@ fn spawn_thread<T: Send + 'static>(
     std::thread::Builder::new().name(name.into()).spawn(work)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[allow(clippy::too_many_arguments)]
 fn run_stdin_reader(
     mut input: impl std::io::BufRead + Send,
@@ -1264,13 +1264,13 @@ fn run_stdin_reader(
 /// SolidCraft's MCP server over a [`Backend`].
 pub struct Server {
     inner: solidcraft_mcp_server::Server<Agent>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     poll_interval: Duration,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     last_failed_poll: Option<Instant>,
     /// Tests: while set, every thread `serve` asks for is refused, as at the operating system's
     /// thread limit.
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     pub(crate) refuse_threads: Arc<AtomicBool>,
 }
 
@@ -1294,16 +1294,16 @@ impl Server {
             step_log: None,
             checkpoints: crate::conjure::CheckpointStore::default(),
             defer_remote_baseline: false,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             remote_call_succeeded: false,
         };
         Self {
             inner: solidcraft_mcp_server::Server::new(info, agent),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             poll_interval: DEFAULT_POLL_INTERVAL,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             last_failed_poll: None,
-            #[cfg(all(test, not(target_arch = "wasm32")))]
+            #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
             refuse_threads: Arc::new(AtomicBool::new(false)),
         }
     }
@@ -1345,7 +1345,7 @@ impl Server {
     }
     /// How often [`Server::serve`] polls a bridged desktop app for external design changes while
     /// idle (default: 500 ms).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn with_poll_interval(mut self, interval: Duration) -> Self {
         self.poll_interval = interval;
         self
@@ -1385,7 +1385,7 @@ impl Server {
     /// notifications (`notifications/progress`) and side-channel `running` replies go out over the
     /// same writer thread as normal responses so lines never interleave. Native only: it needs the
     /// stdin reader thread and the bridge to the app, which the browser build has neither of.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn serve(&mut self, input: impl std::io::BufRead + Send, output: impl std::io::Write + Send) -> std::io::Result<()> {
         let in_flight = AtomicUsize::new(0);
         let flight = Mutex::new(FlightState::new(self.inner.tools().listed));
@@ -1448,7 +1448,7 @@ impl Server {
     /// Like [`Server::serve`] for owned stdio handles (`solidcraft-cli mcp`): if the client closes
     /// stdout while leaving stdin open, this releases every control connection and returns at once
     /// instead of hanging forever in `stdin` (#32652).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn serve_stdio(
         &mut self,
         input: impl std::io::BufRead + Send + 'static,
@@ -1521,7 +1521,7 @@ impl Server {
         self.inner.tools().defer_remote_baseline = false;
         written.and(read)
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[allow(clippy::too_many_arguments)]
     fn run_serve_loop(
         &mut self,
@@ -1586,11 +1586,11 @@ impl Server {
         self.inner.tools().backend.disconnect();
         reader_closed
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn backend_target(&mut self) -> Option<String> {
         self.inner.tools().backend.side_channel().map(|r| r.addr().to_string())
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn sync_watch(&mut self, watch: &mut WatchMode, event_tx: &mpsc::Sender<ServeEvent>, out_tx: &mpsc::Sender<Outgoing>) -> bool {
         let want = {
             let agent = self.inner.tools();
@@ -1638,7 +1638,7 @@ impl Server {
             }
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn next_serve_message(
         &mut self,
         rx: &mpsc::Receiver<ServeEvent>,
@@ -1682,7 +1682,7 @@ impl Server {
             }
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn handle_watch_timeout(
         &mut self,
         watch: &mut WatchMode,
@@ -1702,7 +1702,7 @@ impl Server {
             }
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn handle_external_change(
         &mut self,
         ev: ChangeEvent,
@@ -1732,7 +1732,7 @@ impl Server {
         }
         true
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn poll_external_in_serve(&mut self) {
         let backoff = FAILED_POLL_BACKOFF.min(self.poll_interval.saturating_mul(10));
         if let Some(failed_at) = self.last_failed_poll
@@ -1746,7 +1746,7 @@ impl Server {
             self.last_failed_poll = Some(Instant::now());
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn flush_notifications(&mut self, out_tx: &mpsc::Sender<Outgoing>) -> bool {
         for note in self.inner.take_notifications() {
             if out_tx.send((note.to_string(), None)).is_err() {
@@ -1758,7 +1758,7 @@ impl Server {
     /// A fresh bridge to the app for answering `running` or read-only inspection apart from the
     /// call in progress, with the options, folder scope and own tab tools run with now; `None`
     /// when the backend is not bridged to an app.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn side(&mut self) -> Option<Side> {
         let agent = self.inner.tools();
         let options = agent.listed;
@@ -1775,7 +1775,7 @@ impl Server {
     }
     /// Bind a loopback-only TCP listener on `addr` and serve MCP Streamable HTTP (`POST /mcp`,
     /// `GET /mcp`, `DELETE /mcp`) until `config.shutdown` is triggered.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn serve_http(&mut self, addr: std::net::SocketAddr, config: solidcraft_mcp_server::HttpConfig) -> std::io::Result<()> {
         let config =
             if config.session_id_generator.is_none() { config.with_session_id_generator(solidcraft_control::server::new_token) } else { config };
@@ -1784,7 +1784,7 @@ impl Server {
     }
     /// Several HTTP clients share this session (#27584): none of them has a tab of its own, so
     /// their calls act on the tab shown.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn share_session(&mut self) {
         let agent = self.inner.tools();
         agent.own_tabs = false;
@@ -1792,7 +1792,7 @@ impl Server {
     }
     /// Give every HTTP session a fresh server made on the dispatch thread. As in shared
     /// HTTP mode, use OS-generated session ids unless the caller supplied a generator.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn serve_http_sessions(
         listener: std::net::TcpListener,
         config: solidcraft_mcp_server::HttpConfig,
@@ -1805,7 +1805,7 @@ impl Server {
     }
     /// Serve MCP Streamable HTTP on an already-bound loopback `listener` until `config.shutdown`
     /// is triggered. Multiple local MCP clients share this warm session in strict FIFO order.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn serve_http_listener(&mut self, listener: std::net::TcpListener, config: solidcraft_mcp_server::HttpConfig) -> std::io::Result<()> {
         let config =
             if config.session_id_generator.is_none() { config.with_session_id_generator(solidcraft_control::server::new_token) } else { config };

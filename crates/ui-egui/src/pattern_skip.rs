@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::sync::mpsc::{Receiver, TryRecvError};
 
 use egui::{FontId, Pos2, Rect, Stroke, Vec2};
@@ -96,11 +96,11 @@ fn compute(key: Key, session: solidcraft_engine::Session) -> Cache {
 /// and wait for the running job to finish instead of leaving detached computations behind.
 #[derive(Default)]
 pub(crate) struct Jobs {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     running: Option<Running>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct Running {
     key: Key,
     result: Receiver<Cache>,
@@ -108,18 +108,18 @@ struct Running {
 
 impl Jobs {
     fn busy(&self) -> bool {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.running.is_some()
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             false
         }
     }
 
     fn collect(&mut self, wanted: Option<&Key>) -> Option<Cache> {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let running = self.running.as_ref()?;
             let completed = match running.result.try_recv() {
@@ -130,7 +130,7 @@ impl Jobs {
             self.running = None;
             wanted.filter(|key| **key == completed.key).map(|_| completed)
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = wanted;
             None
@@ -138,7 +138,7 @@ impl Jobs {
     }
 
     fn start(&mut self, key: Key, session: solidcraft_engine::Session, ctx: &egui::Context) -> Option<Cache> {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let (send, result) = std::sync::mpsc::channel();
             let worker_key = key.clone();
@@ -154,7 +154,7 @@ impl Jobs {
                 Err(error) => Some(Cache::failed(key, error.to_string())),
             }
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = ctx;
             Some(compute(key, session))
@@ -437,7 +437,7 @@ fn apply_selection(cache: &Cache, dialog: &mut Dialog, numbers: impl Iterator<It
     dialog.set_pattern_skipped(remaining.into_iter().collect(), members.into_iter().collect());
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod tests {
     use super::*;
     use serde_json::json;

@@ -893,7 +893,7 @@ pub(crate) fn rows(host: &mut impl ToolBody, k: &mut Tx, doc: &Document, inputs:
 /// Installed font families and each family's preferred upright regular face on disk.
 struct InstalledFontIndex {
     names: Arc<Vec<String>>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     faces: std::collections::HashMap<String, (std::path::PathBuf, u32)>,
 }
 
@@ -905,7 +905,7 @@ fn start_family_scan(ctx: &egui::Context) {
         return;
     }
     if !STARTED.swap(true, std::sync::atomic::Ordering::SeqCst) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let ctx = ctx.clone();
             let spawned = std::thread::Builder::new().name("font list".into()).spawn(move || {
@@ -923,7 +923,7 @@ fn start_family_scan(ctx: &egui::Context) {
                 let _ = INSTALLED_FONT_INDEX.set(InstalledFontIndex { names: Arc::new(Vec::new()), faces: std::collections::HashMap::new() });
             }
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let _ = INSTALLED_FONT_INDEX.set(InstalledFontIndex { names: Arc::new(Vec::new()) });
     }
 }
@@ -940,7 +940,7 @@ pub(crate) fn families(ctx: &egui::Context) -> Option<Arc<Vec<String>>> {
 
 /// O(1) lookup of an installed family's preferred upright regular `(path, face_index)` captured
 /// during [`families`]'s single background scan.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn family_face(name: &str) -> Option<(std::path::PathBuf, u32)> {
     INSTALLED_FONT_INDEX.get()?.faces.get(name).cloned()
 }

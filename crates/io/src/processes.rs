@@ -25,7 +25,7 @@ pub struct Process {
 }
 
 /// Every program the system lets this user see.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn list() -> Vec<Process> {
     use sysinfo::{ProcessRefreshKind, ProcessStatus, ProcessesToUpdate, System, UpdateKind};
     let Ok(mut system) = System::new() else { return Vec::new() };
@@ -50,18 +50,18 @@ pub fn list() -> Vec<Process> {
         .collect()
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn list() -> Vec<Process> {
     Vec::new()
 }
 
 /// Whether the process with this id still runs (a zombie does not).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn running(pid: u32) -> bool {
     matches!(crate::design_lock::process_state(pid), crate::design_lock::ProcessState::Running(_))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn running(_pid: u32) -> bool {
     false
 }
@@ -97,17 +97,17 @@ pub fn ask_to_end(_pid: u32) -> bool {
 
 /// End a program at once (SIGKILL; TerminateProcess on Windows). Only for programs that hold no
 /// one's work: the caller decides which.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn end(pid: u32) -> bool {
     signal(pid, sysinfo::Signal::Kill)
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn end(_pid: u32) -> bool {
     false
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn signal(pid: u32, signal: sysinfo::Signal) -> bool {
     use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
     let Ok(mut system) = System::new() else { return false };

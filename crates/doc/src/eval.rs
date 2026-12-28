@@ -1324,7 +1324,7 @@ impl ModelBody {
         if let Some(mesh) = cell.get() {
             return mesh.clone();
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             static WARMING: std::sync::Mutex<Vec<usize>> = std::sync::Mutex::new(Vec::new());
             let key = Arc::as_ptr(&self.plan_mesh) as usize + q.index();

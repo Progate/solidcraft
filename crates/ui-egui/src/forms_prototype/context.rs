@@ -83,10 +83,10 @@ fn source(session: &Session) -> Arc<doc::ModelState> {
     session.forms_prototype.as_ref().and_then(|f| f.editing_feature).map_or_else(|| session.model.state(), |id| session.model.state_before(id))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 const BROWSER_LIMIT: &str = "forms.context.browser_limit";
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn browser_simple_body(body: &doc::kernel::Body) -> bool {
     use solidcraft_kernel::api::record::brep::{Curve, Curve2, Loop, Surface};
 
@@ -113,7 +113,7 @@ fn browser_simple_body(body: &doc::kernel::Body) -> bool {
 /// Ghosts: when later features changed what the edited Form made (a join, a fillet), its bodies
 /// as they end up, so the edit can be judged against the finished part.
 /// The browser builds the context on the window's thread and shows no ghosts.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn ghosts(session: &Session) -> Result<Vec<Arc<Mesh>>, String> {
     let mut ghosts = Vec::new();
     if let Some(edited) = session.forms_prototype.as_ref().and_then(|f| f.editing_feature)
@@ -141,7 +141,7 @@ fn build(session: Session, other: Option<u64>, tolerance: f64, matching: bool) -
     let Some(form) = &session.forms_prototype else { return Ok(Vec::new()) };
     let base = source(&session);
     let current = session.model.state();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let (document, state, final_state) = {
         let mut document = session.doc.as_ref().clone();
         for occurrence in &mut document.occurrences {
@@ -153,7 +153,7 @@ fn build(session: Session, other: Option<u64>, tolerance: f64, matching: bool) -
         let final_state = Arc::new(doc::world_state(&document, &current).map_err(|e| e.to_string())?);
         (document, state, final_state)
     };
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let (document, state, final_state) = {
         // The browser worker handles Check and combined previews. Form context
         // can reuse a prepared world or a small definition state on this thread.
@@ -174,7 +174,7 @@ fn build(session: Session, other: Option<u64>, tolerance: f64, matching: bool) -
     let mut edge_points = 0usize;
     let mut push =
         |mesh: Arc<Mesh>, body: doc::kernel::Body, color: Option<[f32; 3]>, name: Option<String>, detached_companion: bool| -> Result<(), String> {
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             if !browser_mesh_fits(&mesh, triangles, edge_points) {
                 return Err(BROWSER_LIMIT.into());
             }
@@ -202,9 +202,9 @@ fn build(session: Session, other: Option<u64>, tolerance: f64, matching: bool) -
     let mut hidden_names = std::collections::BTreeSet::new();
     for id in form.editing_feature.into_iter().chain(form.consumed_features()) {
         if let Some(result) = session.model.result(id) {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             let placed = doc::world_state(&document, &result.state).map_err(|e| e.to_string())?;
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             let placed = &result.state;
             hidden_names.extend(placed.bodies.iter().filter(|b| b.feature == id).map(|b| b.name.clone()));
         }
@@ -219,7 +219,7 @@ fn build(session: Session, other: Option<u64>, tolerance: f64, matching: bool) -
             && let Some(profile) = &form.profile
             && profile.source.body().as_ref() == body.name
         {
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             if !browser_simple_body(&body.body) {
                 return Err(BROWSER_LIMIT.into());
             }
@@ -241,7 +241,7 @@ fn build(session: Session, other: Option<u64>, tolerance: f64, matching: bool) -
         visible_names.insert(body.name.clone());
         push(context_mesh(body)?, body.body.clone(), body.body.color(), Some(body.name.clone()), false)?;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     for part in form.parts.values() {
         let (mesh, body) = live_cad::compute_context_body(part.definition.as_ref().clone(), tolerance).map_err(|e| format!("{}: {e}", part.name))?;
         let detached_companion = part.definition.hierarchy.as_ref().is_some_and(|hierarchy| hierarchy.has_detached_material());
@@ -249,12 +249,12 @@ fn build(session: Session, other: Option<u64>, tolerance: f64, matching: bool) -
     }
     let peer = other.filter(|id| !visible.contains(id) && !form.consumes(*id)).and_then(|id| document.feature(id));
     if let Some(doc::Feature { kind: doc::FeatureKind::Form { definition, .. }, component, .. }) = peer {
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = (definition, component);
             return Err(BROWSER_LIMIT.into());
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let mut definition = definition.as_ref().clone();
             definition.placement =
@@ -268,7 +268,7 @@ fn build(session: Session, other: Option<u64>, tolerance: f64, matching: bool) -
 }
 
 fn context_mesh(body: &doc::ModelBody) -> Result<Arc<Mesh>, String> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     if let Some(mesh) = body.cached_mesh() {
         return Ok(mesh);
     } else if !browser_simple_body(&body.body) {
@@ -277,7 +277,7 @@ fn context_mesh(body: &doc::ModelBody) -> Result<Arc<Mesh>, String> {
     Ok(body.mesh())
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn browser_mesh_fits(mesh: &Mesh, triangles: usize, edge_points: usize) -> bool {
     const TRIANGLES: usize = 16_384;
     const EDGE_POINTS: usize = 32_768;
@@ -364,7 +364,7 @@ pub(super) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
         return;
     }
     let session = app.session.scratch();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let (tx, rx) = std::sync::mpsc::channel();
         let (ghost_tx, ghost_rx) = std::sync::mpsc::channel();
@@ -380,7 +380,7 @@ pub(super) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
             Err(e) => state.error = Some(e.to_string()),
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = ctx;
         match build(session, other, tolerance, matching) {
@@ -440,7 +440,7 @@ pub(super) fn inspect(app: &SolveApp) -> serde_json::Value {
     json!({"bodies":app.forms_prototype.context.entries.len(),"isolated":isolated(app),"ghosts":app.forms_prototype.context.ghosts.len(),"ghost_bounds":ghost_bounds,"busy":busy(app),"ready":complete(app),"error":app.forms_prototype.context.error})
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 /// Tests: wait for the context and its ghosts to be built (see [`super::wait_for_workers`]).
 pub(super) fn wait_for_worker(app: &mut SolveApp) {
     let state = &mut app.forms_prototype.context;
@@ -451,7 +451,7 @@ pub(super) fn wait_for_worker(app: &mut SolveApp) {
         super::wait_for_answer(&mut pending.done);
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn in_flight(app: &SolveApp) -> bool {
     app.forms_prototype.context.pending.is_some() || app.forms_prototype.context.ghost_job.is_some()
 }

@@ -94,7 +94,7 @@ fn sheet_page_cameras_are_independent_and_passive_paint_restores_the_command_rec
     assert_eq!(h.app.drawing_workspace.page.cam.target.x, 90.0);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn sheet_page_cache_keeps_moved_and_hidden_views_but_retires_closed_views() {
     use solidcraft_views::ViewKind;
@@ -260,7 +260,7 @@ fn committed_sheet_focus_restores_exact_sheet_picks_and_keeps_model_selection_se
     assert_eq!(h.app.session.selection, model_picks);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn inactive_child_sheet_scope_restores_picks_focus_and_history_but_targeted_commands_adopt_its_sheet() {
     let (mut h, _, records) = annotated_sheet_views();
@@ -318,7 +318,7 @@ fn inactive_child_sheet_scope_restores_picks_focus_and_history_but_targeted_comm
     .unwrap();
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn control_undo_and_sheet_tools_use_the_focused_child_after_returning_to_the_model_host() {
     let (mut h, model, records) = annotated_sheet_views();
@@ -356,7 +356,7 @@ fn control_undo_and_sheet_tools_use_the_focused_child_after_returning_to_the_mod
     assert!(!h.app.session.doc.drawing(drawing).unwrap().has_object(added), "heavy history binds its source before taking an ahead copy");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn control_drawing_open_and_new_sheet_stay_in_the_focused_child_and_explicit_root_scope_wins() {
     let (mut h, model, records) = annotated_sheet_views();
@@ -1495,7 +1495,7 @@ fn a_revision_tables_window_shows_every_column_with_its_row_controls_at_the_edge
 /// window showing the sheet draws no second copy, and asks no Esc for its cell edit; a window showing
 /// a model does not close it. (The design it opened in keeps it: a design's drawing state goes with
 /// it, `documents::DocView`.)
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_revision_tables_window_stays_in_the_window_it_opened_in() {
     let (mut h, table) = sheet_with_revision_table(1);
@@ -1520,7 +1520,7 @@ fn a_revision_tables_window_stays_in_the_window_it_opened_in() {
 
 /// A Sheet view of the plate's drawing and a Model view, each moved into a window of its own, with
 /// the main window focused again in the Drawing workspace: the two windows.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn other_windows(h: &mut Harness) -> Vec<solidcraft_views::WindowId> {
     use solidcraft_views::ViewKind;
     let root = h.app.docs.views.active().id;
@@ -1542,7 +1542,7 @@ fn other_windows(h: &mut Harness) -> Vec<solidcraft_views::WindowId> {
 
 /// App window `window` painted as the app paints it, with its own view's workspace on the ribbon:
 /// whether it has a table window's cell edit for Esc to cancel, and whether it draws `title`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn paint_window(h: &mut Harness, window: solidcraft_views::WindowId, title: &str) -> (bool, bool) {
     let ctx = h.ctx.clone();
     let (output, editing) = crate::view_windows::with_strip(&mut h.app, Some(window), |app| {
@@ -7814,7 +7814,7 @@ fn a_sheet_moved_part_of_a_pixel_is_painted_where_it_now_is() {
 }
 
 /// The still sheet drawn once into a texture by the window's GPU and shown as one mesh (#32723).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod still_sheet_on_the_gpu {
     use super::*;
     use crate::gpu::mesh_picture::test_window::Window;

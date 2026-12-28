@@ -13,10 +13,10 @@ fn named_key(key: Option<&str>, code: Option<&str>) -> bool {
     key.is_some() && code.is_some()
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub use web::install;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod web {
     use super::named_key;
     use wasm_bindgen::JsCast;

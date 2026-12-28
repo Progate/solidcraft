@@ -24,11 +24,11 @@ use sha2::{Digest, Sha256};
 use solidcraft_doc::Metadata;
 
 use super::{LinkRead, LinkReadKey, READS_SIZE, SourceImages, SourceProperties, StepImportMode};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use crate::slicer_files::make_private;
 
 /// The web build keeps no files: nothing is written there.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn make_private(_dir: &Path) -> std::io::Result<()> {
     Err(std::io::ErrorKind::Unsupported.into())
 }
@@ -157,7 +157,7 @@ struct KeyDigestInput<'a> {
 }
 
 fn cache_dir() -> Option<PathBuf> {
-    if cfg!(target_arch = "wasm32") || no_model_cache() {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) || no_model_cache() {
         return None;
     }
     #[cfg(test)]

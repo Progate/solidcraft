@@ -32,7 +32,7 @@ use crate::{
 const MAX_TRIANGLES: usize = 2_000_000;
 
 /// Whether the scratch-design preview runs beside the window rather than on it.
-const SCRATCH_BESIDE_WINDOW: bool = cfg!(not(target_arch = "wasm32"));
+const SCRATCH_BESIDE_WINDOW: bool = cfg!(not(all(target_arch = "wasm32", target_os = "unknown")));
 
 /// The most two bodies' motions may differ (per matrix entry, millimetres and rotation alike)
 /// to be drawn as one layer.
@@ -852,7 +852,7 @@ mod tests {
     /// The layer looks as the bodies built where they land did: the same picture, but for the odd
     /// pixel on an outline (the GPU moves single-precision points). Skipped without a GPU
     /// adapter.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_move_drawn_as_a_layer_looks_as_it_did_built_where_it_lands() {
         const SIZE: u32 = 192;

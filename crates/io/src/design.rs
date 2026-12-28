@@ -1926,13 +1926,13 @@ impl UnreadStale {
 }
 
 /// Another handle on the open file `source`, to read a stale cache later from ([`UnreadStale`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn spare_handle(source: &FileSource) -> Option<FileSource> {
     source.try_clone().ok()
 }
 
 /// None in a browser, which reads a stale cache at once.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn spare_handle(_: &FileSource) -> Option<FileSource> {
     None
 }
@@ -1974,9 +1974,9 @@ fn read_design_file_for(
 ) -> Result<DesignFile> {
     let _span = solidcraft_profile::span("io", "read_design_file");
     let mut source = open_regular_file(path)?;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let disk = crate::design_lock::FileStamp::from_file(&source);
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let disk: Option<crate::design_lock::FileStamp> = None;
     if !is_container_source(&mut source)? {
         let mut bytes = Vec::new();
@@ -2030,20 +2030,20 @@ fn read_design_file_for(
     let content = read.map(|read| content_digest(&read, &doc));
     // Read the same open file, after notifying the caller of its preview. The container
     // reader seeks between entries, so the bytes it visits need not cover the whole file.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let disk = disk.map(|stamp| stamp.with_file_digest(&mut source));
     Ok(DesignFile { doc, disk, model, signed, chain, report, stale, shown, content })
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 type FileSource = std::fs::File;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 type FileSource = Cursor<Vec<u8>>;
 
 /// A file to read: inside the folders this process may use, a regular file, and at most
 /// the largest design file allowed (`limits`), read from its start.
 fn open_regular_file(path: &str) -> Result<FileSource> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let mut source = {
         crate::vfs::check(path).map_err(invalid)?;
         let metadata = std::fs::metadata(path).map_err(invalid)?;
@@ -2057,7 +2057,7 @@ fn open_regular_file(path: &str) -> Result<FileSource> {
         }
         file
     };
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let mut source = Cursor::new(crate::vfs::read(path, max_design()).map_err(invalid)?);
     let size = source.seek(SeekFrom::End(0)).map_err(invalid)?;
     crate::limits::check(crate::limits::Kind::Design, size).map_err(invalid)?;
@@ -3708,7 +3708,7 @@ mod tests {
         assert!(DesignContainerReader::new(Cursor::new(vec![0u8; 1])).is_err());
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn file_reader_refuses_nonfiles_before_notifying_preview() {
         let directory = std::env::temp_dir();
@@ -3747,7 +3747,7 @@ mod tests {
         assert!(native_cache::source_trusted("0123abc", false));
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     mod evaluation_scope {
         use std::fs;
 
@@ -4517,7 +4517,7 @@ mod tests {
         Ok(())
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn opening_adopts_the_model_with_a_large_point_clouds_properties() {
         use cad_values::Vec3;

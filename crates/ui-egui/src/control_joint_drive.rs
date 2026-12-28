@@ -162,7 +162,7 @@ fn update(app: &mut SolveApp, ctx: &egui::Context, req: ControlRequest, scope: O
     colors.cut_tint = app.preferences.cut_preview_tint;
     let start = crate::now_ms();
     let work = move || prepare(copy, joint, index, value, colors);
-    if app.apply_off_thread.is_none() || cfg!(target_arch = "wasm32") {
+    if app.apply_off_thread.is_none() || cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         let result = vfs::scoped(scope, work).and_then(|prepared| show(app, &req, start, prepared));
         reply(&req, result);
         return;

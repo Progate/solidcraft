@@ -226,7 +226,7 @@ pub(super) fn perform_job(app: &mut SolveApp, id: &str) -> Result<(), String> {
     Ok(())
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn submit_explicit_final(app: &mut SolveApp, params: serde_json::Value) -> Result<(), String> {
     if !super::prepare::enabled(app) || busy(app) {
         return Err(tr!(app, "render.ribbon_job_active").into());

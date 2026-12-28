@@ -1,6 +1,6 @@
 //! Where MCP tool calls end up: a control-channel method call (`docs/control-protocol.md`).
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) mod remote;
 
 use serde_json::{Value, json};
@@ -61,7 +61,7 @@ pub enum BatchCallError {
 }
 
 /// External design-change event pushed by a backend subscription (`control.subscribe`).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Debug)]
 pub enum ChangeEvent {
     /// The active design moved to `(document_id, revision)`.
@@ -73,7 +73,7 @@ pub enum ChangeEvent {
 }
 
 /// Result of attempting to open a push subscription for external design changes.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub enum SubscribeOutcome {
     /// Push subscription is active; `initial` holds the baseline reported by the handshake, and
     /// dropping `guard` closes the stream cleanly.
@@ -155,7 +155,7 @@ pub trait Backend {
     /// server answers `running` on it while this backend is busy with a call (#14007), as the
     /// app answers `control.running` on any connection at once. `None`: nothing to ask apart
     /// (an in-process session answers only between calls).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn side_channel(&self) -> Option<Remote> {
         None
     }
@@ -189,7 +189,7 @@ pub trait Backend {
     }
     /// Open a push subscription stream that delivers [`ChangeEvent`]s to `on_event` whenever the
     /// active design changes externally, avoiding periodic `document.revision` polling.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn subscribe_changes(&mut self, _on_event: Box<dyn FnMut(ChangeEvent) + Send>) -> SubscribeOutcome {
         SubscribeOutcome::Unsupported
     }
@@ -227,7 +227,7 @@ pub(crate) use solidcraft_control::STILL_RUNNING;
 
 #[cfg(test)]
 pub(crate) use remote::Waits;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use remote::{Auto, Remote};
 
 /// How a tool error starts when no app listens at the bridged address. The agent reads it, and

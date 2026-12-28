@@ -2366,7 +2366,7 @@ fn step_import_selection_with_workers(
         LiveReading::with_selection_mode_options(
             text,
             workers.max(1),
-            cfg!(target_arch = "wasm32"),
+            cfg!(all(target_arch = "wasm32", target_os = "unknown")),
             body_index,
             Some(key),
             stored,
@@ -2826,7 +2826,7 @@ impl LiveReading {
     fn finish_checking(mut self, over: Option<solidcraft_smlib::stop::Stop>) -> Result<StepImport> {
         // Explicit frame-by-frame reads keep their original step size. A desktop caller
         // finishing the whole read can start independent parts across the next window boundary.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if !self.single && self.rd.plan.len() - self.rd.converted > MAX_WINDOW {
             let parent = solidcraft_smlib::stop::current();
             parallel::with_queue(&self.rd.ex.clone(), self.rd.workers, self.rd.converted, |mut queue| {

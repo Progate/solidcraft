@@ -266,7 +266,7 @@ pub(crate) fn imported_mesh(app: &SolveApp, model_body: &solidcraft_engine::doc:
 /// already worked out, else `None` until [`name_followed`] has had them worked out. The web build
 /// has no thread to do that on, so there they are worked out here.
 pub(crate) fn followed_names(model_body: &solidcraft_engine::doc::ModelBody) -> Option<std::sync::Arc<Vec<String>>> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         Some(solidcraft_engine::doc::naming::face_names(model_body))
     } else {
         solidcraft_engine::doc::naming::face_names_ready(model_body)
@@ -343,7 +343,7 @@ pub(crate) fn name_followed(app: &SolveApp) -> bool {
 /// Works out the face names of `bodies` in `world`, in that order, on a thread of its own;
 /// `false` when none was started (one is still at work, or no thread: the web build).
 fn name_in_background(world: std::sync::Arc<solidcraft_engine::doc::ModelState>, bodies: Vec<String>) -> bool {
-    if cfg!(target_arch = "wasm32") || naming_at_work() {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) || naming_at_work() {
         return false;
     }
     NAMING.with(|naming| {

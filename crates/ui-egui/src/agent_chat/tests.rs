@@ -289,7 +289,7 @@ fn chat() -> AgentChat {
     c
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn app_with_discovered_login() -> SolveApp {
     let mut app = SolveApp::new(solidcraft_engine::Session::default(), crate::Services::default());
     app.agent_chat.detection = Some(discover::Detection {
@@ -308,7 +308,7 @@ fn app_with_discovered_login() -> SolveApp {
     app
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn removing_a_discovered_agent_survives_refresh_and_preferences_roundtrip() {
     let mut app = app_with_discovered_login();
@@ -329,14 +329,14 @@ fn removing_a_discovered_agent_survives_refresh_and_preferences_roundtrip() {
     assert!(agents::entries(&app).iter().any(|e| e.id == "qwen"));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn agent_login_file_does_not_claim_a_verified_sign_in() {
     let app = app_with_discovered_login();
     assert_eq!(agents::current(&app).unwrap().login, "login_found");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn agent_login_follows_chat_authentication_results() {
     let mut app = app_with_discovered_login();
@@ -389,7 +389,7 @@ while IFS= read -r line; do :; done
     assert_eq!(agents::current(&app).unwrap().login, "signed_out", "an old test cannot overwrite newer chat evidence");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn agent_login_refresh_returns_to_unverified_discovery() {
     let mut app = app_with_discovered_login();
@@ -403,7 +403,7 @@ fn agent_login_refresh_returns_to_unverified_discovery() {
     assert!(!app.agent_chat.settings.tests.contains_key("qwen"));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_sign_in_proven_in_one_tab_holds_in_every_tab() {
     // #9293: discovery found no login file before the user signed in from the panel. The chat's
@@ -3102,7 +3102,7 @@ struct Script {
     /// Every prompt in full (its text and pictures).
     prompts: Arc<Mutex<Vec<Vec<PromptPart>>>>,
     allow_paths: Arc<Mutex<Vec<Vec<std::path::PathBuf>>>>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     service_tier: Arc<Mutex<agents::ServiceTier>>,
 }
 
@@ -3142,7 +3142,7 @@ impl ChatBackend for Script {
     fn set_model(&mut self, model: &str) {
         self.calls.lock().unwrap().push(format!("set_model: {model}"));
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn set_service_tier(&mut self, tier: agents::ServiceTier) {
         *self.service_tier.lock().unwrap() = tier;
     }
@@ -3361,7 +3361,7 @@ fn an_agents_new_design_keeps_its_conversation_and_continues() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn an_agents_opened_design_keeps_its_conversation_and_undo_ownership() {
     for blank in [true, false] {
@@ -3471,7 +3471,7 @@ fn shared_session_keeps_conversation_and_backend_across_tab_switches() {
 
 /// With `agent_shared_session` enabled (#16282), `doc.open` on a design already open in another
 /// tab switches cleanly to that tab in the same conversation while each tab keeps its own undo.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn shared_session_allows_doc_open_to_switch_to_already_open_tab() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-shared-chat-open-{}", std::process::id()));
@@ -3629,7 +3629,7 @@ fn shared_session_holds_queued_startup_prompt_on_tab_switch() {
 /// With `agent_shared_session` enabled (Part of #23624), `document.activate` and `document.close`
 /// work mid-turn while preserving the shared session and active turn, refusing dirty tabs; with
 /// per-tab chat (`agent_shared_session == false`), both remain refused during an assistant turn.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn shared_session_allows_document_activate_and_close_while_per_tab_refuses() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-shared-doc-ops-{}", std::process::id()));
@@ -3752,7 +3752,7 @@ fn shared_session_allows_document_activate_and_close_while_per_tab_refuses() {
 /// A turn that opened saved designs behind the shown one closes them all by `document` at its end,
 /// the last one opened included: that is the tab the turn is attached to, and closing it was
 /// refused as "an Assistant turn is working on it" while every other tab closed.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn assistant_closes_every_background_tab_it_opened_including_its_own() {
     for shared in [false, true] {
@@ -3804,7 +3804,7 @@ fn assistant_closes_every_background_tab_it_opened_including_its_own() {
 /// With `agent_shared_session` enabled (Part of #23624), `component.edit_in_place` and
 /// `component.finish_edit` execute mid-turn without deferring or cancelling the active turn, and
 /// update the parent assembly's linked component; per-tab mode still defers them until turn end.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn shared_session_allows_edit_in_place_and_finish_edit_mid_turn() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-shared-eip-{}", std::process::id()));
@@ -3932,7 +3932,7 @@ fn an_agents_failed_new_design_batch_restores_its_undo_boundary() {
     assert_eq!(app.session.doc.features.len(), 1);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn an_agents_cancelled_open_cannot_replace_the_design_later() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-chat-cancel-open-{}", std::process::id()));
@@ -4650,7 +4650,7 @@ done
 /// #8220: Preferences → AI shows the Custom instructions field; `ui.agent_chat` sets them (cut at
 /// the limit) and reports them; Connect sends them in the endpoint's system note, and an edit
 /// reaches the conversation New chat opens.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn custom_instructions_reach_the_system_note_of_each_new_session() {
     let seen = Arc::new(std::sync::Mutex::new(Vec::<Value>::new()));
@@ -4721,7 +4721,7 @@ fn custom_instructions_reach_the_system_note_of_each_new_session() {
     disconnect(&mut h.app);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn preferences_custom_instructions_sync_on_commit_and_ignore_cancel() {
     let seen = Arc::new(std::sync::Mutex::new(Vec::<Value>::new()));
@@ -4815,7 +4815,7 @@ fn preferences_custom_instructions_sync_on_commit_and_ignore_cancel() {
 
 /// A window's event loop on a simulated clock: it keeps the soonest repaint asked of `ctx`, from a
 /// frame or from another thread, and runs each frame when it falls due.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct SimulatedWindow {
     ctx: egui::Context,
     now: Arc<std::sync::Mutex<f64>>,
@@ -4823,7 +4823,7 @@ struct SimulatedWindow {
     frames: usize,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl SimulatedWindow {
     /// The window paints its first frame at once, as one does when it opens: egui calls the
     /// callback only for a repaint sooner than the one it holds until a frame runs, and what was
@@ -4863,7 +4863,7 @@ impl SimulatedWindow {
 /// chunks every 20 ms on a simulated clock: each chunk used to wake the window at once, so each
 /// one painted its own frames. The whole answer still shows within a tenth of a second of its
 /// last chunk.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_streamed_answer_keeps_to_its_repaint_budget() {
     use backend::{HttpRequest, HttpStreamFn, HttpStreamResponse};
@@ -4981,7 +4981,7 @@ fn an_endpoints_vendor_named_listing_names_its_providers() {
 /// provider is open and the others folded; a header opens or folds its group; a typed search opens
 /// every group with a match but one folded by hand; the provider asked for over the control channel
 /// is open at the next opening.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn the_header_groups_models_by_provider_and_folds_them() {
     use solidcraft_ui_registry::handle_at;
@@ -5049,7 +5049,7 @@ fn choosing_a_model_sets_it_and_remembers_it() {
 }
 
 /// A scripted endpoint: its agent is configured, and it is running with these models.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn endpoint_with_script() -> (SolveApp, Script, egui::Context) {
     let (mut app, script, ctx) = app_with_script();
     let endpoint = "http://localhost:11434/v1";
@@ -5067,7 +5067,7 @@ fn endpoint_with_script() -> (SolveApp, Script, egui::Context) {
     (app, script, ctx)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn new_chat_resets_the_running_service_tier_after_the_endpoint_url_changes() {
     use agents::ServiceTier;
@@ -5095,7 +5095,7 @@ fn new_chat_resets_the_running_service_tier_after_the_endpoint_url_changes() {
 
 /// A typed model goes straight to an endpoint, joins the list for the next connection and becomes
 /// the agent's default.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_typed_model_goes_to_an_endpoint_and_is_remembered() {
     let (mut app, script, _ctx) = endpoint_with_script();
@@ -5115,7 +5115,7 @@ fn a_typed_model_goes_to_an_endpoint_and_is_remembered() {
 }
 
 /// A typed model is only sent when it could be a model at all, and the list stays within its cap.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_typed_model_that_cannot_be_one_is_not_sent() {
     let (mut app, script, _ctx) = endpoint_with_script();
@@ -5239,7 +5239,7 @@ fn an_agent_without_models_takes_no_typed_model() {
 
 /// The control channel's `model`: a listed one as before, an unlisted one when the agent takes
 /// typed models, otherwise ignored as before.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn the_control_channel_sends_an_unlisted_model_where_it_can_go() {
     let (mut app, script, ctx) = endpoint_with_script();
@@ -5366,7 +5366,7 @@ fn the_header_model_picker_offers_no_typed_model_it_cannot_send_and_shows_why_li
 }
 
 /// A running endpoint's card uses the chat's list and changes the chat's model.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn the_card_of_a_running_endpoint_changes_the_chats_model() {
     use solidcraft_ui_registry::handle_at;
@@ -5421,7 +5421,7 @@ fn the_card_of_a_running_endpoint_changes_the_chats_model() {
 
 /// A listing that fails says why and leaves last time's list, with the configured model in it; the
 /// next connection starts without the note.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_listing_that_fails_says_why_and_keeps_the_list_of_last_time() {
     let (mut app, script, ctx) = app_with_script();
@@ -7202,7 +7202,7 @@ fn an_agent_without_the_design_tools_is_not_shown_as_ready() {
 }
 
 /// An app whose endpoint agents answer at once (offline), with `api-1` and `api-2` added.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn app_with_endpoints() -> SolveApp {
     let http: backend::HttpFn = Arc::new(|_| Err("offline".into()));
     let mut app = SolveApp::new(solidcraft_engine::Session::default(), crate::Services { agent_http: Some(http), ..Default::default() });
@@ -7218,7 +7218,7 @@ fn app_with_endpoints() -> SolveApp {
     app
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn the_agent_started_last_connects_at_start_once_the_agents_are_known() {
     let ctx = crate::fonts::test_context();
@@ -7259,7 +7259,7 @@ fn the_agent_started_last_connects_at_start_once_the_agents_are_known() {
     assert!(status(&app)["lastAgent"] == "api-1" && status(&app)["connectAtStart"] == true);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_connection_that_never_gets_ready_says_connection_failed_and_offers_retry() {
     let ctx = crate::fonts::test_context();
@@ -10107,7 +10107,7 @@ fn importer_plugins_always_ask_like_plugin_runs() {
 
 /// #20326: folders configured under Assistant preferences (`agent_allowed_paths`) appear as chips
 /// that can be added, removed and cleared, and are appended to `allow_paths` on chat tool requests.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn allowed_folders_preference_manages_chips_and_extends_chat_scope() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-chat-allow-{}", std::process::id()));
@@ -11418,7 +11418,7 @@ fn a_row_for_the_shown_design_leaves_the_start_page_and_opens_the_assistant() {
 /// In shared-session mode (`agent_shared_session == true`), opening a STEP/design with
 /// `doc.open {new_tab: true}`, inspecting the newly opened tab, returning to the original tab via
 /// `document.activate`, and editing there keeps one active turn with intact per-tab undo.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn shared_session_doc_open_new_tab_inspect_and_document_activate_back_keeps_undo() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-shared-newtab-return-{}", std::process::id()));
@@ -12095,7 +12095,7 @@ fn sending_and_queueing_quotes_expand_blockquotes_and_preserve_selection_pills()
     assert!(queued_prompt.contains("«1: Body1»") && queued_prompt.contains("«2: "), "{queued_prompt}");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn pump_open_file(app: &mut SolveApp, ctx: &egui::Context, path: &std::path::Path) {
     let path_str = path.to_string_lossy().into_owned();
     app.open_chosen_file(&path_str);
@@ -12107,7 +12107,7 @@ fn pump_open_file(app: &mut SolveApp, ctx: &egui::Context, path: &std::path::Pat
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn save_box_design(path: &std::path::Path, x: f64) {
     let mut s = solidcraft_engine_app::session();
     s.execute("solid.box", &boxed(x)["params"]).unwrap();
@@ -12117,7 +12117,7 @@ fn save_box_design(path: &std::path::Path, x: f64) {
 /// Opening a document while a blank tab has a busy or starting Assistant turn must open in a new
 /// tab rather than replacing the blank tab and cancelling or wiping the active turn (both per-tab
 /// and shared-session modes).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn user_open_document_on_blank_tab_keeps_busy_or_starting_assistant_alive() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-open-blank-keep-chat-{}", std::process::id()));
@@ -12206,7 +12206,7 @@ fn user_open_document_on_blank_tab_keeps_busy_or_starting_assistant_alive() {
 
 /// Opening a document while a non-blank tab has a busy or starting Assistant turn opens a new
 /// tab and lets the originating tab's Assistant finish cleanly without cutting it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn user_open_document_on_non_blank_tab_keeps_busy_or_starting_assistant_alive() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-open-nonblank-keep-chat-{}", std::process::id()));
@@ -12273,7 +12273,7 @@ fn user_open_document_on_non_blank_tab_keeps_busy_or_starting_assistant_alive() 
 
 /// In shared-session mode, opening a document while viewing a separate blank Tab 1 must preserve
 /// the busy shared turn running on Tab 0 (`reset_chat` must not cancel it).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn shared_session_open_document_on_blank_other_tab_preserves_busy_turn() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-shared-open-blank-tab2-{}", std::process::id()));
@@ -12327,7 +12327,7 @@ fn shared_session_open_document_on_blank_other_tab_preserves_busy_turn() {
 
 /// External MCP `doc.open` (`new_tab: true`) and `document.activate` while the built-in Assistant
 /// has an active turn must complete cleanly without cancelling or dropping that Assistant turn.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn external_mcp_doc_open_and_document_activate_keep_busy_assistant_turn_alive() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-mcp-open-activate-keep-chat-{}", std::process::id()));
@@ -12393,7 +12393,7 @@ fn external_mcp_doc_open_and_document_activate_keep_busy_assistant_turn_alive() 
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn populate_transcript(h: &mut crate::scenario::Harness, total_items: usize) {
     for n in 0..total_items {
         let item = match n % 3 {
@@ -12419,7 +12419,7 @@ fn populate_transcript(h: &mut crate::scenario::Harness, total_items: usize) {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn transcript_virtualization_bounds_layout_and_remeasures_new_offscreen_item() {
     let mut h_small = narrow_chat();
@@ -12461,7 +12461,7 @@ fn transcript_virtualization_bounds_layout_and_remeasures_new_offscreen_item() {
     assert_eq!(settled, warm_top, "settled new off-screen block is culled cleanly");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn tool_details_selection_and_open_state_survive_offscreen_scroll() {
     use solidcraft_ui_registry::{handle_at, rect_of};
@@ -12545,7 +12545,7 @@ fn tool_details_selection_and_open_state_survive_offscreen_scroll() {
     assert!(copied.contains("alpha_bravo_charlie"), "copied selection mismatch: {copied:?}");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn streaming_message_at_bottom_remeasures_and_stays_stuck_to_bottom() {
     let mut h = narrow_chat();
@@ -12576,7 +12576,7 @@ fn streaming_message_at_bottom_remeasures_and_stays_stuck_to_bottom() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn eviction_while_scrolled_up_preserves_open_tool_state_and_cached_heights() {
     let mut h = narrow_chat();
@@ -12622,7 +12622,7 @@ fn eviction_while_scrolled_up_preserves_open_tool_state_and_cached_heights() {
     assert!(h.app.agent_chat.transcript_cache.last_laid_out_blocks <= 40, "post-eviction layout stays O(viewport)");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn toggling_tool_group_and_card_remeasures_cleanly_without_overlap() {
     let mut h = narrow_chat();
@@ -12661,7 +12661,7 @@ fn toggling_tool_group_and_card_remeasures_cleanly_without_overlap() {
     assert!((recollapsed_y - collapsed_y).abs() < 2.0, "collapsing restores prior height ({collapsed_y} vs {recollapsed_y})");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn scale_and_width_changes_invalidate_cached_heights_once() {
     let mut h = narrow_chat();
@@ -12700,7 +12700,7 @@ fn scale_and_width_changes_invalidate_cached_heights_once() {
     assert!(h.app.agent_chat.transcript_cache.last_laid_out_blocks <= 35, "warm frame after width change returns to O(viewport)");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn offscreen_keyboard_focus_and_scroll_to_slot_stay_laid_out_and_reachable() {
     let mut h = narrow_chat();
@@ -12762,7 +12762,7 @@ fn offscreen_keyboard_focus_and_scroll_to_slot_stay_laid_out_and_reachable() {
     assert!(conv.contains(copy_pos), "scroll_to_slot brings item 3 into viewport: {copy_pos:?} vs {conv:?}");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn virtualization_matches_full_layout_geometry_on_every_block_type() {
     let mut h = narrow_chat();
@@ -12828,7 +12828,7 @@ fn virtualization_matches_full_layout_geometry_on_every_block_type() {
         h.frames(3);
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn click_then_long_scroll_keeps_layout_bounded_and_tabs_keep_own_cache() {
     let mut h = narrow_chat();
@@ -12886,7 +12886,7 @@ fn click_then_long_scroll_keeps_layout_bounded_and_tabs_keep_own_cache() {
     assert_eq!(h.app.agent_chat.transcript_cache.measured(), 200, "Tab A restores its own 200-item cache cleanly");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn scrollbar_drag_across_1700_items_keeps_layout_bounded() {
     let mut h = narrow_chat();
@@ -12981,7 +12981,7 @@ fn scrollbar_drag_across_1700_items_keeps_layout_bounded() {
     assert!(h.app.agent_chat.transcript_cache.last_laid_out_blocks <= 35);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn tab_and_shift_tab_cross_settled_non_focusable_blocks_when_culled() {
     let mut h = narrow_chat();
@@ -13065,7 +13065,7 @@ fn tab_and_shift_tab_cross_settled_non_focusable_blocks_when_culled() {
     );
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn open_offscreen_tool_details_remeasures_on_payload_update_via_revision() {
     let mut h = narrow_chat();
@@ -13119,7 +13119,7 @@ fn open_offscreen_tool_details_remeasures_on_payload_update_via_revision() {
     assert!(h.app.agent_chat.transcript_cache.last_laid_out_blocks <= 35, "remeasured off-screen tool settles back to culled");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 #[ignore = "RT A/B scroll frame benchmark for perf/gel-chatscroll-visible"]
 fn bench_assistant_chat_scroll_frames() {
@@ -13214,7 +13214,7 @@ fn bench_assistant_chat_scroll_frames() {
     println!("CASE=click_then_scroll_1700 MEAN_MS={mean:.3} P95_MS={p95:.3} SHAPES={shapes}");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn shutdown_stops_all_tab_agents_in_parallel() {
     use std::sync::atomic::{AtomicBool, Ordering};
@@ -13294,7 +13294,7 @@ fn shutdown_stops_all_tab_agents_in_parallel() {
 
 /// `sort` stands in for an agent's program: every system has it, and it runs until its input
 /// closes, as an agent does.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn stand_in_agent() -> [String; 1] {
     ["sort".to_string()]
 }
@@ -13302,7 +13302,7 @@ fn stand_in_agent() -> [String; 1] {
 /// The operating system gives no more threads (its thread limit is reached, #26214). An agent
 /// nobody can write to or read from is not started: the start fails with the system's reason, as
 /// when the program can't be run, and the app goes on.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn an_agent_whose_threads_the_system_refuses_does_not_start_and_says_why() {
     let start = crate::worker::refused(|| process::AgentProcess::spawn(&stand_in_agent(), &solidcraft_engine::io::vfs::temp_dir(), &[], || {}));
@@ -13312,7 +13312,7 @@ fn an_agent_whose_threads_the_system_refuses_does_not_start_and_says_why() {
 /// Stopping an agent ends its process on a thread of its own. Without a thread to spare (#26214)
 /// the process is ended in place, before the call returns: there is nothing left to wait for,
 /// and no agent is left running without an owner.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn an_agent_stopped_without_a_spare_thread_is_ended_in_place() {
     use process::{AgentProcess, FromAgent};
@@ -13334,7 +13334,7 @@ fn an_agent_stopped_without_a_spare_thread_is_ended_in_place() {
 
 /// Looking for installed agents runs on a thread too. Without one (#26214) no search is running,
 /// so the panel can ask again, instead of waiting for an answer that never comes.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn looking_for_agents_without_a_spare_thread_leaves_no_search_running() {
     let ctx = crate::fonts::test_context();
@@ -13408,7 +13408,7 @@ fn startup_probe_targets_skips_primary_and_already_cached_harnesses() {
     assert_eq!(ids, vec!["acp-needs-configs", "api-needs-models"]);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn assistant_follow_opened_tabs_controls_background_opening_without_stealing_active_tab() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-follow-opened-tabs-{}", std::process::id()));
@@ -13474,7 +13474,7 @@ fn assistant_follow_opened_tabs_controls_background_opening_without_stealing_act
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn assistant_follow_opened_tabs_off_keeps_active_tab_on_document_activate_and_tab_cycle() {
     let (mut app, script, ctx) = app_with_script();
@@ -13525,7 +13525,7 @@ fn assistant_follow_opened_tabs_off_keeps_active_tab_on_document_activate_and_ta
 
 /// `document.activate` that leaves the design behind (Follow tabs opened by the Assistant off) says
 /// so: a plain ok made a later foreground-only command's refusal look like a contradiction.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn assistant_follow_opened_tabs_off_activate_reply_says_the_design_stays_behind() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-follow-off-activate-{}", std::process::id()));
@@ -13599,7 +13599,7 @@ fn assistant_follow_opened_tabs_off_activate_reply_says_the_design_stays_behind(
 /// off-thread ahead evaluation, and inside `engine.batch`) runs directly on the Assistant's
 /// background tab, keeping links, dirty state, and turn undo coalescing strictly inside that tab
 /// while leaving the shown tab untouched.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn assistant_follow_opened_tabs_off_insert_design_runs_on_activated_background_tab() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-follow-off-insert-bg-{}", std::process::id()));
@@ -13694,7 +13694,7 @@ fn assistant_follow_opened_tabs_off_insert_design_runs_on_activated_background_t
 /// With Follow tabs off, creating a new unsaved assembly tab (`file.new {new_tab: true}`, no file
 /// path yet) and inserting a saved part into it via `component.insert_design` succeeds in the
 /// background without switching tabs.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn assistant_follow_opened_tabs_off_insert_design_runs_on_new_unsaved_background_tab() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-follow-off-new-insert-{}", std::process::id()));
@@ -13748,7 +13748,7 @@ fn assistant_follow_opened_tabs_off_insert_design_runs_on_new_unsaved_background
 
 /// Targeting a background tab via an explicit `document:` selector executes `component.insert_design`
 /// directly on that background tab without switching focus away from the shown tab.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn assistant_insert_design_with_explicit_document_selector_runs_on_background_tab() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-explicit-doc-insert-{}", std::process::id()));
@@ -13802,7 +13802,7 @@ fn assistant_insert_design_with_explicit_document_selector_runs_on_background_ta
 /// With Follow tabs off and an Assistant turn working in a background tab, `file.import` (both
 /// plain and with an explicit `document:` selector) routes through the window's background-open
 /// file loader rather than failing in `execute_background` with `requires the design tab to be active`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn assistant_follow_opened_tabs_off_file_import_routes_to_background_open_instead_of_refusal() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-follow-off-file-import-{}", std::process::id()));
@@ -13855,7 +13855,7 @@ fn assistant_follow_opened_tabs_off_file_import_routes_to_background_open_instea
 /// Rebinding an Assistant turn to a background tab (`document.activate` with Follow tabs off)
 /// preserves the background tab's `turn.start` / `turn.start_undo` boundary in `with_tool_request`,
 /// so multiple edits during the turn coalesce into one undo step that reverts the whole turn.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn assistant_follow_opened_tabs_off_background_turn_undo_coalesces_and_reverts_in_one_step() {
     let (mut app, script, ctx) = app_with_script();
@@ -13955,7 +13955,7 @@ fn document_list_from_a_turn_in_a_background_tab_names_the_design_its_commands_a
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn assistant_follow_opened_tabs_off_opens_in_background_with_file_operations_wait_and_on_blank_tab() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-follow-off-wait-blank-{}", std::process::id()));
@@ -14010,7 +14010,7 @@ fn assistant_follow_opened_tabs_off_opens_in_background_with_file_operations_wai
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn assistant_follow_opened_tabs_off_background_chat_opens_without_stealing_active_tab() {
     let (mut app, _script_a, ctx) = app_with_script();
@@ -14046,7 +14046,7 @@ fn assistant_follow_opened_tabs_off_background_chat_opens_without_stealing_activ
 /// `doc.open {new_tab: true}` that opens the design behind the shown one (Follow tabs opened by
 /// the Assistant off) says so: a plain ok let the agent take the new design for the shown one, and
 /// read a later `document.close` refusal as the save before it having changed the tab.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn assistant_follow_opened_tabs_off_open_reply_says_the_design_opened_behind() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-follow-off-open-reply-{}", std::process::id()));
@@ -14107,7 +14107,7 @@ fn assistant_follow_opened_tabs_off_open_reply_says_the_design_opened_behind() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn probe_missing_agents_queues_uncached_entries_and_respects_active_probe() {
     let mut app = app_with_endpoints();
@@ -14259,7 +14259,7 @@ fn saved_agent_config_values_persist_and_restore_on_connect() {
     assert!(script.calls().iter().any(|c| c == "set_config_option: effort=max"), "{:?}", script.calls());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn external_mcp_document_selector_targets_background_tab_without_switching_active_tab() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-bg-doc-selector-{}", std::process::id()));
@@ -14340,7 +14340,7 @@ fn external_mcp_document_selector_targets_background_tab_without_switching_activ
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn in_app_assistant_document_selector_targets_background_tab_without_switching_active_tab() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-in-app-doc-selector-{}", std::process::id()));
@@ -14412,7 +14412,7 @@ fn in_app_assistant_document_selector_targets_background_tab_without_switching_a
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn linked_assembly_hierarchy_reservation_protects_open_linked_tabs() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-linked-hierarchy-{}", std::process::id()));
@@ -14493,7 +14493,7 @@ fn linked_assembly_hierarchy_reservation_protects_open_linked_tabs() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn linked_hierarchy_reservation_allows_checkpoints_in_foreground_and_background() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-linked-checkpoint-{}", std::process::id()));
@@ -14662,7 +14662,7 @@ fn linked_hierarchy_reservation_allows_checkpoints_in_foreground_and_background(
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn background_restore_checkpoint_recomputes_linked_reservation_next_frame() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-linked-checkpoint-relink-{}", std::process::id()));

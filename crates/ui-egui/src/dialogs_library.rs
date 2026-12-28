@@ -1,14 +1,14 @@
 //! The first local appearance-library consumer, inside the existing Appearance panel.
 use crate::dialogs::tool_body::ToolBody;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use crate::dialogs_appearance::selected_params;
 use crate::tool_form::Field;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use crate::tool_form::{Accessory, CatalogItem, Content};
 use crate::{SolveApp, dialogs_appearance::Ap, selection::SelInput};
 use serde_json::json;
 use solidcraft_engine::io::catalog::Catalog;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use solidcraft_engine::io::catalog::Definition;
 use std::sync::Arc;
 
@@ -35,7 +35,7 @@ pub(crate) fn sync(session: &mut solidcraft_engine::Session, prefs: &crate::pref
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn visible_entry(entry: &solidcraft_engine::io::catalog::Entry, materials: bool, query: &str) -> bool {
     matches!(&entry.definition, Definition::Material(_)) == materials
         && (entry.definition.name().to_lowercase().contains(query) || entry.id.to_lowercase().contains(query))
@@ -93,7 +93,7 @@ fn save_library(app: &mut SolveApp, token: Arc<()>, overwrite: bool) {
     });
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn open_library(app: &mut SolveApp, token: Arc<()>) {
     app.pick_open(move |app, path| {
         let Some(path) = path else { return };
@@ -128,7 +128,7 @@ fn export(app: &mut SolveApp, k: &mut Ap, path: String, overwrite: bool) {
 
 /// The first time the panel draws, the library it was asked to keep (`Prefs::appearance_library`) is
 /// loaded again, unless a library is already named. A library that no longer reads says why in the note.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn restore(app: &mut SolveApp, k: &mut Ap) {
     if std::mem::replace(&mut k.local.restored, true) || !k.local.path.is_empty() || app.preferences.appearance_library.is_empty() {
         return;
@@ -161,7 +161,7 @@ fn catalog_name(k: &Ap) -> String {
     k.local.catalog.as_ref().map(|c| c.name.clone()).unwrap_or_default()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn load(app: &mut SolveApp, library: &mut LocalLibrary) -> Result<String, String> {
     let result = app.run("library.inspect", json!({"path":library.path}))?;
     let catalog: Catalog = serde_json::from_value(result.get("catalog").cloned().ok_or("Library response is missing")?).map_err(|e| e.to_string())?;
@@ -184,7 +184,7 @@ fn export_fields<'a>(overwrite: &'a mut bool, save: &'a mut bool) -> Vec<Field<'
     ]
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn rows(app: &mut SolveApp, host: &mut impl ToolBody, k: &mut Ap, _: &[SelInput]) {
     let mut save = false;
     let mut fields = vec![Field::hint(
@@ -206,7 +206,7 @@ fn export_selected(app: &mut SolveApp, k: &mut Ap) {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn rows(app: &mut SolveApp, host: &mut impl ToolBody, k: &mut Ap, inputs: &[SelInput]) {
     restore(app, k);
     let local = &k.local;
@@ -376,6 +376,6 @@ pub fn rows(app: &mut SolveApp, host: &mut impl ToolBody, k: &mut Ap, inputs: &[
     }
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[path = "dialogs_library_tests.rs"]
 mod tests;

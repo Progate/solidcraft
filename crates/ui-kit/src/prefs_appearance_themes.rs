@@ -412,7 +412,7 @@ fn picker_contents<H: AppearanceHost + ?Sized>(host: &mut H, ui: &mut Ui) {
             if button.clicked() {
                 action = Some(ThemeAction::Import);
             }
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             if crate::Menu::context_items(&button, &[crate::Item::action("theme_paste", tr_by_id("prefs.theme_paste"), "paste")]).is_some() {
                 action = Some(ThemeAction::Paste);
             }

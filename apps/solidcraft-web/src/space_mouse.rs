@@ -102,10 +102,10 @@ pub fn wakes(reading: Option<(Option<String>, Axes)>, cached: &Cached) -> bool {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub use browser::SpaceMouse;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod browser {
     use std::cell::{Cell, RefCell};
     use std::rc::Rc;

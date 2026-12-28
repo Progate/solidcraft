@@ -5,7 +5,7 @@
 //! own storage ([`Store::Host`], #23271).
 
 use std::path::{Path, PathBuf};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use serde_json::{Value, json};
@@ -159,7 +159,7 @@ fn read(dir: &Path) -> Vec<(String, Value)> {
 /// Remember `views` (a [`ViewSet::to_json`]) for the design saved at `path`, in the folder `dir`.
 pub fn remember(dir: &Path, path: &str, views: Value) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let _lock = lock_memory(dir)?;
     let mut entries = read(dir);
     put(&mut entries, path, views);
@@ -173,7 +173,7 @@ pub fn remember(dir: &Path, path: &str, views: Value) -> std::io::Result<()> {
 /// whenever the holder was slow, as on a loaded machine (#135). This runs on the
 /// `remember-views` worker, never the window thread; quitting bounds its own wait
 /// ([`quit_may_proceed`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn lock_memory(dir: &Path) -> std::io::Result<std::fs::File> {
     let lock = std::fs::OpenOptions::new().read(true).write(true).create(true).truncate(false).open(dir.join("view-memory.lock"))?;
     match lock.try_lock() {
@@ -192,15 +192,15 @@ fn lock_memory(dir: &Path) -> std::io::Result<std::fs::File> {
 /// A transaction is a small read and an atomic write, done in well under a second even on a
 /// loaded machine; 10 s covers a slow disk or another SolidCraft process finishing its own
 /// transaction, yet a holder that never lets go (a stopped process) cannot keep the app open.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub const QUIT_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
 
 /// The paths of the designs whose views are queued but not yet on disk, oldest first.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 static PENDING_PATHS: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 
 /// The designs whose views are queued but not yet on disk.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn unsaved() -> Vec<String> {
     PENDING_PATHS.lock().map(|paths| paths.clone()).unwrap_or_default()
 }
@@ -208,9 +208,9 @@ pub fn unsaved() -> Vec<String> {
 /// What quitting has waited for so far: when it started waiting, and whether it gave up.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct QuitWait {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     since: Option<web_time::Instant>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     gave_up: bool,
 }
 
@@ -218,11 +218,11 @@ pub struct QuitWait {
 /// waited [`QUIT_WAIT`] for them. On giving up it logs, once, which designs' views were not
 /// saved; those designs reopen as they would have without remembered views.
 pub fn quit_may_proceed(wait: &std::cell::Cell<QuitWait>) -> bool {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         quit_may_proceed_at(wait, web_time::Instant::now())
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = wait;
         true
@@ -230,7 +230,7 @@ pub fn quit_may_proceed(wait: &std::cell::Cell<QuitWait>) -> bool {
 }
 
 /// [`quit_may_proceed`] at the time `now`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn quit_may_proceed_at(wait: &std::cell::Cell<QuitWait>, now: web_time::Instant) -> bool {
     let mut state = wait.get();
     if !pending() {
@@ -250,13 +250,13 @@ fn quit_may_proceed_at(wait: &std::cell::Cell<QuitWait>, now: web_time::Instant)
     gave_up
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 static PENDING: AtomicUsize = AtomicUsize::new(0);
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct PendingWrite(String);
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl PendingWrite {
     fn start(path: &str) -> Self {
         if let Ok(mut paths) = PENDING_PATHS.lock() {
@@ -267,7 +267,7 @@ impl PendingWrite {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Drop for PendingWrite {
     fn drop(&mut self) {
         if let Ok(mut paths) = PENDING_PATHS.lock()
@@ -279,7 +279,7 @@ impl Drop for PendingWrite {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct WriteRequest {
     dir: PathBuf,
     path: String,
@@ -287,20 +287,20 @@ struct WriteRequest {
     _pending: PendingWrite,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 enum Request {
     Write(WriteRequest),
     #[cfg(test)]
     Barrier(std::sync::mpsc::Sender<()>),
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 static WRITER: std::sync::Mutex<Option<std::sync::mpsc::Sender<Request>>> = std::sync::Mutex::new(None);
 
 /// Schedule the disk transaction off the window thread. A single worker preserves enqueue
 /// order, including two snapshots of the same design. Quit waits for `pending` to clear.
 pub fn remember_async(dir: PathBuf, path: String, views: Value) -> std::io::Result<()> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let mut writer = WRITER.lock().map_err(|_| std::io::Error::other("remembered views worker unavailable"))?;
         if writer.is_none() {
@@ -331,7 +331,7 @@ pub fn remember_async(dir: PathBuf, path: String, views: Value) -> std::io::Resu
         }
         Ok(())
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         remember(&dir, &path, views)
     }
@@ -339,7 +339,7 @@ pub fn remember_async(dir: PathBuf, path: String, views: Value) -> std::io::Resu
 
 /// Whether a scheduled native cache write still needs the application process to remain alive.
 /// Native only: on the web a write happens at once, so quitting never waits for one.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn pending() -> bool {
     PENDING.load(Ordering::Acquire) != 0
 }
@@ -348,7 +348,7 @@ pub fn pending() -> bool {
 /// This uses the same production worker without timing assumptions or alternate writes.
 #[cfg(test)]
 pub fn wait_for_pending() -> std::io::Result<()> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let (done, finished) = std::sync::mpsc::channel();
         {
@@ -412,17 +412,17 @@ mod tests {
 
     /// Folders whose next refused lock attempt a test is waiting for (the waiter is then known
     /// to be queued behind the holder, with no timing guess).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     static BUSY_WATCH: std::sync::Mutex<Vec<(std::path::PathBuf, std::sync::mpsc::Sender<()>)>> = std::sync::Mutex::new(Vec::new());
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn saw_busy(dir: &Path) {
         if let Ok(mut watch) = BUSY_WATCH.lock() {
             watch.retain(|(watched, signal)| watched != dir || signal.send(()).is_err());
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn watch_busy(dir: &Path) -> std::sync::mpsc::Receiver<()> {
         let (signal, seen) = std::sync::mpsc::channel();
         BUSY_WATCH.lock().unwrap().push((dir.to_owned(), signal));
@@ -431,7 +431,7 @@ mod tests {
 
     /// #135: a transaction queued behind a slow holder (a loaded machine, another SolidCraft
     /// process) waits for that holder's release, however long it takes, and loses no design.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_transaction_waits_for_a_slow_holder_and_keeps_both_designs() {
         let dir = folder("slow-holder");
@@ -454,7 +454,7 @@ mod tests {
     /// Quitting waits for a queued view memory held up by another holder, but only for
     /// [`QUIT_WAIT`]: then it closes and names the design whose views were not saved. The write
     /// itself still completes once the holder lets go.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn quitting_waits_for_a_held_view_memory_only_for_the_quit_bound() {
         let dir = folder("quit-bound");
@@ -477,7 +477,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn concurrent_cache_transactions_preserve_both_designs() {
         let dir = folder("concurrent");
@@ -501,7 +501,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_busy_cache_write_waits_off_thread_and_remains_pending_until_persisted() {
         let dir = folder("async");
@@ -517,7 +517,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn the_last_queued_snapshot_of_the_same_design_wins() {
         let dir = folder("queued-order");

@@ -1320,7 +1320,7 @@ pub struct PrefsWindow {
     /// The GnuPG keys listed for the signing-key field, once the user asks for them.
     pub(crate) signing_keys: SigningKeys,
     /// The worker listing GnuPG keys, while one runs.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) signing_keys_rx: Option<std::sync::mpsc::Receiver<Result<Vec<SigningKey>, SigningKeysError>>>,
 }
 
@@ -1351,7 +1351,7 @@ pub(crate) enum SigningKeysError {
 }
 
 /// Following a theme file needs the file system: the desktop app only (#7573).
-const FOLLOW_AVAILABLE: bool = cfg!(not(target_arch = "wasm32"));
+const FOLLOW_AVAILABLE: bool = cfg!(not(all(target_arch = "wasm32", target_os = "unknown")));
 
 /// Follow `path` as the theme for this run (the `--theme-file` launch flag), without saving it.
 pub fn follow_theme_file_for_run(app: &mut SolveApp, path: &str) -> Result<(), String> {
@@ -1838,7 +1838,7 @@ fn theme_action(app: &mut SolveApp, ui: &mut egui::Ui, action: Option<&str>, act
             let text = solidcraft_engine::io::vfs::read_to_string(&path, crate::theme_files::MAX_BYTES).map_err(|e| e.to_string());
             import_theme_text(app, text);
         }),
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         Some("paste") => {
             let text = arboard::Clipboard::new().and_then(|mut c| c.get_text()).unwrap_or_default();
             if looks_like_theme(&text) {
@@ -3061,7 +3061,7 @@ fn navigation_wheel_rows(app: &mut SolveApp, ui: &mut egui::Ui, t: &Tokens) {
             BrowserScrollWheel::AlwaysZoom => "prefs.browser_scroll_wheel.always_zoom",
             BrowserScrollWheel::AlwaysPan => "prefs.browser_scroll_wheel.always_pan",
         };
-        let options: &[(&str, BrowserScrollWheel)] = if cfg!(target_arch = "wasm32") {
+        let options: &[(&str, BrowserScrollWheel)] = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             &[
                 ("automatic", BrowserScrollWheel::Automatic),
                 ("always_zoom", BrowserScrollWheel::AlwaysZoom),
@@ -3070,7 +3070,7 @@ fn navigation_wheel_rows(app: &mut SolveApp, ui: &mut egui::Ui, t: &Tokens) {
         } else {
             &[("automatic", BrowserScrollWheel::Automatic), ("always_zoom", BrowserScrollWheel::AlwaysZoom)]
         };
-        let help = if cfg!(target_arch = "wasm32") { tr!("prefs.browser_scroll_wheel.help") } else { tr!("prefs.browser_scroll_wheel.help_desktop") };
+        let help = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { tr!("prefs.browser_scroll_wheel.help") } else { tr!("prefs.browser_scroll_wheel.help_desktop") };
         ui_kit::settings_control_width(ui, t.space_24 * 7.0 + t.space_12, |ui| {
             let response = ui_kit::dropdown_menu(ui, "pref_browser_scroll_wheel", solidcraft_ui_text::tr_by_id(label_id(*choice)), |ui| {
                 for &(id, value) in options {
@@ -4026,12 +4026,12 @@ pub fn take_theme_drops(app: &mut SolveApp, ctx: &egui::Context) {
     for f in &files {
         // The browser reads dropped files only asynchronously: the web shell takes them first and
         // hands a theme's bytes to `import_theme_bytes` (#8226), so none reach this on wasm.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         match f.bytes() {
             Ok(bytes) => import_theme_bytes(app, bytes),
             Err(e) => import_theme_text(app, Err(e.to_string())),
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let _ = f;
     }
 }
@@ -4159,7 +4159,7 @@ fn blur_availability_for(app: &SolveApp, offered: bool) -> crate::theme_options:
     if app.blur.software_adapter() && capability != crate::blur::Capability::Available {
         return Unavailable("prefs.blur_software");
     }
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return Unavailable("prefs.blur_web");
     }
     if reduced == Some(true) {
@@ -4812,7 +4812,7 @@ fn limit_disabled_plugins(mut p: Prefs) -> Prefs {
     if p.disabled_plugins.len() > crate::plugins::MAX_DISABLED {
         p.disabled_plugins = p.disabled_plugins.into_iter().take(crate::plugins::MAX_DISABLED).collect();
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     p.background_shader_pictures.retain(|key, path| crate::plugin_shaders::valid_picture(key, path));
     p.background_shader_pictures = p.background_shader_pictures.into_iter().take(crate::plugins::MAX_PICTURES).collect();
     p
@@ -5240,7 +5240,7 @@ fn prepare_preferences(
     if new.disabled_plugins.len() > crate::plugins::MAX_DISABLED || new.disabled_plugins.iter().any(|id| !crate::plugins::valid_id(id)) {
         return Err(format!("`disabled_plugins` must be at most {} ids of lowercase letters, digits and hyphens", crate::plugins::MAX_DISABLED));
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if !crate::plugin_shaders::valid_pictures(&new.background_shader_pictures) {
         return Err(format!(
             "`background_shader_pictures` maps `plugin/shader/<texture name>` to absolute picture paths: at most {} entries, paths of at most {} characters",
@@ -17105,7 +17105,7 @@ mod settings_search_tests {
             // The plugin limits are folded away by default: unfolded, their fields are read too.
             h.app.preferences.plugin_limits_expanded = true;
             // Complete discovery before opening Assistant so the agent row never depends on installed tools or timing.
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             if page == crate::prefs::PAGE_ASSISTANT {
                 use crate::agent_chat::discover::{Detection, Found, Login};
                 h.app.agent_chat.detection = Some(Detection {
@@ -17163,7 +17163,7 @@ mod settings_search_tests {
                 let name = if name == "Cmd + modifiers" { "Ctrl + modifiers" } else { name };
                 missing.insert((page, name.to_owned()));
             }
-            if cfg!(not(target_arch = "wasm32")) && page == crate::prefs::PAGE_ASSISTANT {
+            if cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) && page == crate::prefs::PAGE_ASSISTANT {
                 assert!(saw_agent_permissions, "Assistant did not draw the discovered agent's Permissions dropdown");
             }
             // A build without usage statistics has only a note on the Privacy page.

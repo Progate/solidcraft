@@ -53,7 +53,7 @@ fn a_see_through_container_never_blurs_but_a_glass_card_does() {
     assert!(glass.background(&ctx, frame).is_none());
     assert!(glass.see_through().background(&ctx, frame).is_none());
     // Glass material at full opacity wants the backdrop; faded, opaque or empty fills do not.
-    assert!(crate::blur::wants_backdrop(fill, 1.0, true) || !cfg!(not(target_arch = "wasm32")));
+    assert!(crate::blur::wants_backdrop(fill, 1.0, true) || !cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))));
     assert!(!crate::blur::wants_backdrop(fill, 0.99, true));
     assert!(!crate::blur::wants_backdrop(fill, 0.0, true));
     assert!(!crate::blur::wants_backdrop(fill, f32::NAN, true));
@@ -63,7 +63,7 @@ fn a_see_through_container_never_blurs_but_a_glass_card_does() {
 }
 
 /// Backdrop decoration must not replay the click that gave a sketch field focus.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn blurred_backdrop_keeps_focus_requested_during_a_viewport_click() {
     let ctx = crate::test_support::context();

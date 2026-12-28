@@ -54,18 +54,18 @@
 //!
 //! ## Usage, web:
 //! ``` no_run
-//! # #[cfg(target_arch = "wasm32")]
+//! # #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 //! use wasm_bindgen::prelude::*;
 //!
 //! /// Your handle to the web app from JavaScript.
-//! # #[cfg(target_arch = "wasm32")]
+//! # #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 //! #[derive(Clone)]
 //! #[wasm_bindgen]
 //! pub struct WebHandle {
 //!     runner: eframe::WebRunner,
 //! }
 //!
-//! # #[cfg(target_arch = "wasm32")]
+//! # #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 //! #[wasm_bindgen]
 //! impl WebHandle {
 //!     /// Installs a panic hook, then returns.
@@ -175,22 +175,22 @@ pub(crate) mod stopwatch;
 // ----------------------------------------------------------------------------
 // When compiling for web
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub use wasm_bindgen;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub use web_sys;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub mod web;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub use web::{WebLogger, WebRunner};
 
 // ----------------------------------------------------------------------------
 // When compiling natively
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[cfg(any(feature = "glow", feature = "wgpu_no_default_features"))]
 mod native;
 
@@ -198,26 +198,26 @@ mod native;
 #[cfg(any(feature = "glow", feature = "wgpu_no_default_features"))]
 pub use native::macos::WindowChromeMetrics;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[cfg(any(feature = "glow", feature = "wgpu_no_default_features"))]
 pub use native::run::EframeWinitApplication;
 
-#[cfg(not(any(target_arch = "wasm32", target_os = "ios")))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), target_os = "ios")))]
 #[cfg(any(feature = "glow", feature = "wgpu_no_default_features"))]
 pub use native::run::EframePumpStatus;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[cfg(any(feature = "glow", feature = "wgpu_no_default_features"))]
 #[cfg(feature = "persistence")]
 pub use native::file_storage::storage_dir;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod icon_data;
 
 // ----------------------------------------------------------------------------
 
 /// Attach an [`egui_inspection::InspectionPlugin`] to `ctx` when enabled via the environment.
-#[cfg(all(feature = "inspection", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "inspection", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) fn maybe_attach_inspection_plugin(ctx: &egui::Context, label: Option<String>) {
     match egui_inspection::attach_from_env(ctx, label) {
         Ok(true) => log::info!("egui_inspection plugin attached"),
@@ -230,7 +230,7 @@ pub(crate) fn maybe_attach_inspection_plugin(ctx: &egui::Context, label: Option<
 /// var was set.
 #[cfg(all(
     not(feature = "inspection"),
-    not(target_arch = "wasm32"),
+    not(all(target_arch = "wasm32", target_os = "unknown")),
     any(feature = "glow", feature = "wgpu_no_default_features")
 ))]
 pub(crate) fn maybe_attach_inspection_plugin(_ctx: &egui::Context, _label: Option<String>) {
@@ -287,7 +287,7 @@ pub(crate) fn maybe_attach_inspection_plugin(_ctx: &egui::Context, _label: Optio
 ///
 /// # Errors
 /// This function can fail if we fail to set up a graphics context.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[cfg(any(feature = "glow", feature = "wgpu_no_default_features"))]
 #[allow(clippy::allow_attributes, clippy::needless_pass_by_value)]
 pub fn run_native(
@@ -305,7 +305,7 @@ pub fn run_native(
 ///
 /// # Errors
 /// This function can fail if we fail to set up a graphics context.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[cfg(any(feature = "glow", feature = "wgpu_no_default_features"))]
 #[allow(clippy::allow_attributes, clippy::needless_pass_by_value)]
 pub fn run_native_ext(
@@ -376,7 +376,7 @@ pub fn run_native_ext(
 /// ```
 ///
 /// See the `external_eventloop` example for a more complete example.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[cfg(any(feature = "glow", feature = "wgpu_no_default_features"))]
 pub fn create_native<'a>(
     app_name: &str,
@@ -411,7 +411,7 @@ pub fn create_native<'a>(
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[cfg(any(feature = "glow", feature = "wgpu_no_default_features"))]
 fn init_native(app_name: &str, native_options: &mut NativeOptions) -> Renderer {
     #[cfg(not(feature = "__screenshot"))]
@@ -478,7 +478,7 @@ fn init_native(app_name: &str, native_options: &mut NativeOptions) -> Renderer {
 ///
 /// # Errors
 /// This function can fail if we fail to set up a graphics context.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[cfg(any(feature = "glow", feature = "wgpu_no_default_features"))]
 pub fn run_ui_native(
     app_name: &str,
@@ -511,19 +511,19 @@ pub enum Error {
     AppCreation(Box<dyn core::error::Error + Send + Sync>),
 
     /// An error from [`winit`].
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     Winit(winit::error::OsError),
 
     /// An error from [`winit::event_loop::EventLoop`].
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     WinitEventLoop(winit::error::EventLoopError),
 
     /// An error from [`glutin`] when using [`glow`].
-    #[cfg(all(feature = "glow", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "glow", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     Glutin(glutin::error::Error),
 
     /// An error from [`glutin`] when using [`glow`].
-    #[cfg(all(feature = "glow", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "glow", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     NoGlutinConfigs(glutin::config::ConfigTemplate, Box<dyn core::error::Error>),
 
     /// An error from [`glutin`] when using [`glow`].
@@ -537,7 +537,7 @@ pub enum Error {
 
 impl core::error::Error for Error {}
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl From<winit::error::OsError> for Error {
     #[inline]
     fn from(err: winit::error::OsError) -> Self {
@@ -545,7 +545,7 @@ impl From<winit::error::OsError> for Error {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl From<winit::error::EventLoopError> for Error {
     #[inline]
     fn from(err: winit::error::EventLoopError) -> Self {
@@ -553,7 +553,7 @@ impl From<winit::error::EventLoopError> for Error {
     }
 }
 
-#[cfg(all(feature = "glow", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "glow", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 impl From<glutin::error::Error> for Error {
     #[inline]
     fn from(err: glutin::error::Error) -> Self {
@@ -582,22 +582,22 @@ impl core::fmt::Display for Error {
         match self {
             Self::AppCreation(err) => write!(f, "app creation error: {err}"),
 
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Self::Winit(err) => {
                 write!(f, "winit error: {err}")
             }
 
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Self::WinitEventLoop(err) => {
                 write!(f, "winit EventLoopError: {err}")
             }
 
-            #[cfg(all(feature = "glow", not(target_arch = "wasm32")))]
+            #[cfg(all(feature = "glow", not(all(target_arch = "wasm32", target_os = "unknown"))))]
             Self::Glutin(err) => {
                 write!(f, "glutin error: {err}")
             }
 
-            #[cfg(all(feature = "glow", not(target_arch = "wasm32")))]
+            #[cfg(all(feature = "glow", not(all(target_arch = "wasm32", target_os = "unknown"))))]
             Self::NoGlutinConfigs(template, err) => {
                 write!(
                     f,

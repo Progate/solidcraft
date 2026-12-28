@@ -25,7 +25,7 @@ pub(crate) struct FileTooLarge(pub u64);
 pub trait ReadSeek: std::io::Read + std::io::Seek {}
 impl<T: std::io::Read + std::io::Seek> ReadSeek for T {}
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod imp {
     use super::*;
 
@@ -214,7 +214,7 @@ mod imp {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod imp {
     use std::cell::{Cell, RefCell};
     use std::collections::BTreeMap;
@@ -1359,7 +1359,7 @@ fn installed_font_dirs() -> Vec<std::path::PathBuf> {
 /// browser, font files are read from the files kept here, such as one from the file picker.
 pub fn install_checks() {
     solidcraft_doc::sketch::set_font_file_check(|p| check_font_path(&p.to_string_lossy(), installed_font_dirs()).map_err(|e| e.to_string()));
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     solidcraft_doc::sketch::set_font_file_reader(read_font_file);
     solidcraft_doc::worker_scope::set_carrier(carry_to_worker);
 }
@@ -1367,7 +1367,7 @@ pub fn install_checks() {
 /// A font file kept here, at most `max` bytes (#35442). Only the browser reads fonts this way:
 /// on a computer, [`read`] holds a font in an installed-font folder to the agent's scope, which
 /// the font check above grants.
-#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), allow(dead_code))]
 fn read_font_file(path: &std::path::Path, max: u64) -> std::result::Result<Vec<u8>, String> {
     read(&path.to_string_lossy(), usize::try_from(max).unwrap_or(usize::MAX)).map_err(|e| e.to_string())
 }
@@ -1388,7 +1388,7 @@ pub fn file_calls() -> usize {
 }
 
 /// Count one file system call (native).
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 fn touched() {
     FILE_CALLS.with(|c| c.set(c.get().saturating_add(1)));
 }
@@ -1444,7 +1444,7 @@ pub fn same_path_text(a: &str, b: &str) -> bool {
     if a == b {
         return true;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let (Ok(a), Ok(b)) = (std::path::absolute(a), std::path::absolute(b)) {
         return a == b;
     }
@@ -1464,7 +1464,7 @@ pub fn same_file(a: &str, b: &str) -> bool {
     if a == b {
         return true;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let reachable = |p: &str, other: &str| design_path_refusal(p, Some(other)).is_none();
         if reachable(a, b)
@@ -1488,7 +1488,7 @@ pub const BROWSER_TEMP: &str = "/tmp";
 /// A test that gives a folder in it to a [`PathScope`] takes it from here too: on Windows
 /// `std::env::temp_dir` can hold a short (8.3) name, which a scope refuses (#37332).
 pub fn temp_dir() -> std::path::PathBuf {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return std::path::PathBuf::from(BROWSER_TEMP);
     }
     long_names(&std::env::temp_dir())
@@ -1501,7 +1501,7 @@ pub fn temp_dir() -> std::path::PathBuf {
 /// (`solidcraft-mcp-<pid>-<n>`) is a new one each session, so a later session cannot reach it.
 /// `None` without a scope: the user's own saves and the CLI are not judged.
 pub fn agent_path_in_temp_dir(path: &str) -> Option<std::path::PathBuf> {
-    if cfg!(target_arch = "wasm32") || !SCOPE.with(|s| s.borrow().is_some()) {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) || !SCOPE.with(|s| s.borrow().is_some()) {
         return None;
     }
     let temp = canonical(&temp_dir()).filter(|t| t.parent().is_some())?;
@@ -1529,7 +1529,7 @@ fn resolve(path: &std::path::Path) -> Result<std::path::PathBuf> {
 /// new one in a folder that exists. `None` for a relative path, one Windows refuses to an agent,
 /// or one that leads nowhere. It says nothing about whether the caller may read or write there.
 pub fn destination(path: &str) -> Option<std::path::PathBuf> {
-    if cfg!(target_arch = "wasm32") || (cfg!(windows) && windows_refusal(path).is_some()) || !std::path::Path::new(path).is_absolute() {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) || (cfg!(windows) && windows_refusal(path).is_some()) || !std::path::Path::new(path).is_absolute() {
         return None;
     }
     resolve(std::path::Path::new(path)).ok()
@@ -1604,7 +1604,7 @@ impl ThreadContext {
 // ponytail: checked then opened, so a local process racing a symlink swap in an allowed folder
 // could still redirect one call; opening by handle (openat/O_NOFOLLOW) would close that.
 pub fn check(path: &str) -> Result<()> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return Ok(());
     }
     SCOPE.with(|s| s.borrow().as_ref().map_or(Ok(()), |scope| scope.check(path)))
@@ -1619,7 +1619,7 @@ pub fn check(path: &str) -> Result<()> {
 /// extensions is read, so a library folder that is too wide (a variable set to `/`) still opens
 /// nothing but model files. The scope is lifted for this one read only.
 pub fn read_in_library(path: &str, libraries: &[std::path::PathBuf], extensions: &[&str], max: usize) -> Option<Result<Vec<u8>>> {
-    if cfg!(target_arch = "wasm32") || remote(path).is_some() || (cfg!(windows) && windows_refusal(path).is_some()) {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) || remote(path).is_some() || (cfg!(windows) && windows_refusal(path).is_some()) {
         return None;
     }
     let resolved = resolve(std::path::Path::new(path)).ok()?;
@@ -1641,7 +1641,7 @@ pub fn read_in_library(path: &str, libraries: &[std::path::PathBuf], extensions:
 /// Authorize a destination before creating its missing parents. This grants no additional roots.
 /// A read-only folder of the scope refuses it ([`PathScope::check_new`]).
 pub fn check_new(path: &str) -> Result<()> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return Ok(());
     }
     SCOPE.with(|s| s.borrow().as_ref().map_or(Ok(()), |scope| scope.check_new(path)))
@@ -1649,7 +1649,7 @@ pub fn check_new(path: &str) -> Result<()> {
 
 /// [`check_new`] for a path that is only resolved or read, never written ([`PathScope::check_new_read`]).
 pub fn check_new_read(path: &str) -> Result<()> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return Ok(());
     }
     SCOPE.with(|s| s.borrow().as_ref().map_or(Ok(()), |scope| scope.check_new_read(path)))
@@ -1676,7 +1676,7 @@ pub fn named(path: impl AsRef<str>, e: &impl std::fmt::Display) -> String {
 /// [`check`] for writing to, replacing or removing an existing path: a read-only folder of the
 /// scope refuses it ([`PathScope::check_write`]).
 pub fn check_write(path: &str) -> Result<()> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return Ok(());
     }
     SCOPE.with(|s| s.borrow().as_ref().map_or(Ok(()), |scope| scope.check_write(path)))
@@ -1686,7 +1686,7 @@ pub fn check_write(path: &str) -> Result<()> {
 /// ([`PathScope::check_not_read_only`]); any other path is left to the caller's checks. The
 /// atomic writers ask this, so no writer can put a file in a folder granted for reading only.
 pub fn check_not_read_only(path: &str) -> Result<()> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return Ok(());
     }
     SCOPE.with(|s| s.borrow().as_ref().map_or(Ok(()), |scope| scope.check_not_read_only(path)))
@@ -1971,7 +1971,7 @@ mod tests {
     /// `metadata().len()` is 0 for a character device and for a FIFO, so a cap checked against
     /// it passes and the read then runs to an end that never comes. Refuse what is not a
     /// regular file, and do it before opening: opening a FIFO blocks until a writer appears.
-    #[cfg(all(unix, not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn special_files_are_refused_without_blocking() {
         let e = super::read("/dev/zero", 1024).unwrap_err();
@@ -2014,7 +2014,7 @@ mod tests {
     /// An agent's scope (#205): inside its folders files work as before; outside, through `..`
     /// or through a symlink that leads out, every call is refused with a clear error and the
     /// disk is left alone. Without a scope nothing is confined.
-    #[cfg(all(unix, not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn a_scope_confines_every_call_to_its_folders() {
         use super::{PathScope, scoped};
@@ -2085,7 +2085,7 @@ mod tests {
     /// A library folder the machine names (KiCad's 3D models) is readable for the files of the
     /// extensions asked for, through a scope that holds nothing of it; links and `..` that leave
     /// the library, other extensions, other folders and a scope-free call are not served.
-    #[cfg(all(unix, not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn a_library_file_is_read_through_a_scope_that_does_not_hold_it() {
         use super::{PathScope, read_in_library, scoped};
@@ -2123,7 +2123,7 @@ mod tests {
 
     /// Review of #205: a root is a folder, not a string prefix (`a` doesn't admit `ab`); a new
     /// file needs an existing folder, and one whose folder is a symlink that leads out is refused.
-    #[cfg(all(unix, not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn roots_are_folders_and_new_files_resolve_through_their_folder() {
         use super::PathScope;
@@ -2356,7 +2356,7 @@ mod tests {
     /// The open design's folder counts only when it is safe (#205): strictly inside home (or the
     /// temporary folder), not home itself, a folder above it, a root or a hidden folder; and
     /// hidden files inside it stay out of reach. Folders named on purpose reach everything.
-    #[cfg(all(unix, not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn the_designs_folder_counts_only_when_safe_and_never_reaches_hidden_files() {
         use super::{PathScope, design_folder_refusal_in as refusal};
@@ -2410,7 +2410,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&base);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn future_destinations_preserve_scope_and_do_not_create_directories() {
         let root = super::temp_dir().join(format!("solidcraft-vfs-new-{}", std::process::id()));
@@ -2450,7 +2450,7 @@ mod tests {
     /// Folders an agent opened or saved a design in (#7181) count as the open design's folder
     /// does, hidden ones never, and a scope keeps at most `MAX_DESIGN_FOLDERS`: the oldest gives
     /// way.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_scope_keeps_the_latest_design_folders() {
         use super::{MAX_DESIGN_FOLDERS, PathScope};
@@ -2647,7 +2647,7 @@ mod tests {
     /// A save follows a symbolic link to the file it points to (#845), so the link's target is
     /// what a scope judges: a link inside an allowed folder that leads out is refused, a chain of
     /// links that stays inside is fine.
-    #[cfg(all(unix, not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn a_link_is_judged_by_where_it_leads() {
         use super::PathScope;
@@ -2844,7 +2844,7 @@ mod tests {
     /// Components evaluated side by side on worker threads keep the caller's scope: in an empty
     /// one, the font file each component's sketch text names is refused on every worker, as it
     /// is on the calling thread.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn worker_threads_keep_the_callers_file_scope() {
         use solidcraft_doc::{Document, FeatureKind, Model, PlaneRef};
@@ -2880,7 +2880,7 @@ mod tests {
     }
 
     /// A directory is not a file either.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn directories_are_not_files() {
         let dir = std::env::temp_dir().to_string_lossy().to_string();
@@ -2918,7 +2918,7 @@ mod tests {
 
     /// A file removed between a folder's listing and the read of its details is left out of the
     /// listing; it doesn't make the whole folder fail as missing.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_file_removed_since_its_folder_was_listed_is_left_out() {
         let dir = tempfile::tempdir().unwrap();
@@ -2986,7 +2986,7 @@ mod tests {
     /// #39798: a file added to read is read and never written, and nothing beside it is
     /// reached; a folder and a missing file add nothing, and a link put in the file's place after
     /// its destination was taken is not followed.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_file_added_to_read_brings_nothing_else_into_reach() {
         let root = tempfile::tempdir().unwrap();
@@ -3034,7 +3034,7 @@ mod tests {
     /// A folder granted for reading only (a plugin's) is read, but nothing in it is written,
     /// replaced, removed or made, by any file call here, unless a writable folder of the scope
     /// holds the path. Writable folders of the same scope are written as before.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn read_only_folders_are_read_but_never_written() {
         let root = super::temp_dir().join(format!("solidcraft-vfs-read-only-{}", std::process::id()));

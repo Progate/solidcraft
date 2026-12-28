@@ -117,11 +117,11 @@ pub(super) const MOST_WORKERS: usize = 32;
 /// [`MOST_WORKERS`] (one in the browser). The solids in memory at once stay bounded whatever the
 /// count, by the batch of at most `MAX_WINDOW` jobs and the queue's two-window work-ahead limit.
 pub(super) fn workers() -> usize {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         std::thread::available_parallelism().map_or(1, |n| n.get().min(MOST_WORKERS))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         1
     }
@@ -1013,7 +1013,7 @@ fn stitched_part(pieces: &[(u64, Body)], file_faces: usize, refused: &str) -> cr
 /// Distinct parts each thread weighing an assembly's parts on its first fill is given at least.
 const PARTS_PER_WEIGHING_THREAD: usize = 64;
 
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 struct QueuedJob {
     weight: u64,
     order: usize,
@@ -1029,7 +1029,7 @@ struct SharedQueue {
 }
 
 impl SharedQueue {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn pop_heaviest(&mut self) -> Option<QueuedJob> {
         let best = self
             .queued
@@ -1063,12 +1063,12 @@ pub(super) struct Queue {
     #[cfg(test)]
     pub(super) peak_ahead: usize,
     /// For scheduler tests: the order in which worker threads popped queued items.
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     pub(super) dispatched: Arc<Mutex<Vec<u64>>>,
 }
 
 impl Queue {
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     pub(super) fn test_queue(workers: usize, first: usize) -> Self {
         Self {
             shared: Arc::new((Mutex::new(SharedQueue::default()), Condvar::new())),
@@ -1083,12 +1083,12 @@ impl Queue {
         }
     }
 
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     pub(super) fn pending_contains(&self, item: u64) -> bool {
         self.pending.contains_key(&item)
     }
 
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     pub(super) fn pending_len(&self) -> usize {
         self.pending.len()
     }
@@ -1215,7 +1215,7 @@ fn guarded_prepare(ex: &Exchange, job: &Job) -> Prepared {
 
 /// A pool scoped to one complete desktop read. File order is imposed by the receiving reader.
 /// Closing the queue ends every worker. Cancelled reads discard queued jobs without running them.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn with_queue(ex: &Exchange, count: usize, first: usize, read: impl FnOnce(Option<&mut Queue>)) {
     let shared = Arc::new((Mutex::new(SharedQueue::default()), Condvar::new()));
     let validation = crate::validation::current();

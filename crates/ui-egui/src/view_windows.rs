@@ -27,7 +27,7 @@ pub(crate) struct Windows {
     monitor_size: Option<egui::Vec2>,
     root_scale: Option<f32>,
     displays: Vec<Display>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     displays_updated: Option<std::time::Instant>,
     hosts: Vec<Host>,
     returned: Option<Returned>,
@@ -173,7 +173,7 @@ impl Windows {
 }
 
 pub(crate) fn supports_pop_out(app: &SolveApp) -> bool {
-    !cfg!(target_arch = "wasm32") && !app.view_windows.embedded
+    !cfg!(all(target_arch = "wasm32", target_os = "unknown")) && !app.view_windows.embedded
 }
 
 pub(crate) fn detached_views(app: &SolveApp) -> impl Iterator<Item = (WindowId, &DesignView)> {
@@ -1154,7 +1154,7 @@ pub fn prepare(app: &mut SolveApp, ctx: &Context) {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn refresh_displays(app: &mut SolveApp, monitors: impl FnOnce() -> Vec<crate::panel_runtime::NativeMonitor>) {
     let now = std::time::Instant::now();
     if app.view_windows.displays_updated.is_some_and(|last| now.duration_since(last).as_secs() < 1) {

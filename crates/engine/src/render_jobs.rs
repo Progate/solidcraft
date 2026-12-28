@@ -850,7 +850,7 @@ mod displayed_result_tests {
         let reply = s.execute("render.start", &json!({"settings":{"width":8,"height":8}})).unwrap();
         assert!(s.execute("render.result.pin", &json!({"job":reply["job"]})).is_err(), "a pending result is never exportable");
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn first_native_plan(s: &mut crate::Session) -> (crate::render_preparation::batch::Plan, JobId) {
         use crate::render_preparation::batch;
         use solidcraft_render::job::CancelToken;
@@ -872,7 +872,7 @@ mod displayed_result_tests {
         (plan, s.render_queue_state().job.unwrap())
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn native_next_discard_uses_cached_status_but_hostile_missing_status_fails_only_its_exact_ticket() {
         use crate::render_preparation::batch;
@@ -955,7 +955,7 @@ mod displayed_result_tests {
             assert_eq!(old_handle.status().unwrap().progress.phase, Phase::Completed);
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn immutable_native_cancel_identity_checks_live_completed_and_discarded_history_without_collecting_or_advancing() {
         use crate::render_preparation::batch;
@@ -1040,7 +1040,7 @@ mod displayed_result_tests {
         std::thread::spawn(move || batch::retire_plan(plan)).join().unwrap();
         assert_eq!(host.admitted_bytes(), held - plan_bytes);
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn native_queue_status_and_next_claim_keep_eight_results_and_terminal_live_backing_until_explicit_collection() {
         use crate::render_preparation::batch;

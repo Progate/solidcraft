@@ -44,7 +44,7 @@ image = { workspace = true, optional = true }
 solidcraft-ui-kit-macros = { workspace = true }
 schemars = { workspace = true }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 # The blur's frame hook in our own window painter, and drawing a run of a frame (`render_run`).
 solidcraft-window-gpu = { workspace = true }
 # Text fields' context menu reads the system clipboard.

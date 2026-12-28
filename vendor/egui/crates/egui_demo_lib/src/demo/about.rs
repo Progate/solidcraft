@@ -40,7 +40,7 @@ impl crate::View for About {
         ui.label(format!(
             "egui is an immediate mode GUI library written in Rust. egui runs natively on {OS_APPLE}{OS_LINUX}{OS_WINDOWS}, and \
             on the web it is compiled to WebAssembly and rendered with WebGL or WebGPU.{}",
-            if cfg!(target_arch = "wasm32") {
+            if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
                 " Everything you see is rendered as textured triangles. There is no DOM, HTML, JS or CSS. Just Rust."
             } else {""}
         ));

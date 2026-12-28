@@ -10,7 +10,7 @@
 #![forbid(unsafe_code)]
 
 mod content;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod http;
 mod schema;
 mod server;
@@ -19,9 +19,9 @@ pub use content::Contents;
 pub use content::base64;
 pub use content::image_result;
 pub use content::text_result;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use http::HttpConfig;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use http::HttpStop;
 pub use schema::Effect;
 pub use schema::object;

@@ -99,9 +99,9 @@ fn descriptor(text: &str) -> Option<Capabilities> {
     found.then_some(caps)
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod browser;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub use browser::install;
 
 /// Both Chrome desktop backends share top-level collection filtering.

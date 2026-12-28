@@ -47,7 +47,7 @@ fn pool() -> Option<&'static dyn Pool> {
 }
 
 /// The cores this process may use (`available_parallelism`, 1 where unknown), asked once.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn cores() -> usize {
     static CORES: OnceLock<usize> = OnceLock::new();
     *CORES.get_or_init(|| std::thread::available_parallelism().map_or(1, usize::from))
@@ -60,11 +60,11 @@ pub fn threads() -> usize {
     if let Some(pool) = pool() {
         return pool.threads().max(1);
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         cores()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         1
     }
@@ -83,7 +83,7 @@ pub fn run(name: &str, copies: usize, work: &(dyn Fn(usize) + Sync)) -> Vec<bool
     if let Some(pool) = pool().filter(|p| p.threads() > 1) {
         return pool.run(copies, work);
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if copies > 1 && cores() > 1 {
         return std::thread::scope(|scope| {
             let helpers: Vec<_> = (1..copies)
@@ -129,7 +129,7 @@ pub fn run_beside<R>(
         let done = pool.run(copies, work);
         return (here(), done);
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if copies > 0 && cores() > 1 {
         return std::thread::scope(|scope| {
             let helpers: Vec<_> = (0..copies)
@@ -256,7 +256,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn helper_threads_have_the_kernels_stack() {
         let want: u64 = (0..=60).sum();

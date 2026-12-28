@@ -7,56 +7,56 @@
 //! host page (no application bar or start page; nothing kept in the browser; #8517).
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod ahead_worker;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod api;
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 mod channel;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod compute_worker;
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 mod disk;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod easyprint;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod files;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod form_check_worker;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod install;
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 mod keep;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod linked;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod mesh_loader;
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 mod mouse_buttons;
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 mod pen_detection;
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 mod pointer_stream;
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 mod space_mouse;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod tickets;
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 mod unnamed_keys;
-#[cfg(all(target_arch = "wasm32", feature = "usage-stats"))]
+#[cfg(all(all(target_arch = "wasm32", target_os = "unknown"), feature = "usage-stats"))]
 mod usage;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod wheel_samples;
 
 /// The folder the page serves its fonts from: index.html copies each there, and a drawing's text
 /// fetches its fonts from it (#4890).
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 const FONTS: &str = "fonts";
 
 /// The browser switches tabs with Ctrl+Tab and Ctrl+Shift+Tab, so the page leaves those keys to
 /// it (#5227); plain Tab and Shift+Tab still move between the app's fields. (Ctrl+PageUp and
 /// Ctrl+PageDown already reach the browser.)
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn browser_switches_tabs(key: &str, ctrl: bool) -> bool {
     ctrl && key == "Tab"
 }
@@ -67,24 +67,24 @@ fn browser_switches_tabs(key: &str, ctrl: bool) -> bool {
 /// Window, and the next press only left fullscreen, so the app stayed in Clean Window in a normal
 /// window (#26128). The desktop app keeps F11 for Clean Window; in the browser that is the View
 /// layout menu's item, and Escape still leaves it.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn browser_owns_key(key: &str, ctrl: bool) -> bool {
     browser_switches_tabs(key, ctrl) || key == "F11"
 }
 
 /// An input event that only moves the pointer: it changes no setting (`store_prefs`).
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn pointer_motion_only(event: &egui::Event) -> bool {
     matches!(event, egui::Event::PointerMoved(_) | egui::Event::MouseMoved(_) | egui::Event::PointerGone)
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn query_flag(query: &str, name: &str) -> bool {
     url::form_urlencoded::parse(query.trim_start_matches('?').as_bytes()).any(|(key, _)| key == name)
 }
 
 /// Launch options use exact query keys; URL values are decoded only once.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 #[derive(Default, Debug)]
 struct Launch {
     open: Option<String>,
@@ -93,7 +93,7 @@ struct Launch {
     editor: bool,
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 impl Launch {
     fn parse(query: &str) -> Self {
         let mut launch = Self::default();
@@ -126,7 +126,7 @@ impl Launch {
     }
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn linked_open_error(reply: &serde_json::Value, path: &str) -> Option<String> {
     let error = reply["error"].as_str().unwrap_or("the file could not be opened");
     if reply["ok"].as_bool() == Some(true) || error.contains("cancelled") {
@@ -142,7 +142,7 @@ fn linked_open_error(reply: &serde_json::Value, path: &str) -> Option<String> {
 
 /// Choose the display name and loader extension from the URL path, never its query. The extension
 /// is the one Open goes by, so `part.step.gz` keeps both its endings.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn linked_file(url: &url::Url) -> (String, String) {
     let filename = url.path_segments().and_then(|mut segments| segments.next_back()).filter(|name| !name.is_empty()).unwrap_or("Design");
     let decoded = percent_encoding::percent_decode_str(filename).decode_utf8_lossy();
@@ -157,7 +157,7 @@ fn linked_file(url: &url::Url) -> (String, String) {
     (stem.chars().take(255).collect(), extension)
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn design_url(value: &str, page_origin: &str) -> Result<url::Url, String> {
     if value.len() > 16_384 {
         return Err("Design URL is too long".into());
@@ -188,7 +188,7 @@ fn design_url(value: &str, page_origin: &str) -> Result<url::Url, String> {
     Ok(url)
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn check_download_size(current: usize, incoming: u64) -> Result<(), String> {
     let cap = solidcraft_engine::io::MAX_DESIGN_BYTES as u64;
     if current as u64 > cap || incoming > cap.saturating_sub(current as u64) {
@@ -199,36 +199,36 @@ fn check_download_size(current: usize, incoming: u64) -> Result<(), String> {
 
 /// Ctrl+W (⌘W, without Shift or Alt) while a design is shown closes it in the app, so the
 /// browser must not close the tab (#5366). On the start page the browser closes the tab.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn closes_design(key: &str, command: bool, shift: bool, alt: bool, design_shown: bool) -> bool {
     design_shown && command && !shift && !alt && key.eq_ignore_ascii_case("w")
 }
 
 /// The Leave journal keeps the most recent intents in a fixed number of slots.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 const RECOVERY_LEAVE_SLOTS: usize = 64;
 
 /// Page ids come from `keep::page_id`; browser storage is untrusted.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn valid_recovery_owner(owner: &str) -> bool {
     !owner.is_empty() && owner.len() <= 64 && owner.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn recovery_owner(meta: &serde_json::Value) -> Option<&str> {
     meta.get("recovery_owner").and_then(serde_json::Value::as_str).filter(|owner| valid_recovery_owner(owner))
 }
 
 /// Exact payload identity keeps a new payload with older metadata recoverable after a partial
 /// write. This is browser metadata, not a change to the design container.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn recovery_digest(bytes: &[u8]) -> String {
     use sha2::Digest as _;
     format!("{:x}", sha2::Sha256::digest(bytes))
 }
 
 /// Whether this browser explicitly opted out of offering the single autosave after departure.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn suppress_recovery_after_leave(prefs: &solidcraft_ui_egui::prefs::Prefs) -> bool {
     !prefs.recover_after_browser_leave && !prefs.keep_unsaved_in_browser
 }
@@ -237,7 +237,7 @@ fn suppress_recovery_after_leave(prefs: &solidcraft_ui_egui::prefs::Prefs) -> bo
 /// Writes keep their interval, whatever was taken away meanwhile. A saved design's leftover goes
 /// at once: a page closed soon after Save must not offer to recover it. Only a removal that failed
 /// waits, from when it was tried.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn autosave_wait(every: f64, now: f64, written_at: f64, removal_failed_at: Option<f64>, remove: bool) -> f64 {
     let last = if remove { removal_failed_at } else { Some(written_at) };
     last.map_or(0.0, |at| every - (now - at))
@@ -246,7 +246,7 @@ fn autosave_wait(every: f64, now: f64, written_at: f64, removal_failed_at: Optio
 /// Whether the autosave this `meta` describes was written by a page other than `page`: tabs share
 /// the one archive, and a design saved in one tab leaves another tab's unsaved work there.
 /// Metadata that names no page is nobody else's.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn autosave_of_another_page(meta: &[u8], page: &str) -> bool {
     serde_json::from_slice::<serde_json::Value>(meta).is_ok_and(|meta| recovery_owner(&meta).is_some_and(|owner| owner != page))
 }
@@ -254,7 +254,7 @@ fn autosave_of_another_page(meta: &[u8], page: &str) -> bool {
 /// Suppress only coherent recovery from the page that left. No files are deleted: another tab
 /// may write the shared recovery while this page is starting. Reload exempts only its own prior
 /// page, identified by this tab's session storage, rather than every abandoned recovery.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn autosave_given_up(meta: &serde_json::Value, bytes: &[u8], left: Option<&str>, reload_owner: Option<&str>, suppress: bool) -> bool {
     let Some(owner) = recovery_owner(meta) else { return false };
     suppress
@@ -263,14 +263,14 @@ fn autosave_given_up(meta: &serde_json::Value, bytes: &[u8], left: Option<&str>,
         && meta.get("recovery_sha256").and_then(serde_json::Value::as_str) == Some(recovery_digest(bytes).as_str())
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct LeaveMarker {
     owner: String,
     order: u64,
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 impl LeaveMarker {
     fn parse(text: &str) -> Option<Self> {
         if text.len() > 256 {
@@ -284,7 +284,7 @@ impl LeaveMarker {
 
 /// Reuse this page's record, an empty slot, or the oldest observed record. Losing an old intent
 /// can cause an extra prompt, but must never hide recovery belonging to a different page.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn next_leave_marker(markers: &[Option<LeaveMarker>], owner: &str) -> Option<(usize, LeaveMarker)> {
     if !valid_recovery_owner(owner) {
         return None;
@@ -302,7 +302,7 @@ fn next_leave_marker(markers: &[Option<LeaveMarker>], owner: &str) -> Option<(us
 /// 30 s and when the page loses focus, so a tab still holding old settings put them back over a
 /// change made in another. A change is now written in the frame it is made, and the other tabs
 /// load it ([`settings_written`]).
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 #[derive(Default, Debug)]
 struct PrefsWriter {
     written: Option<String>,
@@ -313,7 +313,7 @@ struct PrefsWriter {
     trailing: bool,
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 impl PrefsWriter {
     /// `prefs` if they are not the settings written or loaded last (they count as written from
     /// now on).
@@ -358,14 +358,14 @@ impl PrefsWriter {
 /// The settings another tab wrote, from a `storage` event (the browser sends one to every other
 /// tab of the page when one tab writes). Other keys, and settings taken away (clearing the site's
 /// data), leave this tab's settings as they are.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn settings_written(own_key: &str, key: Option<&str>, value: Option<String>) -> Option<String> {
     // Tabs of another channel write to the same storage, under their own key.
     value.filter(|_| key == Some(own_key))
 }
 
 /// The settings key of `channel` (see [`channel`]).
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn prefs_key() -> String {
     channel::key(solidcraft_ui_egui::prefs::STORAGE_KEY)
 }
@@ -373,16 +373,16 @@ fn prefs_key() -> String {
 /// Where the browser keeps each design's views for "Reopen a design's views next time it opens"
 /// (#23271): the desktop app keeps them in a file in the user's data folder, which a browser has
 /// not.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 const VIEW_MEMORY_KEY: &str = "solidcraft.view-memory";
 
 /// The remembered views' key of `channel` (see [`channel`]).
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn view_memory_key() -> String {
     channel::key(VIEW_MEMORY_KEY)
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod web {
     use std::rc::Rc;
 
@@ -1785,7 +1785,7 @@ mod web {
             self.watch_text_for_font(&ctx);
             self.store_prefs(&ctx);
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         fn as_any_mut(&mut self) -> Option<&mut dyn std::any::Any> {
             Some(&mut *self)
         }
@@ -2147,7 +2147,7 @@ mod web {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn main() {
     // The command families that live in crates of their own, before the first command lookup.
     solidcraft_engine_app::install();
@@ -2173,7 +2173,7 @@ fn main() {
     web::start();
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn main() {
     solidcraft_engine::note!("solidcraft-web only runs in the browser: build it with `trunk build --release` in apps/solidcraft-web");
 }
@@ -2599,7 +2599,7 @@ mod tests {
 
 /// Seconds east of UTC now, from the browser's clock (`Date.getTimezoneOffset` gives minutes west):
 /// the date a new drawing revision gets is the user's own date.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn browser_zone_offset(_now: i64) -> Option<i64> {
     let minutes_west = js_sys::Date::new_0().get_timezone_offset();
     // A real zone is within a day of UTC; anything else is not an offset (the range makes the cast exact).

@@ -661,11 +661,11 @@ type SharedReadCache = std::sync::Arc<SharedReads>;
 const MAX_LINK_WORKERS: usize = 16;
 
 fn link_cores() -> usize {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         std::thread::available_parallelism().map(usize::from).unwrap_or(1).min(MAX_LINK_WORKERS)
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         1
     }

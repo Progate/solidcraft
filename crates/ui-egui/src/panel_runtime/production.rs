@@ -255,7 +255,7 @@ impl Product {
             Self::Assistant => vec![
                 ("follow-opened-tabs", "ui.agent_follow_opened_tabs_tip", "eye"),
                 ("new-chat", "ui.agent_chat_new", "new"),
-                #[cfg(not(target_arch = "wasm32"))]
+                #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                 ("export-chat", "ui.agent_chat_export", "export"),
                 (DELETE_NOTES, "cmd.design_notes.clear", "delete"),
             ],
@@ -348,9 +348,9 @@ impl Product {
                     } else {
                         action.label_key.as_str()
                     };
-                    #[cfg(not(target_arch = "wasm32"))]
+                    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                     let enabled = action.id.0 != "export-chat" || app.agent_chat.can_export_conversation();
-                    #[cfg(target_arch = "wasm32")]
+                    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
                     let enabled = true;
                     RuntimeAction {
                         label: if action.id.0 == DELETE_NOTES {
@@ -625,8 +625,8 @@ fn enable_production_for(app: &mut crate::SolveApp, window: &str, pop_out: Optio
             layout,
             HostCapabilities {
                 persistence: true,
-                native_windows: pop_out.is_none() && cfg!(not(target_arch = "wasm32")),
-                max_native_hosts: if pop_out.is_some() || cfg!(target_arch = "wasm32") { 0 } else { MAX_SECTIONS },
+                native_windows: pop_out.is_none() && cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))),
+                max_native_hosts: if pop_out.is_some() || cfg!(all(target_arch = "wasm32", target_os = "unknown")) { 0 } else { MAX_SECTIONS },
             },
         )?,
         RuntimeEnvironment {
@@ -773,7 +773,7 @@ pub(crate) fn drain_production_actions(app: &mut crate::SolveApp) -> PanelResult
                 }
                 "new-chat" => crate::agent_chat::request_new_chat(app),
                 DELETE_NOTES => crate::agent_chat::delete_saved_notes(app),
-                #[cfg(not(target_arch = "wasm32"))]
+                #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                 "export-chat" => crate::agent_chat::request_export(&mut app.agent_chat),
                 _ => {}
             },
@@ -1892,7 +1892,7 @@ impl AppPanelServices for ProductionServices {
         self.local.document = DocumentId::new(session.document_id.clone())?;
         Ok(())
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn set_presentation_viewport(&mut self, native: Option<&HostId>) {
         self.local.viewport = ViewportId(native.map_or(VIEWPORT, |host| host.0.as_str()).into());
     }
@@ -2024,7 +2024,7 @@ pub(crate) struct ProductionFrame<'a> {
     pub(super) state: ProductionState,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl ProductionFrame<'_> {
     pub(super) fn finish_native_window(&mut self, active: &InstanceId, action: Option<&super::NativeWindowAction>, ctx: &egui::Context) {
         if active.0 != Product::Assistant.id() {

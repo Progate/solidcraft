@@ -138,7 +138,7 @@ impl Checks {
         self.start(session, id, known, current, now, wake);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn start(&mut self, session: &solidcraft_engine::Session, id: u64, known: (usize, usize), current: usize, now: f64, wake: &egui::Context) {
         let cancel = Arc::new(AtomicBool::new(false));
         let (send, found) = mpsc::channel();
@@ -176,7 +176,7 @@ impl Checks {
 
     /// In the browser there is no thread to check on: the graph's corridor stands, and the engine
     /// still checks the drop.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn start(&mut self, _: &solidcraft_engine::Session, _: u64, _: (usize, usize), _: usize, _: f64, _: &egui::Context) {}
 
     fn stop(&mut self) {

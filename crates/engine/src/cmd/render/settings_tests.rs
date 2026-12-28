@@ -593,7 +593,7 @@ fn render_lights_list_does_not_settle_a_stale_model() {
     assert_eq!(before, (s.undo.len(), s.redo.len(), s.revision, s.evaluations));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn embedded_hdr_capture_is_offline_atomic_deduplicated_and_undoable_after_source_removal() {
     use solidcraft_doc::render_resources::HdrId;
@@ -661,7 +661,7 @@ fn embedded_hdr_capture_is_offline_atomic_deduplicated_and_undoable_after_source
     assert_eq!(s.evaluations, 0);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn embedded_hdr_capture_rejects_parameters_scope_and_cpu_primaries_without_mutation() {
     let mut s = Session::default();

@@ -7,11 +7,11 @@
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod system_fallback;
 
 use egui::{FontDefinitions, FontFamily};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use solidcraft_engine::sketch::fallback;
 
 use crate::ui_kit::type_face::{
@@ -20,9 +20,9 @@ use crate::ui_kit::type_face::{
 use solidcraft_look::fonts::{self as look, with_symbol_fallback};
 // The Thai, Hebrew and Arabic faces come only from the desktop's system font search (and the tests).
 use crate::ui_kit::type_face::ARABIC_FALLBACK;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use crate::ui_kit::type_face::SYMBOL_FALLBACK;
-#[cfg(any(test, not(target_arch = "wasm32")))]
+#[cfg(any(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 use crate::ui_kit::type_face::{DEVANAGARI_FALLBACK, GEORGIAN_FALLBACK, HEBREW_FALLBACK, LAO_FALLBACK, THAI_FALLBACK};
 
 fn all_families() -> impl Iterator<Item = FontFamily> {
@@ -90,10 +90,10 @@ pub(crate) fn installed_family(ctx: &egui::Context, name: &str) -> Option<FontFa
             let _ = slot.set(ui_font(&name));
             ctx.request_repaint();
         };
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         // (with no thread to be had the font is not read: the view's own is drawn)
         let _ = std::thread::Builder::new().name("symbol font".into()).spawn(work);
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         work();
         read
     });
@@ -137,15 +137,15 @@ pub fn with_ui_font_faces(mut fonts: FontDefinitions, font: egui::FontData, heav
 }
 
 /// Most folder entries looked at for a chosen font file's sibling weights.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_SIBLING_ENTRIES: usize = 4096;
 
 /// Weights tried, nearest first, for the medium, semibold and bold families.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const WEIGHT_PREFERENCES: [&[u16]; 3] = [&[500, 600, 700], &[600, 700, 500], &[700, 600, 800, 900, 500]];
 
 /// The weight a font file's suffix names (`SemiBold` → 600), case-insensitively.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn suffix_weight(suffix: &str) -> Option<u16> {
     let suffix: String = suffix.chars().filter(char::is_ascii_alphanumeric).map(|c| c.to_ascii_lowercase()).collect();
     Some(match suffix.as_str() {
@@ -163,7 +163,7 @@ fn suffix_weight(suffix: &str) -> Option<u16> {
 }
 
 /// `Family-Weight.ttf` (or `.otf`) as its family stem and weight.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn family_and_weight(path: &std::path::Path) -> Option<(String, u16)> {
     let extension = path.extension()?.to_str()?;
     if !(extension.eq_ignore_ascii_case("ttf") || extension.eq_ignore_ascii_case("otf")) {
@@ -175,7 +175,7 @@ fn family_and_weight(path: &std::path::Path) -> Option<(String, u16)> {
 
 /// For a chosen `Family-Weight` font file, the nearest heavier sibling file for the medium,
 /// semibold and bold families; `None` keeps the chosen face. Never a lighter face.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn heavier_faces(name: &str) -> [Option<Arc<egui::FontData>>; 3] {
     let mut faces = [None, None, None];
     let Some(chosen) = solidcraft_engine::sketch::font_file_path(name) else { return faces };
@@ -231,7 +231,7 @@ fn with_fallback(mut fonts: egui::FontDefinitions, name: &str, bytes: Vec<u8>) -
 /// interfaces keep Hack first: the system Georgian face can be a broad one (Sylfaen, Segoe UI,
 /// DejaVu Sans) that would otherwise take over every symbol Plex lacks. The monospace family keeps
 /// Hack's own design.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn georgian_before_symbols(mut fonts: egui::FontDefinitions, language: &str) -> egui::FontDefinitions {
     if language != "ka" {
         return fonts;
@@ -499,12 +499,12 @@ pub fn is_hebrew_font_name(file_name: &str) -> bool {
 
 /// Whether the first face in `bytes` draws `c`: some candidates (an older Arial, a trimmed
 /// DejaVu) may lack the script they are listed for.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn covers(bytes: &[u8], c: char) -> bool {
     ttf_parser::Face::parse(bytes, 0).is_ok_and(|face| face.glyph_index(c).is_some())
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn try_read_font(path: &std::path::Path) -> Option<Vec<u8>> {
     if let Ok(bytes) = std::fs::read(path)
         && ttf_parser::Face::parse(&bytes, 0).is_ok()
@@ -516,13 +516,13 @@ fn try_read_font(path: &std::path::Path) -> Option<Vec<u8>> {
 }
 
 /// Recursively search for matching font files up to a bounded depth, testing names with `matches`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn scan_dir_for_font(dir: &std::path::Path, depth_remaining: usize, matches: fn(&str) -> bool) -> Option<Vec<u8>> {
     scan_dir_for_font_where(dir, depth_remaining, matches, |_| true)
 }
 
 /// [`scan_dir_for_font`] that also skips a font whose bytes `accept` refuses.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn scan_dir_for_font_where(dir: &std::path::Path, depth_remaining: usize, matches: fn(&str) -> bool, accept: fn(&[u8]) -> bool) -> Option<Vec<u8>> {
     if depth_remaining == 0 {
         return None;
@@ -557,13 +557,13 @@ fn scan_dir_for_font_where(dir: &std::path::Path, depth_remaining: usize, matche
 }
 
 /// The first of `candidates`' known files that parses as a font.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn first_candidate(candidates: fallback::Candidates) -> Option<Vec<u8>> {
     fallback::candidate_files(candidates).find_map(|path| try_read_font(std::path::Path::new(path)))
 }
 
 /// Find a CJK fallback font on the local system or in SOLIDCRAFT_FONT_DIRS / CRAFT_FONTS_DIR.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn find_system_cjk_font() -> Option<Vec<u8>> {
     // 1. Check the font folders the user named.
     for dir in solidcraft_engine::sketch::font_override_dirs() {
@@ -644,7 +644,7 @@ fn find_system_cjk_font() -> Option<Vec<u8>> {
 /// Configure font definitions with system CJK, Chinese, Hangul, Thai and Hebrew fallbacks where available,
 /// ordered for the UI language (see [`fallback_order`]), after the interface font `ui_font`
 /// when one is chosen (see [`ui_font`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn setup_fonts_for(ctx: &egui::Context, language: &str, ui_font: &str) {
     install_fonts(ctx, language, ui_font, Some(system_fallbacks()));
 }
@@ -652,7 +652,7 @@ pub fn setup_fonts_for(ctx: &egui::Context, language: &str, ui_font: &str) {
 /// The system fallback faces, searched for once and kept: reading them takes long on a system
 /// with large CJK fonts, so the app starts that search on a thread and draws its first frame
 /// with the bundled faces (see [`load_system_fonts_in_background`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct SystemFonts {
     cjk: Option<Vec<u8>>,
     chinese: Option<Vec<u8>>,
@@ -665,10 +665,10 @@ struct SystemFonts {
     devanagari: Option<Vec<u8>>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 static SYSTEM_FONTS: std::sync::OnceLock<SystemFonts> = std::sync::OnceLock::new();
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn system_fallbacks() -> &'static SystemFonts {
     SYSTEM_FONTS.get_or_init(|| {
         let cjk = find_system_cjk_font();
@@ -686,23 +686,23 @@ fn system_fallbacks() -> &'static SystemFonts {
 }
 
 /// Whether the system fallback faces have been searched for.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn system_fonts_ready() -> bool {
     SYSTEM_FONTS.get().is_some()
 }
 
 /// Draws a character none of the faces has with an installed font that has it (#20005), the
 /// installed fonts listed on a thread of their own. Once per context.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn add_system_font_fallback(ctx: &egui::Context) {
     system_fallback::install(ctx);
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn add_system_font_fallback(_ctx: &egui::Context) {}
 
 /// Search for the system fallback faces on a thread and repaint when they are found.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn load_system_fonts_in_background(ctx: &egui::Context) {
     static STARTED: std::sync::Once = std::sync::Once::new();
     if SYSTEM_FONTS.get().is_some() {
@@ -725,12 +725,12 @@ pub fn load_system_fonts_in_background(ctx: &egui::Context) {
 }
 
 /// [`setup_fonts_for`] with the system fallbacks that are there already, never waiting for the search.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn setup_fonts_without_waiting(ctx: &egui::Context, language: &str, ui_font: &str) {
     install_fonts(ctx, language, ui_font, SYSTEM_FONTS.get());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn install_fonts(ctx: &egui::Context, language: &str, ui_font: &str, system: Option<&SystemFonts>) {
     let (cjk, chinese, hangul, thai, hebrew, arabic, georgian, lao, devanagari) = match system {
         Some(f) => (
@@ -786,14 +786,14 @@ fn install_fonts(ctx: &egui::Context, language: &str, ui_font: &str, system: Opt
 /// Configure font definitions with system fallbacks for an English UI (all fallbacks are
 /// installed whatever the language, so CJK text in a design still renders; only their order
 /// follows the language, see [`setup_fonts_for`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn setup_fonts(ctx: &egui::Context) {
     setup_fonts_for(ctx, "en", "");
 }
 
 /// Find a font covering simplified Chinese in the known candidate paths or by scanning the
 /// system font directories for [`CHINESE_FONT_KEYWORDS`] names.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn find_system_chinese_font() -> Option<Vec<u8>> {
     if let Some(bytes) = first_candidate(fallback::SIMPLIFIED_CHINESE) {
         return Some(bytes);
@@ -803,18 +803,18 @@ fn find_system_chinese_font() -> Option<Vec<u8>> {
 
 /// A character only fonts covering simplified Chinese draw: 设 (as in 设置, "settings"), boxed in
 /// the report of #3376. Japanese fonts (Meiryo, Yu Gothic, BIZ UDPGothic, IPA) lack it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const SIMPLIFIED_CHINESE_PROBE: char = '设';
 
 /// Whether the font's first face draws simplified Chinese (see [`SIMPLIFIED_CHINESE_PROBE`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn draws_simplified_chinese(bytes: &[u8]) -> bool {
     ttf_parser::Face::parse(bytes, 0).is_ok_and(|face| face.glyph_index(SIMPLIFIED_CHINESE_PROBE).is_some())
 }
 
 /// The system and per-user font folders searched when no candidate path has a script fallback,
 /// on every desktop system (#3376, #12670: covers distro layouts like openSUSE, Flatpak, and per-user installs).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn system_font_dirs() -> Vec<std::path::PathBuf> {
     let mut dirs = Vec::new();
     #[cfg(target_os = "windows")]
@@ -853,25 +853,25 @@ fn system_font_dirs() -> Vec<std::path::PathBuf> {
 /// `/usr/share/fonts/truetype/wqy/`) with a Chinese font's name that draws simplified Chinese.
 /// The drawing check keeps out a Japanese-only file whose name matches, such as a
 /// `SourceHanSansJP` subset, and Windows' SimSun extension fonts.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn find_chinese_font_in(dirs: &[std::path::PathBuf]) -> Option<Vec<u8>> {
     dirs.iter().find_map(|dir| scan_dir_for_font_where(dir, 3, is_chinese_font_name, draws_simplified_chinese))
 }
 
 /// The first font in `dirs` (searched three folders deep) with an Arabic font's name that draws Arabic.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn find_arabic_font_in(dirs: &[std::path::PathBuf]) -> Option<Vec<u8>> {
     dirs.iter().find_map(|dir| scan_dir_for_font_where(dir, 3, is_arabic_font_name, draws_arabic))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn draws_arabic(bytes: &[u8]) -> bool {
     covers(bytes, 'ب')
 }
 
 /// The first Arabic font in `CRAFT_FONTS_DIR`, `SOLIDCRAFT_FONT_DIRS`, the fixed candidate paths,
 /// or a scan of [`system_font_dirs`] that draws Arabic (#12670).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn arabic_font() -> Option<Vec<u8>> {
     let pack = std::env::var_os("CRAFT_FONTS_DIR").into_iter().flat_map(|dir| {
         let base = std::path::PathBuf::from(dir);
@@ -884,19 +884,19 @@ fn arabic_font() -> Option<Vec<u8>> {
 }
 
 /// The first font in `dirs` (searched three folders deep) with a Hebrew font's name that draws Hebrew.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn find_hebrew_font_in(dirs: &[std::path::PathBuf]) -> Option<Vec<u8>> {
     dirs.iter().find_map(|dir| scan_dir_for_font_where(dir, 3, is_hebrew_font_name, draws_hebrew))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn draws_hebrew(bytes: &[u8]) -> bool {
     covers(bytes, 'א')
 }
 
 /// The first Hebrew font in `CRAFT_FONTS_DIR`, `SOLIDCRAFT_FONT_DIRS`, the fixed candidate paths,
 /// or a scan of [`system_font_dirs`] that draws Hebrew (#12670).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn hebrew_font() -> Option<Vec<u8>> {
     let pack = std::env::var_os("CRAFT_FONTS_DIR").into_iter().flat_map(|dir| {
         let base = std::path::PathBuf::from(dir);
@@ -910,7 +910,7 @@ fn hebrew_font() -> Option<Vec<u8>> {
 
 /// The first Lao font in `CRAFT_FONTS_DIR`, Windows per-user fonts, or the candidate
 /// paths that draws Lao (`Noto Sans Lao` ahead of system Lao faces).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn lao_font() -> Option<Vec<u8>> {
     let pack = std::env::var_os("CRAFT_FONTS_DIR").map(|dir| std::path::PathBuf::from(dir).join("NotoSansLao-Regular.ttf"));
     let user_win = std::env::var_os("LOCALAPPDATA").into_iter().flat_map(|dir| {
@@ -929,25 +929,25 @@ fn lao_font() -> Option<Vec<u8>> {
 }
 
 /// Whether a font file name looks like a Devanagari fallback face.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn is_devanagari_font_name(file_name: &str) -> bool {
     let name = file_name.to_ascii_lowercase();
     ["devanagari", "nirmala", "mangal", "kohinoor", "lohit", "kokila", "aparajita"].iter().any(|k| name.contains(k))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn draws_devanagari(bytes: &[u8]) -> bool {
     covers(bytes, 'अ') && covers(bytes, 'क') && covers(bytes, '्')
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn find_devanagari_font_in(dirs: &[std::path::PathBuf]) -> Option<Vec<u8>> {
     dirs.iter().find_map(|dir| scan_dir_for_font_where(dir, 3, is_devanagari_font_name, draws_devanagari))
 }
 
 /// The first Devanagari font in `CRAFT_FONTS_DIR`, `SOLIDCRAFT_FONT_DIRS`, Windows per-user fonts,
 /// the candidate paths, or a scan of [`system_font_dirs`] that draws Devanagari.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn devanagari_font() -> Option<Vec<u8>> {
     let pack = std::env::var_os("CRAFT_FONTS_DIR").into_iter().flat_map(|dir| {
         let base = std::path::PathBuf::from(dir);
@@ -966,20 +966,20 @@ fn devanagari_font() -> Option<Vec<u8>> {
 
 /// Web installs the bundled faces synchronously; Japanese and Chinese are fetched by the shell
 /// on demand. Preserve those downloaded faces when preferences change later in the session.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn load_system_fonts_in_background(_ctx: &egui::Context) {}
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn system_fonts_ready() -> bool {
     true
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn setup_fonts_without_waiting(ctx: &egui::Context, language: &str, ui_font: &str) {
     setup_fonts_for(ctx, language, ui_font);
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn setup_fonts_for(ctx: &egui::Context, language: &str, ui_font: &str) {
     let previous = ctx.data(|d| d.get_temp::<FontDefinitions>(installed_fonts_id()));
     let mut fonts = web_font_definitions(ui_font, previous);
@@ -993,7 +993,7 @@ pub fn setup_fonts_for(ctx: &egui::Context, language: &str, ui_font: &str) {
     install(ctx, fonts);
 }
 
-#[cfg(any(test, target_arch = "wasm32"))]
+#[cfg(any(test, all(target_arch = "wasm32", target_os = "unknown")))]
 fn web_font_definitions(ui_font: &str, previous: Option<FontDefinitions>) -> FontDefinitions {
     let mut fonts = look::definitions();
     if let Some(font) = self::ui_font(ui_font) {
@@ -1013,7 +1013,7 @@ fn web_font_definitions(ui_font: &str, previous: Option<FontDefinitions>) -> Fon
 }
 
 /// Web starts with the bundled faces and symbol fallback; script fonts load on demand.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn setup_fonts(ctx: &egui::Context) {
     setup_fonts_for(ctx, "en", "");
 }
@@ -1060,7 +1060,7 @@ mod tests {
 
     /// The system faces are searched for on a thread; installing fonts before they are found does
     /// not wait for the search and still gives the bundled faces.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn system_fonts_load_in_the_background_and_installing_does_not_wait() {
         let ctx = egui::Context::default();
@@ -1174,7 +1174,7 @@ mod tests {
     }
 
     /// Which of `faces` leads each installed sans family, regular to bold.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn leading_faces<'a>(ui_font: &str, faces: &[(&'a str, Vec<u8>)]) -> [&'a str; 4] {
         let ctx = egui::Context::default();
         setup_fonts_without_waiting(&ctx, "en", ui_font);
@@ -1187,7 +1187,7 @@ mod tests {
 
     /// A light font file chosen for the interface drew bold labels light too: the heavier
     /// weight files beside it now lead the medium, semibold and bold families.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_chosen_font_file_takes_its_heavier_weights_from_its_siblings() {
         let faces = bundled_faces();
@@ -1218,7 +1218,7 @@ mod tests {
         assert!(UI_FONT_WEIGHTS.iter().all(|name| !fonts.font_data.contains_key(*name)));
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_font_family_name_keeps_one_face_for_every_weight() {
         let family = solidcraft_engine::sketch::DEFAULT_FONT_FAMILY;

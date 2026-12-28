@@ -1238,7 +1238,7 @@ mod plugin_pin_tests {
     /// Customize Toolbar lists a plugin's command buttons on the Model tab (#34988): clearing a
     /// row's check box takes that button off the ribbon, as the Plugins menu's pin does, and
     /// ticking it puts the button back. Other tabs have no plugin buttons, so no rows.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn customize_toolbar_lists_plugin_buttons_and_removes_them_from_the_ribbon() {
         use crate::scenario::{Harness, handle_at, rect_of};

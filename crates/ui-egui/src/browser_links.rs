@@ -150,7 +150,7 @@ pub(crate) fn refresh(app: &mut SolveApp, ctx: &egui::Context, fresh_input: bool
     ctx.request_repaint_after(Duration::from_millis(100));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn ask_beside(mut copy: Session) -> Option<Receiver<Reply>> {
     let (tx, rx) = std::sync::mpsc::channel();
     std::thread::Builder::new()
@@ -163,7 +163,7 @@ fn ask_beside(mut copy: Session) -> Option<Receiver<Reply>> {
 }
 
 /// No threads on the web, where the files are in memory.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn ask_beside(mut copy: Session) -> Option<Receiver<Reply>> {
     let (tx, rx) = std::sync::mpsc::channel();
     let _ = tx.send(copy.execute("component.links", &json!({})).map_err(|e| e.to_string()));

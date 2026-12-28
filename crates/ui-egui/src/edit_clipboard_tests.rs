@@ -1233,7 +1233,7 @@ fn a_second_placements_body_copies_but_is_not_cut() {
 /// `egui::Context::run_logic`, which leaves the last painted pass's `InputState` in place.
 /// One Ctrl+Shift+V (Paste New) of a part inside a linked subassembly must paste once even when
 /// followed by many logic-only passes, and a subsequent painted Ctrl+Shift+V must still paste.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn paste_new_from_linked_subassembly_does_not_replay_across_logic_passes() {
     let dir = std::env::temp_dir().join(format!("solidcraft-paste-new-logic-{}", std::process::id()));
@@ -1353,7 +1353,7 @@ fn paste_new_from_linked_subassembly_does_not_replay_across_logic_passes() {
 
 /// #26078: shortcuts (like Undo) and dropped files read on a painted pass must not replay during
 /// logic-only passes, while clipboard text queued for flush still goes out on a logic pass.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn logic_passes_do_not_replay_shortcuts_or_dropped_files_between_painted_frames() {
     let dir = std::env::temp_dir().join(format!("solidcraft-logic-input-{}", std::process::id()));

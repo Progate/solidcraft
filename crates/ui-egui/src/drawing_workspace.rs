@@ -3656,7 +3656,7 @@ mod tests {
         assert!(near(&request["view"]["up"], [basis.y.x, basis.y.y, basis.y.z]), "{request}");
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn base_view_snapshot_draws_marks_while_a_drawing_is_open() {
         let mut h = Harness::new();
@@ -5383,7 +5383,7 @@ mod tests {
         assert_eq!(size(&h), SheetSize::Standard(PaperSize::A3), "Apply restyles the drawing from it");
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn new_sheet_view_menu_keeps_its_model_window_when_existing_sheets_are_elsewhere() {
         fn paint(h: &mut Harness, window: u32, events: Vec<egui::Event>) {

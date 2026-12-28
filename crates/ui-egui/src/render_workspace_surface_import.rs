@@ -43,11 +43,11 @@ impl std::fmt::Debug for Pending {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 static WORKER_ACTIVE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct WorkerPermit;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Drop for WorkerPermit {
     fn drop(&mut self) {
         WORKER_ACTIVE.store(false, std::sync::atomic::Ordering::Release);
@@ -127,7 +127,7 @@ fn begin(app: &mut SolveApp, view: &mut super::View, ctx: &egui::Context) -> Res
     let params = request(app, view)?;
     let session = app.session.scratch();
     let commands = vec![("render.surface.import".into(), params)];
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         if WORKER_ACTIVE.compare_exchange(false, true, std::sync::atomic::Ordering::AcqRel, std::sync::atomic::Ordering::Acquire).is_err() {
             return Err(tr!(app, "render.surface_import.busy").into());
@@ -156,7 +156,7 @@ fn begin(app: &mut SolveApp, view: &mut super::View, ctx: &egui::Context) -> Res
         ctx.request_repaint();
         Ok(())
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         // The browser host has no Rust worker threads. Codec validation is bounded
         // by the same 1024-square resource admission; the async picker uses its VFS.

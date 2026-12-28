@@ -12,6 +12,7 @@ pub use egui_wgpu::wgpu;
 #[cfg(not(target_arch = "wasm32"))]
 pub use egui_winit;
 
+#[cfg(not(target_arch = "wasm32"))]
 pub mod painter;
 pub mod recovery;
 #[cfg(not(target_arch = "wasm32"))]
@@ -22,6 +23,7 @@ pub mod runner;
 /// On Windows with OpenGL, hosting the WGL surface inside a borderless child `HWND` prevents
 /// drivers that ignore `WM_NCCALCSIZE` on `WS_CAPTION` windows from offsetting the image by a
 /// system title bar's height. Returning `None` attaches the surface directly to the window.
+#[cfg(not(target_arch = "wasm32"))]
 pub trait SurfaceHost: Send + Sync {
     /// Returns the [`wgpu::SurfaceTarget`] to attach a [`wgpu::Surface`] to for `window` on
     /// `backend`, or `None` to present directly on `window`.

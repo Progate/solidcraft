@@ -29,7 +29,7 @@ pub(crate) fn not_in_the_save(params: &mut Value) {
 /// to finish writing its own, so the files beside it end up as the latest save left them.
 pub(crate) struct Running {
     path: String,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     done: Option<std::sync::mpsc::Receiver<Vec<AlsoExported>>>,
     waiting: Option<Job>,
 }
@@ -51,7 +51,7 @@ pub(crate) fn after_save(app: &mut SolveApp, copy: Session, params: Option<&Valu
         return;
     }
     let formats = copy.doc.metadata.also_export();
-    let Some(path) = copy.path.clone().filter(|_| !formats.is_empty() && !cfg!(target_arch = "wasm32")) else { return };
+    let Some(path) = copy.path.clone().filter(|_| !formats.is_empty() && !cfg!(all(target_arch = "wasm32", target_os = "unknown"))) else { return };
     // STEP as File › Export writes it: cadmpeg's writer while that preference is on.
     let writer = app.preferences.cadmpeg_export.then_some("cadmpeg");
     // STL and 3MF with the Flat faces last chosen in Save As Mesh; Shaped is the export's default.
@@ -68,7 +68,7 @@ pub(crate) fn after_save(app: &mut SolveApp, copy: Session, params: Option<&Valu
 }
 
 fn start(path: String, job: Job) -> Running {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let (tx, rx) = std::sync::mpsc::channel();
         let design = path.clone();
@@ -79,7 +79,7 @@ fn start(path: String, job: Job) -> Running {
         });
         Running { path, done: spawned.ok().map(|_| rx), waiting: None }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = job;
         Running { path, waiting: None }
@@ -97,7 +97,7 @@ pub(crate) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
 
 /// [`tick`]'s work; `wait`: until every export, waiting ones included, is written.
 fn take_up(app: &mut SolveApp, wait: bool) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use std::sync::mpsc::TryRecvError;
         let mut i = 0;
@@ -127,7 +127,7 @@ fn take_up(app: &mut SolveApp, wait: bool) {
             }
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = wait;
         app.also_exports.clear();

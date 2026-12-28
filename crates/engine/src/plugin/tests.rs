@@ -9139,7 +9139,7 @@ fn storage_total_counts_metadata_creation_growth_and_shrinkage_before_mutation()
 }
 
 /// The grant store the desktop app, the command line and headless MCP share.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod stored_grants {
     use super::*;
     use crate::plugin::grant_store::{self, Synced};

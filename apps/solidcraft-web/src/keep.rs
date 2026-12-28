@@ -12,7 +12,7 @@
 //! An id is `<page>-<n>`: the page that wrote it (each page load has its own) and the design's
 //! number in that page. A page holds a browser lock named after it while it runs, so another tab
 //! never offers, or removes, the copies of a page that is still open.
-#![cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+#![cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), allow(dead_code))]
 
 use serde_json::{Value, json};
 

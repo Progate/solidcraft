@@ -186,7 +186,7 @@ impl Capturer {
 
     /// A device of its own, without a window (native only): the adapter `policy` picks
     /// ([`crate::select`]).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn headless(policy: crate::select::Policy) -> Result<Self> {
         let (adapter, device, queue) = open_headless(policy)?;
         // Errors are caught per picture (error scopes); anything else is logged, never a panic.
@@ -196,7 +196,7 @@ impl Capturer {
     }
 
     /// As [`Capturer::headless`], drawing with the depth format `depth` ([`Capturer::with_depth`]).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn headless_with_depth(policy: crate::select::Policy, depth: wgpu::TextureFormat) -> Result<Self> {
         let (adapter, device, queue) = open_headless(policy)?;
         device.on_uncaptured_error(Arc::new(|e: wgpu::Error| log::error!("GPU: {e}")));
@@ -206,7 +206,7 @@ impl Capturer {
 
     /// As [`Capturer::headless`], without multisampling: one sample per pixel, as the viewport
     /// draws where 4× isn't available (some browsers and devices, or MSAA turned off).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn headless_single_sample(policy: crate::select::Policy) -> Result<Self> {
         let (adapter, device, queue) = open_headless(policy)?;
         device.on_uncaptured_error(Arc::new(|e: wgpu::Error| log::error!("GPU: {e}")));
@@ -642,13 +642,13 @@ fn closed() -> GpuError {
     GpuError::Render("the GPU device for pictures is closed".into())
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 static SHARED: std::sync::OnceLock<Result<Capturer>> = std::sync::OnceLock::new();
 
 /// The process's headless capturer (native only), opened on first use on the adapter `policy`
 /// picks and kept, whatever later calls pass; the error when no adapter qualifies or the device
 /// fails (not retried). A host passes the same policy every time.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn shared(policy: crate::select::Policy) -> std::result::Result<&'static Capturer, &'static GpuError> {
     SHARED.get_or_init(|| Capturer::headless(policy)).as_ref()
 }
@@ -656,7 +656,7 @@ pub fn shared(policy: crate::select::Policy) -> std::result::Result<&'static Cap
 /// For a process about to exit: close the device of [`shared`], if one was opened
 /// ([`Capturer::close`]), so no driver's exit handler runs while the device's threads still do.
 /// One such handler ended a process with a segmentation fault after its work was done (#19431).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn close_shared_before_exit() {
     if let Some(Ok(capturer)) = SHARED.get() {
         capturer.close();
@@ -665,7 +665,7 @@ pub fn close_shared_before_exit() {
 
 /// What draws this process's headless pictures (native only): the shared headless device, or the
 /// CPU rasterizer where the policy lands there (`cpu`, or `auto` with no qualifying adapter).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub enum Headless {
     Gpu(&'static Capturer),
     Cpu,
@@ -673,7 +673,7 @@ pub enum Headless {
 
 /// [`Headless`] under `policy`; the error when the policy is `hardware` or `software` and no
 /// adapter of that tier opens.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn headless(policy: crate::select::Policy) -> std::result::Result<Headless, &'static GpuError> {
     use crate::select::Policy;
     if policy == Policy::Cpu {
@@ -689,7 +689,7 @@ pub fn headless(policy: crate::select::Policy) -> std::result::Result<Headless, 
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Headless {
     /// `scene` drawn: straight RGBA and the renderer that drew it (`gpu`, `gpu-software` or
     /// `cpu`). The CPU rasterizer draws no surface analysis, highlights or legends.
@@ -716,7 +716,7 @@ impl Headless {
 }
 
 /// `scene` drawn by [`headless`] under `policy` ([`Headless::rgba`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn headless_rgba(
     policy: crate::select::Policy,
     scene: &Scene,
@@ -952,7 +952,7 @@ pub fn scene_geometry(scene: &Scene) -> GpuScene {
 /// A headless capturer's adapter and device ([`crate::open_headless`]). In this crate's own tests
 /// the capturers share a device apart from the other tests' one (`test_env::Sharers`): a capturer
 /// logs its device's uncaptured errors, where the other tests rely on wgpu's handler, which panics.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn open_headless(policy: crate::select::Policy) -> Result<(wgpu::Adapter, wgpu::Device, wgpu::Queue)> {
     #[cfg(test)]
     {
@@ -966,7 +966,7 @@ fn open_headless(policy: crate::select::Policy) -> Result<(wgpu::Adapter, wgpu::
 
 /// A flag `device`'s lost callback sets (a device of this crate's own: a device has one lost
 /// callback, and the app's window device has egui-wgpu's).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn watch_lost(device: &wgpu::Device) -> Arc<AtomicBool> {
     let lost = Arc::new(AtomicBool::new(false));
     let seen = lost.clone();
@@ -983,9 +983,9 @@ fn watch_lost(device: &wgpu::Device) -> Arc<AtomicBool> {
 /// its own thread once it lets go of the device. So a native picture waits for the answer; a
 /// browser answers later, on its own, and a picture can't wait for it there.
 fn read_back(answer: &std::sync::mpsc::Receiver<std::result::Result<(), wgpu::BufferAsyncError>>) -> Result<()> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let answer = answer.recv_timeout(TIMEOUT).map_err(|e| GpuError::Render(format!("reading the picture back: {e}")))?;
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let answer = answer.try_recv().map_err(|_| GpuError::Unsupported("reading a picture back without waiting for the browser".into()))?;
     answer.map_err(|e| GpuError::Render(format!("reading the picture back: {e}")))
 }

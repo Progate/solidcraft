@@ -21,7 +21,7 @@ pub const GB: u64 = 1 << 30;
 /// The highest limit either kind may be raised to.
 pub const CEILING: u64 = 16 * GB;
 /// Whether this build lets the limits rise: not in the browser.
-pub const ADJUSTABLE: bool = cfg!(not(target_arch = "wasm32"));
+pub const ADJUSTABLE: bool = cfg!(not(all(target_arch = "wasm32", target_os = "unknown")));
 
 /// The kinds of file with a size limit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

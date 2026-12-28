@@ -263,7 +263,7 @@ impl CpuBudget {
     /// A file may preserve large intent on every platform; only execution needs
     /// the native 64-bit address space. No implicit downgrade to Compact occurs.
     pub fn validate_execution(self) -> Result<()> {
-        if self != Self::Compact && (cfg!(target_arch = "wasm32") || usize::BITS < 64) {
+        if self != Self::Compact && (cfg!(all(target_arch = "wasm32", target_os = "unknown")) || usize::BITS < 64) {
             return Err(JobError::new(ErrorCode::HostUnavailable, "large CPU profiles require a native 64-bit host"));
         }
         Ok(())

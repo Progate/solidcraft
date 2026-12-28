@@ -387,7 +387,7 @@ fn cpu_native_studios_preserve_full_job_and_exact_hdr_rig_authority_for_all_twen
     }
 }
 
-#[cfg(all(feature = "bundled-render-library", feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "bundled-render-library", feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn cpu_native_studio_cold_capture_matches_typed_source_every_prefix_and_raw_master() {
     use solidcraft_render::job::{CancelToken, CpuHost, ImageRequest, Integrator, JobId, Phase};

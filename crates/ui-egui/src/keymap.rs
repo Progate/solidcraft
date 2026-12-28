@@ -504,7 +504,7 @@ pub(crate) fn user_key_holder_in(keymap: &Keymap, id: &str, key: &str) -> Option
 /// The keys a command has with no keyboard profile: its registered shortcut, and for Redo also
 /// Ctrl+Shift+Z (#12902).
 pub(crate) fn default_keys(id: &str, shortcut: Option<&'static str>) -> Vec<&'static str> {
-    default_keys_in(id, shortcut, cfg!(target_arch = "wasm32"))
+    default_keys_in(id, shortcut, cfg!(all(target_arch = "wasm32", target_os = "unknown")))
 }
 
 /// [`default_keys`] where `in_browser` says the app runs in a browser: a key the browser owns in

@@ -174,31 +174,31 @@ impl BrowserGearPreview {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 #[derive(Default)]
 pub(super) struct State {
     pending: Option<Pending>,
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 struct Pending {
     key: u64,
     cancelled: std::rc::Rc<std::cell::Cell<bool>>,
     done: Receiver<BrowserGearOutcome>,
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 impl Drop for Pending {
     fn drop(&mut self) {
         self.cancelled.set(true);
     }
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 impl State {
     pub(super) fn clear(&mut self) {
         self.pending = None;
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn localized_error(error: String) -> String {
     match error.as_str() {
         TOO_LARGE | UNAVAILABLE => solidcraft_ui_text::tr_by_id(&error).to_owned(),
@@ -206,7 +206,7 @@ fn localized_error(error: String) -> String {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(super) fn update(app: &mut SolveApp, ctx: &egui::Context) -> bool {
     let gear = app.dialog.as_ref().is_some_and(|d| matches!(&d.kind, crate::dialogs::Kind::Gear(g) if g.helix_angle != 0.0) && d.preview_enabled);
     if !gear {

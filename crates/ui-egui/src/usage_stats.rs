@@ -346,7 +346,7 @@ fn unix_seconds() -> i64 {
 
 /// This build's operating system, architecture and platform.
 fn system() -> (&'static str, &'static str, &'static str) {
-    let os = if cfg!(target_arch = "wasm32") {
+    let os = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         "web"
     } else if cfg!(target_os = "windows") {
         "windows"
@@ -363,7 +363,7 @@ fn system() -> (&'static str, &'static str, &'static str) {
         arch @ ("x86_64" | "aarch64" | "x86" | "wasm32") => arch,
         _ => "other",
     };
-    (os, arch, if cfg!(target_arch = "wasm32") { "web" } else { "desktop" })
+    (os, arch, if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { "web" } else { "desktop" })
 }
 
 /// The report of `day` as it would be sent.

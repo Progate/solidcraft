@@ -85,7 +85,7 @@ fn check_cancel(cancel: &CancelToken) -> Result<()> {
 pub struct WorkBudget {
     limit: u64,
     used: u64,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     shared: Option<std::sync::Arc<std::sync::atomic::AtomicU64>>,
 }
 
@@ -97,7 +97,7 @@ impl WorkBudget {
         Ok(Self {
             limit,
             used: 0,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             shared: None,
         })
     }
@@ -107,7 +107,7 @@ impl WorkBudget {
     pub fn remaining(&self) -> u64 {
         self.limit - self.used
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn parallel_reset(&mut self, limit: u64, ledger: &std::sync::Arc<std::sync::atomic::AtomicU64>) {
         self.limit = limit;
         self.used = 0;
@@ -120,7 +120,7 @@ impl WorkBudget {
     fn charge(&mut self, units: u64, cancel: &CancelToken) -> Result<()> {
         check_cancel(cancel)?;
         let used = self.used.checked_add(units).filter(|used| *used <= self.limit).ok_or(TraceError::WorkLimit)?;
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(shared) = &self.shared {
             use std::sync::atomic::Ordering;
             // Reserve from one image-owned ledger without depending on the

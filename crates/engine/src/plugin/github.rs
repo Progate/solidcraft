@@ -29,7 +29,7 @@ impl PartialEq for Client {
         Arc::ptr_eq(&self.get, &other.get) && Arc::ptr_eq(&self.download, &other.download)
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Default for Client {
     fn default() -> Self {
         Self { get: Arc::new(super::github_http::get), download: Arc::new(super::github_http::download) }
@@ -246,7 +246,7 @@ pub fn fetch(download: &HttpDownload, offer: &Offer, path: PathBuf) -> Result<Pa
 }
 
 /// Fetch into a unique temporary directory. Tests supply these same HTTP boundaries without a network.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn package(source: &Source, get: &HttpGet, download: &HttpDownload) -> Result<(Vec<u8>, Offer), String> {
     let offer = package_release(&get(&source.release_url()).map_err(|e| e.to_string())?, &source.repository).map_err(|e| e.to_string())?;
     let stamp = web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map_err(|e| e.to_string())?.as_nanos();

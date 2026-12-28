@@ -83,7 +83,7 @@ fn rejected_raytrace_submission_leaves_existing_raster_reservation_intact() {
     assert_eq!(host.admitted_bytes(), 0, "the last handle releases that header without any frame");
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn native_integrators_share_one_host_and_retained_frame_budget() {
     for frames_first in [false, true] {

@@ -20,7 +20,7 @@ pub use solidcraft_kernel_api::hlr::{
 pub struct Threads;
 
 impl Workers for Threads {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn run(&self, count: usize, work: &(dyn Fn() + Sync)) -> bool {
         std::thread::scope(|scope| {
             let started: Vec<_> =
@@ -34,7 +34,7 @@ impl Workers for Threads {
         })
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn run(&self, _count: usize, _work: &(dyn Fn() + Sync)) -> bool {
         false
     }

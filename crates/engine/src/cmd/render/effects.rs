@@ -190,7 +190,7 @@ mod tests {
 
     /// An executor identifier is not evidence of support for optical aging.
     /// Successful command-path execution lives with the real GPU executor tests.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn saved_targeted_aging_is_refused_by_an_executor_without_aging() {
         use solidcraft_render::job::{self, ImageExecutor, ImageHost};

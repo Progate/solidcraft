@@ -26,7 +26,7 @@ impl Signature {
 
 /// Reads the plugin themes again if the plugins changed since the last call.
 pub(crate) fn sync(app: &mut SolveApp) {
-    let dir = if cfg!(target_arch = "wasm32") { None } else { app.session.plugin_state.plugins_dir() };
+    let dir = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { None } else { app.session.plugin_state.plugins_dir() };
     if app.plugin_themes.signature.as_ref().is_some_and(|signature| signature.matches(&dir, app)) {
         return;
     }

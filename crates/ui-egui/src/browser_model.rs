@@ -296,7 +296,7 @@ impl Model {
         // Nothing placed has no paths to name, and a small design names them well inside a frame.
         // The web has no threads either: there the walk runs on the frame, as the picker's
         // indexes do.
-        if cfg!(target_arch = "wasm32")
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown"))
             || doc.occurrences.is_empty()
             || (doc.occurrences.len() <= BODY_PATHS_AT_ONCE && state.bodies.len() <= BODY_PATHS_AT_ONCE)
         {
@@ -304,7 +304,7 @@ impl Model {
             self.body_paths = Some(Arc::new(solidcraft_engine::occurrences::body_paths(&doc, &state)));
             return;
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let (tx, rx) = std::sync::mpsc::channel();
             let ctx = ctx.cloned();

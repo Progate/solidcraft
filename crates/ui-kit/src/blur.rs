@@ -31,7 +31,7 @@ pub struct Counters {
 }
 
 impl Counters {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn clear_live(&mut self) {
         self.live_bytes = 0;
         self.live_textures = 0;
@@ -41,7 +41,7 @@ impl Counters {
     }
 
     /// Add another window's counters, live ones included.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn add(&mut self, other: &Self) {
         self.textures_created += other.textures_created;
         self.buffers_created += other.buffers_created;
@@ -228,13 +228,13 @@ impl Backdrop {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[path = "blur_native.rs"]
 mod implementation;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use implementation::*;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod implementation {
     use super::*;
     #[derive(Default)]
@@ -290,5 +290,5 @@ mod implementation {
         None
     }
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub use implementation::*;

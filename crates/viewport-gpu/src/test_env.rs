@@ -6,7 +6,7 @@
 //! - `VIEWPORT_TEST_REQUIRE_GPU`: set, a test that finds no adapter fails instead of skipping.
 //!
 //! CI sets both on its GPU jobs, so a runner that loses its software adapter fails loudly.
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 
 use super::select::Policy;
 

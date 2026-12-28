@@ -93,7 +93,7 @@ impl Protocol {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn service_tiers(self, base_url: &str, responses: bool) -> &'static [ServiceTier] {
         match self {
             Protocol::OpenAi if responses && !is_opencode_go(base_url) => &[ServiceTier::Default, ServiceTier::Fast, ServiceTier::Ultrafast],
@@ -278,7 +278,7 @@ impl Entry {
             install: "",
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn service_tiers(&self) -> &'static [ServiceTier] {
         self.kind.protocol().map_or(&[], |protocol| protocol.service_tiers(&self.base_url, self.openai_responses))
     }
@@ -305,7 +305,7 @@ impl Entry {
 /// Every agent the chat can use: the installed ones found, then the ones the user added.
 pub fn entries(app: &crate::SolveApp) -> Vec<Entry> {
     entries_with(
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         app.agent_chat.detection.as_ref(),
         &app.agent_chat.login_results,
         &app.preferences,
@@ -313,12 +313,12 @@ pub fn entries(app: &crate::SolveApp) -> Vec<Entry> {
 }
 
 pub(super) fn entries_with(
-    #[cfg(not(target_arch = "wasm32"))] detection: Option<&super::discover::Detection>,
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))] detection: Option<&super::discover::Detection>,
     login_results: &std::collections::HashMap<String, bool>,
     preferences: &crate::prefs::Prefs,
 ) -> Vec<Entry> {
     let mut out = Vec::new();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(d) = detection {
         out.extend(d.found.iter().filter(|f| !preferences.agent_hidden_discovered.contains(f.id)).map(|f| Entry {
             id: f.id.to_string(),

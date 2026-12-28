@@ -5,19 +5,19 @@ const MAX_SELECTION_ELEMENTS: usize = 262_144;
 const MAX_DISPLAY_TRIANGLES: usize = 2_000_000;
 const MAX_DISPLAY_POINTS: usize = 8_000_000;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct PreviewPermit {
     gate: Arc<std::sync::atomic::AtomicBool>,
     wake: egui::Context,
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl PreviewPermit {
     fn acquire(gate: Arc<std::sync::atomic::AtomicBool>, wake: egui::Context) -> Option<Self> {
         use std::sync::atomic::Ordering;
         gate.compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire).ok().map(|_| Self { gate, wake })
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Drop for PreviewPermit {
     fn drop(&mut self) {
         // Dropping the editor's receiver does not cancel an in-flight fit.
@@ -26,7 +26,7 @@ impl Drop for PreviewPermit {
         self.wake.request_repaint();
     }
 }
-#[cfg(all(not(test), not(target_arch = "wasm32")))]
+#[cfg(all(not(test), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn preview_worker_gate() -> Arc<std::sync::atomic::AtomicBool> {
     static ACTIVE: std::sync::OnceLock<Arc<std::sync::atomic::AtomicBool>> = std::sync::OnceLock::new();
     ACTIVE.get_or_init(|| Arc::new(std::sync::atomic::AtomicBool::new(false))).clone()
@@ -383,9 +383,9 @@ struct Pending {
 }
 #[derive(Default)]
 pub(super) struct State {
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     worker_gate: Arc<std::sync::atomic::AtomicBool>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     queued: bool,
     profile_context: Option<u64>,
     fixed_vertices: Vec<Vec3>,
@@ -400,7 +400,7 @@ pub(super) struct State {
     exact: Option<((u64, u64), Arc<ExactSelection>)>,
     pub(super) error: Option<String>,
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn compute_context_body(
     definition: solidcraft_engine::doc::forms::Definition,
     tolerance: f64,
@@ -507,11 +507,11 @@ pub(super) fn busy(app: &SolveApp) -> bool {
     app.forms_prototype.live.pending.is_some() || queued(&app.forms_prototype.live)
 }
 fn queued(live: &State) -> bool {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         live.queued
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = live;
         false
@@ -609,7 +609,7 @@ pub(super) fn restore_fixed_profile_handles(app: &mut SolveApp) {
 pub(super) fn occlusion(app: &SolveApp) -> Option<(&Mesh, &solidcraft_engine::geom::MeshIndex)> {
     Some((mesh(app)?, app.forms_prototype.live.index.as_deref()?))
 }
-#[cfg(any(test, not(target_arch = "wasm32")))]
+#[cfg(any(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(super) fn occlusion_snapshot(app: &SolveApp) -> Option<(Arc<Mesh>, Arc<solidcraft_engine::geom::MeshIndex>)> {
     mesh(app)?;
     let live = &app.forms_prototype.live;
@@ -703,7 +703,7 @@ fn accept(app: &mut SolveApp, tolerance: f64, mut source: solidcraft_engine::doc
     app.forms_prototype.scene_serial = app.forms_prototype.scene_serial.wrapping_add(1);
 }
 pub(super) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         app.forms_prototype.live.queued = false;
     }
@@ -801,17 +801,17 @@ pub(super) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
     let live = &mut app.forms_prototype.live;
     // Native fits run on a worker. Browser fits still run synchronously, so never start
     // one from a pointer gesture there until a browser worker is available.
-    let wait_for_release = interacting && (form.matching.is_some() || app.preferences.forms_mesh_while_dragging || cfg!(target_arch = "wasm32"));
+    let wait_for_release = interacting && (form.matching.is_some() || app.preferences.forms_mesh_while_dragging || cfg!(all(target_arch = "wasm32", target_os = "unknown")));
     if live.pending.is_some() || live.requested == Some(key) || wait_for_release || app.forms_prototype.pending.is_some() {
         return;
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     if identity.is_none() {
         return;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let Some(identity) = identity else { return };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let permit = {
         #[cfg(test)]
         let gate = live.worker_gate.clone();
@@ -838,7 +838,7 @@ pub(super) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
     });
     live.requested = Some(key);
     live.error = None;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let (tx, rx) = std::sync::mpsc::channel();
         match std::thread::Builder::new().name("form-cad-preview".into()).spawn(move || {
@@ -850,7 +850,7 @@ pub(super) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
             Err(e) => live.error = Some(e.to_string()),
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     accept(app, tolerance, source, compute_context(definition, tolerance, context));
 }
 #[cfg(test)]
@@ -885,7 +885,7 @@ pub(super) fn try_install_for_test(app: &mut SolveApp) -> Result<(), String> {
     Ok(())
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 /// Tests: wait for the CAD preview's worker (see [`super::wait_for_workers`]).
 pub(super) fn wait_for_worker(app: &mut SolveApp) {
     if let Some(pending) = app.forms_prototype.live.pending.as_mut() {
@@ -897,7 +897,7 @@ mod tests {
     use super::*;
     use cad_geom::det::DetMath;
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn native_face_cache_reuses_the_accepted_scene_and_isolates_late_preparation() {
         use super::super::face_pick::Answer;
@@ -1010,7 +1010,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn live_preview_capacity_survives_receiver_drop_and_coalesces_the_replacement_editors_latest_source() {
         use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -1103,7 +1103,7 @@ mod tests {
         assert!(Arc::ptr_eq(&app.session.doc, &document));
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn live_preview_permit_releases_and_wakes_when_a_worker_unwinds_or_its_spawn_closure_is_dropped() {
         use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -1148,7 +1148,7 @@ mod tests {
         assert!(PreviewPermit::acquire(gate, ctx).is_some());
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn check_cad_worker_keeps_its_permit_across_editor_cancellation_and_replacement() {
         use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -1212,7 +1212,7 @@ mod tests {
         assert_eq!(starts.load(Ordering::Relaxed), 2);
         assert_eq!(checks.load(Ordering::Relaxed), 2);
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn check_cad_worker_unwinding_releases_the_permit_and_reports_disconnection() {
         use std::sync::atomic::{AtomicBool, Ordering};
@@ -1233,7 +1233,7 @@ mod tests {
         diagnostics::tick_for_test(&mut app);
         assert!(diagnostics::current_for_test(&app).unwrap().is_ok());
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn check_cad_button_honours_the_live_scoped_host_check_once_for_refusal_panic_and_allow() {
         use solidcraft_engine::schema::ParamCheck;
@@ -1303,7 +1303,7 @@ mod tests {
         // When the existing external param-audit recorder is enabled, paired
         // command/query calls must aggregate as the same audit signatures. Do
         // not mutate the process-wide audit environment from a parallel test.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(dir) = std::env::var_os("SOLIDCRAFT_PARAM_AUDIT") {
             let path = std::path::PathBuf::from(dir).join(format!("audit-{}.jsonl", std::process::id()));
             if let Ok(text) = std::fs::read_to_string(path) {
@@ -1331,7 +1331,7 @@ mod tests {
             }
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn diagnostic_source_producer_waits_for_pointer_release_instead_of_copying_each_sculpt_frame() {
         let mut app = SolveApp::new(Default::default(), Default::default());
@@ -1352,7 +1352,7 @@ mod tests {
         diagnostics::flush_source_for_test(&mut app, &ctx).unwrap();
         assert!(diagnostics::source_for_test(&app).is_some());
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn read_query_preparation_is_independent_of_invalid_gui_tolerance_and_tool_apply_flags() {
         let mut app = SolveApp::new(Default::default(), Default::default());
@@ -1395,7 +1395,7 @@ mod tests {
                 .is_ok()
         );
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn source_preparation_rejects_a_late_replaced_editor_before_installing_its_input() {
         let mut app = SolveApp::new(Default::default(), Default::default());

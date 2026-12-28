@@ -313,7 +313,7 @@ fn collision_rows(
 fn start_check(app: &SolveApp, st: &Value, p: Value, key: u64) -> Check {
     let check = Check { reply: Default::default(), key, design: Arc::downgrade(&app.session.doc), started: crate::now_ms() };
     let out = check.reply.clone();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if app.apply_off_thread.is_some() {
         let (st, p, out) = (st.clone(), p.clone(), out.clone());
         let sc = app.session.scratch();

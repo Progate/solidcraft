@@ -76,7 +76,7 @@ pub(crate) fn product_pair(a: f64, b: f64) -> Option<(f64, f64)> {
 /// [scx-two-prod]: https://github.com/tangency-labs/scx/blob/8fe861b6317db167223b090053735926599506b3/crates/scx-num/src/eft.rs#L37-L143
 #[inline]
 fn product_residual(a: f64, b: f64, p: f64) -> f64 {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     if split_product_is_safe(a, b) {
         let (a_hi, a_lo) = split_factor(a);
         let (b_hi, b_lo) = split_factor(b);
@@ -92,7 +92,7 @@ fn product_residual(a: f64, b: f64, p: f64) -> f64 {
 /// at least 2^-1072 (52 fraction bits per factor), so nonzero split
 /// terms and residuals cannot round to zero. With the upper limit the
 /// split factors and their products leave exponent headroom.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 #[inline]
 fn split_product_is_safe(a: f64, b: f64) -> bool {
     let exp = |x: f64| (x.to_bits() >> 52) & 0x7ff;
@@ -101,7 +101,7 @@ fn split_product_is_safe(a: f64, b: f64) -> bool {
     (1..=2018).contains(&ea) && (1..=2018).contains(&eb) && (1078..=3065).contains(&(ea + eb))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 #[inline]
 fn split_factor(x: f64) -> (f64, f64) {
     let wide = 134_217_729.0 * x; // 2^27 + 1
@@ -550,7 +550,7 @@ mod tests {
         assert_eq!(product_bounds(tiny, tiny), (0.0, min_subnormal));
         assert_eq!(product_bounds(-tiny, tiny), (-min_subnormal, 0.0));
 
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             assert!(!split_product_is_safe(pow2(-485), pow2(-484)));
             assert!(split_product_is_safe(pow2(-484), pow2(-484)));

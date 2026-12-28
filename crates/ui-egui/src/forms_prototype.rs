@@ -12,7 +12,7 @@ use solidcraft_viewport::Camera;
 use std::collections::BTreeSet;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 mod browser_transform;
 mod cage;
 mod cage_check;
@@ -29,7 +29,7 @@ mod interchange;
 mod live_cad;
 mod panel;
 mod point_snap;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod region_geometry;
 mod selection;
 mod soft_selection;
@@ -40,11 +40,11 @@ pub(crate) use tools::{can_undo_insert_point, undo_insert_point};
 mod transform_feedback;
 mod transform_job;
 mod translation_snap;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub use browser_transform::{BrowserTransformHost, BrowserTransformOutcome};
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub use combine_preview::{BrowserPreview, BrowserPreviewHost, BrowserPreviewOutcome};
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub use diagnostics::{BrowserCheckHost, BrowserCheckOutcome};
 pub(crate) use interchange::pick as pick_blend;
 use surface::Element;
@@ -143,7 +143,7 @@ pub struct State {
     curves: curves::State,
     diagnostics: diagnostics::State,
     extrusion: extrusion::State,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     face_press: face_press::State,
     transform_job: transform_job::State,
     feedback: Option<transform_feedback::Feedback>,
@@ -186,7 +186,7 @@ pub struct State {
     /// The options card as last laid out (before this frame's shell is drawn): the view ends at
     /// its left edge, so cage points, tools and the gizmo never paint over it.
     card: Option<egui::Rect>,
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     finish_worker_gate: std::sync::Arc<std::sync::atomic::AtomicBool>,
     interchange: Option<interchange::Pending>,
     blend_surface: Option<bool>,
@@ -211,7 +211,7 @@ impl Default for State {
             curves: Default::default(),
             diagnostics: Default::default(),
             extrusion: Default::default(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             face_press: Default::default(),
             transform_job: Default::default(),
             feedback: None,
@@ -246,7 +246,7 @@ impl Default for State {
             check_requested: false,
             more_open_by_default: false,
             card: None,
-            #[cfg(all(test, not(target_arch = "wasm32")))]
+            #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
             finish_worker_gate: Default::default(),
             interchange: None,
             blend_surface: None,
@@ -544,16 +544,16 @@ pub(crate) fn resume_document(app: &mut SolveApp) {
 /// previews, combined preview, a command or a repair). Its answer moves the card's rows and the
 /// view, so the scenario harness waits for it before the next input, as for a file loading.
 pub(crate) fn workers_busy(app: &SolveApp) -> bool {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         workers_in_flight(app)
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         curves::busy(app)
     }
 }
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 /// Tests: block until the Form worker behind `done` has answered (two minutes at most) and keep the
 /// answer for the next poll.
 fn wait_for_answer<T>(done: &mut std::sync::mpsc::Receiver<T>) {
@@ -569,7 +569,7 @@ fn wait_for_answer<T>(done: &mut std::sync::mpsc::Receiver<T>) {
 /// Tests: wait for every Form worker now running (the context, CAD preview, source curves, tool and
 /// loop previews, combined preview, a command or a repair), as [`crate::scenario::Harness::frames_after_preview`]
 /// does for a dialog: the frame drawn next shows their answers however fast they ran.
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) fn wait_for_workers(app: &mut SolveApp) {
     context::wait_for_worker(app);
     live_cad::wait_for_worker(app);
@@ -582,7 +582,7 @@ pub(crate) fn wait_for_workers(app: &mut SolveApp) {
         wait_for_answer(&mut entry.done);
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn workers_in_flight(app: &SolveApp) -> bool {
     context::in_flight(app)
         || live_cad::busy(app)
@@ -596,7 +596,7 @@ fn workers_in_flight(app: &SolveApp) -> bool {
 /// Tests: frames, each drawn once the Form workers have answered, until three in a row start none.
 /// Then the panel's rows and the view hold still, and a click lands where the last frame drew its
 /// target, however loaded the machine is.
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) fn settle(h: &mut crate::scenario::Harness) {
     let mut quiet = 0;
     for _ in 0..600 {
@@ -619,14 +619,14 @@ pub(crate) fn background_tick(app: &mut SolveApp, ctx: &egui::Context) {
     extrusion::tick(app, ctx);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn validation_prepared(
     app: &SolveApp,
 ) -> (Option<solidcraft_engine::forms_prototype::validation::Stamp>, Option<Arc<solidcraft_engine::forms_prototype::validation::Input>>) {
     diagnostics::prepared(app)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn validation_preparation_error<'a>(
     app: &'a SolveApp,
     current: &solidcraft_engine::forms_prototype::validation::Stamp,
@@ -634,7 +634,7 @@ pub(crate) fn validation_preparation_error<'a>(
     diagnostics::preparation_error_for(app, current)
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) fn install_validation_input_for_test(app: &mut SolveApp, input: Arc<solidcraft_engine::forms_prototype::validation::Input>) {
     diagnostics::install_source(app, input);
 }
@@ -664,7 +664,7 @@ fn start_repair_entry(app: &mut SolveApp, ctx: &egui::Context, feature: u64) {
     if app.forms_prototype.repair_entry.is_some() {
         return;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let copy = app.session.scratch();
         let wake = ctx.clone();
@@ -678,7 +678,7 @@ fn start_repair_entry(app: &mut SolveApp, ctx: &egui::Context, feature: u64) {
             Err(error) => repair_entry_error(app, feature, error.to_string()),
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = ctx;
         if run(app, "form.repair", json!({"feature":feature})) {
@@ -1151,7 +1151,7 @@ fn begin_drag_hit(app: &mut SolveApp, proj: &Proj, pos: Pos2, mods: egui::Modifi
     let anchor = skin.iter().copied().fold(Vec3::ZERO, |a, p| a + p) / skin.len().max(1) as f64;
     let extrude = extrudes && mods.shift && matches!(hit, Element::Face(_) | Element::Edge(_));
     selection::activate(app, hit);
-    if surface::cap_selected(app) && (cfg!(target_arch = "wasm32") || extrude) {
+    if surface::cap_selected(app) && (cfg!(all(target_arch = "wasm32", target_os = "unknown")) || extrude) {
         app.forms_prototype.drag = None;
         selection::pressed(app, hit, mods.shift);
         selection::blocked_drag(app, toggle);
@@ -1238,7 +1238,7 @@ fn triad(app: &SolveApp) -> Option<crate::gizmo::Triad> {
 }
 /// The triad on the selected points, whose middle is `middle`, or on the pivot picked for them.
 fn triad_at(app: &SolveApp, middle: Vec3) -> Option<crate::gizmo::Triad> {
-    if cfg!(target_arch = "wasm32") && surface::cap_selected(app)
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) && surface::cap_selected(app)
         || app.forms_prototype.selected.iter().any(|&id| !live_cad::handle_available(app, id))
     {
         return None;
@@ -1940,7 +1940,7 @@ mod tests {
         assert!(h.app.cam.back().dist(Vec3::Z) < 1e-6);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn create_capped_form(app: &mut SolveApp) -> usize {
         app.run("form.prototype.create", json!({"primitive":"face","dimensions":[8,8,1],"segments":[4,4,1],"levels":0})).unwrap();
         let edge: [usize; 2] = app.session.forms_prototype.as_ref().unwrap().logical.faces[10][..2].try_into().unwrap();
@@ -1956,7 +1956,7 @@ mod tests {
         cap
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn desktop_cap_face_can_be_clicked_with_native_ownership_and_selection_axes() {
         use solidcraft_kernel::api::eval::SurfaceEval as _;
@@ -1995,7 +1995,7 @@ mod tests {
         assert!(tool_panel::topology_unavailable(&h.app, "extrude_faces").is_some());
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn desktop_cap_gizmo_move_rotate_and_scale_use_one_qualified_worker_checkpoint() {
         for (handle, scale) in [("z", false), ("rz", false), ("x", true), ("xy", true), ("ball", true)] {
@@ -2049,7 +2049,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn desktop_cap_direct_drag_cancels_accepted_and_pending_samples_together() {
         let mut app = SolveApp::new(Default::default(), Default::default());
@@ -2210,7 +2210,7 @@ mod tests {
         assert_eq!(app.session.forms_prototype.as_ref().unwrap().definition(), before);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn live_extrusion_feedback_separates_queued_accepted_and_fitted_requests_and_cancels() {
         let (mut app, proj, _, _) = snap_plane();
@@ -2273,7 +2273,7 @@ mod tests {
         assert_eq!(app.session.forms_prototype.as_ref().unwrap().definition(), source);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn live_feedback_keeps_joined_mirror_request_distinct_from_projected_cap_motion() {
         let mut app = SolveApp::new(Default::default(), Default::default());
@@ -2386,7 +2386,7 @@ mod tests {
             h.frame_with(vec![egui::Event::PointerMoved(from)]);
             h.frame_with(crate::test_support::pointer(from, true));
             h.frame_with(vec![egui::Event::PointerMoved(to)]);
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             if hierarchical {
                 assert_eq!(transform_feedback::current(&h.app).unwrap().phase, transform_feedback::Phase::Requested);
                 assert_eq!(h.app.session.forms_prototype.as_ref().unwrap().inspect()["undo"], undo);
@@ -2897,7 +2897,7 @@ mod tests {
         pull(&mut app, proj.to_screen(before[next] + Vec3::Z * 6.0).unwrap());
         assert_eq!(app.session.forms_prototype.as_ref().unwrap().definition(), held, "a frozen control point stays");
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_refined_forms_cage_point_goes_where_it_is_dragged() {
         let (mut app, proj) = caged_box();
@@ -2924,7 +2924,7 @@ mod tests {
             assert_eq!(app.session.forms_prototype.as_ref().unwrap().definition(), source);
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn shift_drag_of_a_cage_face_moves_the_new_cage_points_by_the_drag_and_escape_takes_it_back() {
         let (mut app, _, _, _) = snap_plane();
@@ -3152,7 +3152,7 @@ mod tests {
 
     /// Form jobs run whichever views draw the cage: Finish on the card of a tiled window starts its
     /// worker there, and its result lands without the window going back to one view.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn finish_on_the_card_of_a_tiled_window_lands() {
         let mut h = crate::scenario::Harness::new();
@@ -3175,7 +3175,7 @@ mod tests {
         assert!(crate::view_tiles::shown(&h.app), "still tiled");
         assert_eq!(h.app.session.doc.features.len(), features + 1, "the Form feature was added");
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn app_finishing(app: &SolveApp) -> bool {
         (app.forms_prototype.pending.is_some() && finish::pending_label(app) == "forms.prototype.fitting") || app.session.forms_prototype.is_none()
     }
@@ -3300,7 +3300,7 @@ mod tests {
         app.forms_prototype.axis = Axis::Z;
         begin_drag(&mut app, &proj, start, egui::Modifiers::NONE);
         pull_with_modifiers(&mut app, proj.to_screen(point + Vec3::Z * 1.3).unwrap(), egui::Modifiers::NONE);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         transform_job::flush_for_test(&mut app, &egui::Context::default()).unwrap();
         let form = app.session.forms_prototype.as_ref().unwrap();
         assert!(form.surface.vertices[id].dist(point + Vec3::Z * 2.0) < 1e-6);
@@ -3311,7 +3311,7 @@ mod tests {
         app.session.execute("form.prototype.undo", &json!({})).unwrap();
         assert_eq!(app.session.forms_prototype.as_ref().unwrap().definition(), source);
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn hierarchical_pointer() -> (SolveApp, Proj, Vec3, usize) {
         let (mut app, _, _, _) = snap_plane();
         app.session.execute("form.prototype.refine", &json!({"faces":[0],"counts":[2,2]})).unwrap();
@@ -3336,7 +3336,7 @@ mod tests {
         (app, proj, point, id)
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn hierarchical_pointer_discards_a_superseded_worker_and_keeps_one_authored_checkpoint() {
         let (mut app, proj, point, vertex) = hierarchical_pointer();
@@ -3368,7 +3368,7 @@ mod tests {
         assert_eq!(app.session.forms_prototype.as_ref().unwrap().inspect()["undo"], undo);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn released_hierarchical_transform_waits_for_a_permit_retained_by_an_abandoned_editor() {
         let (mut abandoned, proj, point, _) = hierarchical_pointer();
@@ -4706,12 +4706,12 @@ mod tests {
         assert_eq!(h.app.session.forms_prototype.as_ref().unwrap().definition(), original);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn exact_face_press_fixture() -> (crate::scenario::Harness, Vec3, Proj) {
         exact_face_press_fixture_with_segments([1, 1, 1])
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn exact_face_press_fixture_with_segments(segments: [usize; 3]) -> (crate::scenario::Harness, Vec3, Proj) {
         use solidcraft_kernel::api::eval::SurfaceEval as _;
         let mut h = crate::scenario::Harness::new();
@@ -4736,7 +4736,7 @@ mod tests {
         (h, point, projection)
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn exact_face_click_uses_one_released_press_and_preserves_the_source() {
         let (mut h, point, projection) = exact_face_press_fixture();
@@ -4763,7 +4763,7 @@ mod tests {
         assert_eq!(h.app.session.forms_prototype.as_ref().unwrap().inspect(), before);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_new_press_and_escape_discard_delayed_native_face_drags() {
         let (mut h, point, projection) = exact_face_press_fixture();
@@ -4790,7 +4790,7 @@ mod tests {
         assert_eq!(h.app.session.forms_prototype.as_ref().unwrap().inspect(), before);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn delayed_native_face_clicks_apply_additive_selection_and_toggles_in_order() {
         use solidcraft_kernel::api::eval::SurfaceEval as _;
@@ -4842,7 +4842,7 @@ mod tests {
         assert_eq!(h.app.session.forms_prototype.as_ref().unwrap().inspect(), before);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn native_face_drag_replays_the_release_position_from_the_original_press() {
         let (mut h, point, projection) = exact_face_press_fixture();

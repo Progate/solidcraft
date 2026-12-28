@@ -661,7 +661,7 @@ fn a_scaled_box_mirrored_meshes_as_its_mirror_image() {
 /// by SMLib's mirror, with a rotation for scale. Run by hand, without other builds running
 /// (`MIRROR_BENCH_N` lists the sizes):
 /// `cargo test -p solidcraft-kernel --profile profiling --lib benchmark_mirror_large_sheet -- --ignored --nocapture`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 #[ignore = "benchmark: run by hand"]
 fn benchmark_mirror_large_sheet() {

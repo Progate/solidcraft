@@ -151,7 +151,7 @@ pub struct ConnectView {
 }
 
 /// The `solidcraft-cli` beside this program, as the path to write into an assistant's settings.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn lasting_cli() -> Result<String, String> {
     use solidcraft_engine::agent_setup as setup;
     let cli = crate::agent_chat::find_cli()
@@ -160,7 +160,7 @@ fn lasting_cli() -> Result<String, String> {
     setup::lasting_cli(&cli).ok_or_else(|| setup::NO_LASTING_CLI.to_owned())
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn lasting_cli() -> Result<String, String> {
     Err("Connecting AI assistants needs the desktop app.".into())
 }

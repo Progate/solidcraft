@@ -30,7 +30,7 @@ const ATLAS_MAX_SIDE: usize = 2048;
 const CELL_GUTTER: usize = 1;
 /// Maximum file size read on the preview worker thread (16 MiB covers >96% of installed fonts while
 /// skipping 18–183 MiB CJK/emoji collections).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_PREVIEW_FONT_BYTES: u64 = 16 << 20;
 /// Cap GPU sub-texture uploads per frame so bursts of completed worker jobs never hitch the UI.
 const MAX_UPLOADS_PER_FRAME: usize = 8;
@@ -39,7 +39,7 @@ const MAX_FALLBACK_ENTRIES: usize = 2048;
 /// Cap shaped glyphs per preview label against hostile or degenerate inputs.
 const MAX_PREVIEW_GLYPHS: usize = 256;
 /// Cap pending worker queue size.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_PENDING_JOBS: usize = 64;
 
 /// Which built-in or special entries a font dropdown contains.
@@ -69,7 +69,7 @@ enum PreviewSource {
         bytes: &'static [u8],
         index: u32,
     },
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     File {
         path: PathBuf,
         index: u32,
@@ -158,7 +158,7 @@ struct AtlasSlot {
     last_used: u64,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct WorkerJob {
     generation: u64,
     key: PreviewKey,
@@ -168,14 +168,14 @@ struct WorkerJob {
     config: AtlasConfig,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct WorkerResult {
     generation: u64,
     key: PreviewKey,
     preview: Option<RasterizedPreview>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct WorkerShared {
     pending: Vec<WorkerJob>,
     active: Option<(u64, PreviewKey)>,
@@ -186,12 +186,12 @@ struct WorkerShared {
     closed: bool,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct WorkerHandle {
     shared: Arc<(Mutex<WorkerShared>, std::sync::Condvar)>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl WorkerHandle {
     fn spawn() -> Option<Self> {
         Self::spawn_drawing(draw_job)
@@ -251,7 +251,7 @@ impl WorkerHandle {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Drop for WorkerHandle {
     fn drop(&mut self) {
         if let Ok(mut state) = self.shared.0.lock() {
@@ -264,7 +264,7 @@ impl Drop for WorkerHandle {
 }
 
 /// Reads a job's font file and draws its name.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn draw_job(job: &WorkerJob) -> Option<RasterizedPreview> {
     let bytes = solidcraft_engine::sketch::preview_font_bytes(&job.path, job.index, &job.text, MAX_PREVIEW_FONT_BYTES)?;
     rasterize_preview(
@@ -279,7 +279,7 @@ fn draw_job(job: &WorkerJob) -> Option<RasterizedPreview> {
     )
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn worker_loop(shared: &(Mutex<WorkerShared>, std::sync::Condvar), draw: fn(&WorkerJob) -> Option<RasterizedPreview>) {
     loop {
         let job = {
@@ -325,9 +325,9 @@ struct FontPreviewState {
     slots: Vec<AtlasSlot>,
     by_key: HashMap<PreviewKey, usize>,
     fallbacks: HashSet<PreviewKey>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     worker: Option<WorkerHandle>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     worker_failed: bool,
 }
 
@@ -341,9 +341,9 @@ impl Default for FontPreviewState {
             slots: (0..ATLAS_SLOTS).map(|_| AtlasSlot { key: None, width_px: 0, height_px: 0, truncated: false, last_used: 0 }).collect(),
             by_key: HashMap::new(),
             fallbacks: HashSet::new(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             worker: None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             worker_failed: false,
         }
     }
@@ -359,7 +359,7 @@ impl FontPreviewState {
         self.texture = None;
         self.by_key.clear();
         self.fallbacks.clear();
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(worker) = &self.worker {
             worker.replace_pending(Vec::new(), None);
         }
@@ -429,7 +429,7 @@ impl FontPreviewState {
         self.fallbacks.insert(key);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn drain_worker(&mut self, ctx: &Context, config: AtlasConfig) {
         let Some(worker) = &self.worker else { return };
         let (results, more) = worker.drain_completed(MAX_UPLOADS_PER_FRAME);
@@ -486,9 +486,9 @@ pub(crate) struct FontDropdownPreview {
     builtin: BuiltinFont,
     state: Arc<Mutex<FontPreviewState>>,
     config: Option<AtlasConfig>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     wanted_visible: Vec<(PreviewKey, String, PathBuf, u32)>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     wanted_prefetch: Vec<(PreviewKey, String, PathBuf, u32)>,
 }
 
@@ -498,9 +498,9 @@ impl FontDropdownPreview {
             builtin,
             state: shared_state(ctx),
             config: None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             wanted_visible: Vec::new(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             wanted_prefetch: Vec::new(),
         }
     }
@@ -535,12 +535,12 @@ impl FontDropdownPreview {
             let bytes = solidcraft_engine::sketch::default_font_bytes();
             return Some((PreviewKey::BuiltinLiberation, builtin_sketch, PreviewSource::Static { bytes, index: 0 }));
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let (path, index) = crate::sketch_text::family_face(option.value)?;
             Some((PreviewKey::Installed(option.value.to_owned()), "", PreviewSource::File { path, index }))
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         None
     }
 
@@ -584,7 +584,7 @@ impl FontDropdownPreview {
                     }
                 }
             }
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             PreviewSource::File { path, index } => {
                 let target = if visible { &mut self.wanted_visible } else { &mut self.wanted_prefetch };
                 if !target.iter().any(|(k, _, _, _)| k == &key) {
@@ -600,14 +600,14 @@ impl crate::ui_kit::SearchRowPainter for FontDropdownPreview {
     fn begin(&mut self, ui: &Ui, row_size: Vec2) {
         let config = AtlasConfig::from_ui(ui, row_size);
         self.config = Some(config);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.wanted_visible.clear();
             self.wanted_prefetch.clear();
         }
         if let Ok(mut state) = self.state.lock() {
             state.ensure_config(config);
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             state.drain_worker(ui.ctx(), config);
         }
     }
@@ -670,7 +670,7 @@ impl crate::ui_kit::SearchRowPainter for FontDropdownPreview {
     }
 
     fn prefetch(&mut self, option: &crate::ui_kit::SearchOption<'_>) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some((key, static_sample, PreviewSource::File { path, index })) = self.resolve_option(option) {
             let sample = if static_sample.is_empty() { option.label } else { static_sample };
             let Ok(state) = self.state.lock() else { return };
@@ -682,12 +682,12 @@ impl crate::ui_kit::SearchRowPainter for FontDropdownPreview {
                 self.wanted_prefetch.push((key, sample.to_owned(), path, index));
             }
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let _ = option;
     }
 
     fn end(&mut self, ctx: &Context) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let Some(config) = self.config else { return };
             if self.wanted_visible.is_empty() && self.wanted_prefetch.is_empty() {
@@ -720,7 +720,7 @@ impl crate::ui_kit::SearchRowPainter for FontDropdownPreview {
                 worker.replace_pending(jobs, notify_ctx);
             }
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let _ = ctx;
     }
 }
@@ -991,7 +991,7 @@ mod tests {
 
     /// #39881: a font whose drawing panics stays in the interface font, and the worker still draws
     /// the next one in its own typeface.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_font_that_panics_leaves_the_next_ones_their_previews() {
         let path = std::env::temp_dir().join(format!("solidcraft-font-preview-{}.ttf", std::process::id()));

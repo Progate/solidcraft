@@ -17,7 +17,7 @@ fn app(cc: &eframe::CreationContext<'_>) -> App {
     App(ui_kit_gallery::Gallery::new(&cc.egui_ctx))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn main() -> eframe::Result {
     ui_kit_gallery::install_tables();
     let options = eframe::NativeOptions {
@@ -30,7 +30,7 @@ fn main() -> eframe::Result {
     eframe::run_native("SolidCraft UI kit", options, Box::new(|cc| Ok(Box::new(app(cc)))))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn main() {
     use wasm_bindgen::JsCast as _;
     eframe::WebLogger::init(log::LevelFilter::Info).ok();

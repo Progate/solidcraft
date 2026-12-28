@@ -3868,7 +3868,7 @@ pub(crate) fn disconnect_background_chats(app: &mut SolveApp, wait: bool) {
 
 /// Begin shutting down every hidden conversation concurrently and return join handles to wait on
 /// during app exit (#25422).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn disconnect_background_chats_async(app: &mut SolveApp) -> Vec<std::thread::JoinHandle<()>> {
     let mut handles = Vec::new();
     if let Some(chat) = app.docs.parked_agent_chat.as_mut()
@@ -5092,7 +5092,7 @@ pub fn duplicate(app: &mut SolveApp, i: usize) {
 /// (a CAD, mesh, drawing or point cloud file as a new design holding it, never inserted into the
 /// design shown). Called before the app's own drop handling, so those taken are not opened twice.
 /// The pointer is where it was last seen, as for the agent chat's drops.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn take_file_drops(app: &mut SolveApp, ctx: &egui::Context) {
     if ctx.input(|i| i.raw.dropped_files.is_empty()) {
         return;
@@ -5105,7 +5105,7 @@ pub fn take_file_drops(app: &mut SolveApp, ctx: &egui::Context) {
 
 /// Open each of `paths` as a design in a new tab, the first at place `at`, the others after it in
 /// their order. A file already open shows its tab instead; one that can't be read says why.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn open_files_at(app: &mut SolveApp, paths: impl Iterator<Item = String>, at: usize) {
     let mut at = at;
     for path in paths.filter(|p| !p.is_empty()) {
@@ -5622,7 +5622,7 @@ mod tests {
         assert_eq!(app.docs.views.active().id, model);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn named_layout_reuses_live_views_and_keeps_extra_views_in_main() {
         let mut app = SolveApp::new(Session::default(), Default::default());
@@ -5704,7 +5704,7 @@ mod tests {
         assert_eq!(app.docs.views, before);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn pop_out_commands_share_the_design_and_work_in_a_virtual_window() {
         let mut app = SolveApp::new(Session::default(), Default::default());
@@ -5730,7 +5730,7 @@ mod tests {
         assert!(app.docs.views.check());
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn detached_view_keeps_its_tab_position_until_an_explicit_reorder() {
         let mut app = SolveApp::new(Session::default(), Default::default());
@@ -5752,7 +5752,7 @@ mod tests {
 
     /// A refusal names what is wrong: the main window cannot be renamed and has no options of its own, no
     /// pop-out is open to take options, and a view that does not exist cannot be shown beside.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn window_and_beside_refusals_say_what_is_missing() {
         let mut app = SolveApp::new(Session::default(), Default::default());
@@ -5791,7 +5791,7 @@ mod tests {
         assert!(beside.as_ref().err().is_none_or(|e| e != "no_such_view"), "{beside:?}");
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn layouts_and_commands_target_the_requested_design_window() {
         let mut app = SolveApp::new(Session::default(), Default::default());
@@ -5883,7 +5883,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn clean_window_only_changes_the_requested_window() {
         let mut app = SolveApp::new(Session::default(), Default::default());
@@ -5898,7 +5898,7 @@ mod tests {
         assert_eq!(app.run("tab.window.list", json!({})).unwrap()["windows"][1]["level"], "views_only");
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn drag_placement_uses_the_release_display_and_menu_placement_cascades() {
         let mut app = SolveApp::new(Session::default(), Default::default());
@@ -6578,7 +6578,7 @@ mod tests {
         assert!(app.viewport.gpu_preparing, "the view says it is being prepared until the new pipelines are in");
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn native_window_ownership_retains_live_uploads_in_background_designs() {
         use std::sync::Arc;
@@ -8019,7 +8019,7 @@ mod tests {
         assert_eq!((one.docs.active, one.docs.count()), (0, 1), "a single design: nothing to go to");
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn close_view_groups_stay_in_the_requested_window_and_keep_the_anchor() {
         let mut app = app();

@@ -94,7 +94,7 @@ impl Solve {
                 *slot = Some(pose);
             }
         };
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             if let Err(e) = std::thread::Builder::new().name("motion study".into()).spawn(work) {
                 // The closure, and the answer's guard in it, went with the error: say why.
@@ -103,7 +103,7 @@ impl Solve {
                 }
             }
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         work();
         job
     }

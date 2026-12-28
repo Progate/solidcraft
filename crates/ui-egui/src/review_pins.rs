@@ -348,13 +348,13 @@ fn set_of(app: &SolveApp) -> Option<String> {
 
 /// The file's length and change time, where there is a file system to ask.
 fn stamp(set: &str) -> Option<(u64, u128)> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let m = std::fs::metadata(set).ok()?;
         let at = m.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_nanos();
         Some((m.len(), at))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = set;
         None
@@ -911,7 +911,7 @@ fn list_head(app: &mut SolveApp, ui: &mut egui::Ui, close: &mut bool) {
         let (words, bad) = match (&app.review.error, set_of(app)) {
             (Some(_), _) => (app.tr("review.not_read").to_owned(), true),
             (None, None) => (app.tr("review.no_file").to_owned(), false),
-            (None, Some(_)) if cfg!(target_arch = "wasm32") => (app.tr("review.in_browser").to_owned(), false),
+            (None, Some(_)) if cfg!(all(target_arch = "wasm32", target_os = "unknown")) => (app.tr("review.in_browser").to_owned(), false),
             (None, Some(_)) => (app.tr("review.saved").to_owned(), false),
         };
         let r = ui.label(RichText::new(words).size(t.font_small).color(if bad { t.error } else { t.text_dim }));
@@ -1068,11 +1068,11 @@ enum Do {
 
 /// A note box: the growing message field, or a plain area where that is not built (the browser).
 fn note_box(ui: &mut egui::Ui, id: Id, text: &mut String, hint: &str) -> egui::Response {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         ui_kit::message_field(ui, id, text, hint)
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         ui_kit::text_area(ui, hint, id, text, 3, solidcraft_engine::io::markups::MAX_NOTE)
     }
@@ -1377,7 +1377,7 @@ fn pictures(app: &mut SolveApp, ui: &mut egui::Ui, row: &Row, out: &mut Option<D
             if s.clicked() {
                 *out = Some(Do::Shoot(row.id));
             }
-            if cfg!(not(target_arch = "wasm32")) {
+            if cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) {
                 let a = ui_kit::button(ui, app.tr("review.attach"), ui_kit::Button::Small);
                 solidcraft_ui_registry::publish_handle("review:attach", a.rect.center());
                 if a.clicked() {

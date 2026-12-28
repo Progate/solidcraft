@@ -701,7 +701,7 @@ fn ui_prefs_theme_options_output_schema_matches_serialized_reply() {
     assert_eq!(serde_json::to_value(serde_json::from_value::<PrefsReply>(value.clone()).unwrap()).unwrap(), value);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn the_recorder_keeps_a_bounded_number_of_signatures() {
     use super::record::tally;
@@ -802,7 +802,7 @@ fn the_profiles_schema_matches_the_contract() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn recorder_lines_have_the_documented_shape() {
     let l = super::record::line("solid.box", &["unknown key `x`"], "ok", "a_test", 4, &json!({"x": "y".repeat(5000)}));

@@ -74,7 +74,7 @@ fn a_file_function_followed_by_more_commands_on_its_line_still_gives_the_layer()
 
 /// A board's files picked among many others (a Downloads folder) are still found: pictures and
 /// documents are left unread, and a folder with more files than a set has is not refused.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_boards_files_among_many_others_are_found() {
     let dir = std::env::temp_dir().join(format!("solidcraft-gerber-set-{}", std::process::id()));
@@ -91,7 +91,7 @@ fn a_boards_files_among_many_others_are_found() {
 
 /// Files that are not a board's do not use up the set's file count, even when they come first
 /// in the folder: notes, other boards' zips and unknown files before the board's own.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn other_files_sorting_first_do_not_hide_the_board() {
     let dir = std::env::temp_dir().join(format!("solidcraft-gerber-set-first-{}", std::process::id()));
@@ -147,7 +147,7 @@ fn a_zip_is_read_by_its_entries() {
 
 /// A board file larger than a file may be is left out of the set with a warning naming it, instead
 /// of its layer going missing without a word; files that are not a board's are not mentioned.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_board_file_left_out_for_its_size_is_named_in_the_warnings() {
     let big = format!("{GERBER}{}", " ".repeat(MAX_DRAWING_BYTES));

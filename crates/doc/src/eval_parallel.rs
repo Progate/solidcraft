@@ -1,7 +1,7 @@
 //! Deterministic multi-core pre-evaluation for cold multi-component and multi-import rebuilds.
 //!
 //! Two complementary waves run ahead of [`Model::evaluate`]'s sequential timeline loop when a
-//! document has multiple cold independent items on desktop (`#[cfg(not(target_arch = "wasm32"))]`),
+//! document has multiple cold independent items on desktop (`#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]`),
 //! while the main timeline loop commits every feature in exact document order:
 //!
 //! 1. [`prefetch_imports`]: decodes independent cold [`FeatureKind::Import`] payloads (STEP text
@@ -103,11 +103,11 @@ pub(super) fn available_cores() -> usize {
     if let Some(cores) = FORCED_CORES.with(std::cell::Cell::get) {
         return cores;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         std::thread::available_parallelism().map(usize::from).unwrap_or(1)
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         1
     }

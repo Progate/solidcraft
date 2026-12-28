@@ -273,7 +273,7 @@ struct StepPoses {
     ahead: u32,
 }
 
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 struct ListedSteps {
     shown: u32,
     /// The study plays: the thread may play steps ahead.
@@ -287,7 +287,7 @@ struct ListedSteps {
 }
 
 /// What a study copy's thread does next ([`StepPoses::next`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Debug, PartialEq)]
 enum Next {
     Play(u32),
@@ -341,7 +341,7 @@ impl StepPoses {
     }
 
     /// Whether the study plays; `true` when a thread must start to play its steps ahead.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn set_playing(&self, playing: bool) -> bool {
         let mut listed = self.listed();
         if listed.playing != playing {
@@ -355,7 +355,7 @@ impl StepPoses {
 
     /// What the thread does next: play the first step of the window not listed yet, or, when
     /// they all are, wait up to `wait` for the shown step to move; stop when play has stopped.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn next(&self, wait: std::time::Duration) -> Next {
         let missing = |l: &ListedSteps| {
             (0..self.ahead.min(self.steps))
@@ -432,7 +432,7 @@ fn nearer<'a>(
 /// when play does), when the copy goes (a new generation of the study's parameters, another
 /// design or other pending moves) and when a step fails to play: the dialog then plays each step
 /// itself and shows why it fails.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn fill_step_poses(copy: &StudyCopy, playing: bool) {
     if !copy.poses.set_playing(playing) {
         return;
@@ -1746,7 +1746,7 @@ fn motion_study_rows(app: &mut SolveApp, host: &mut impl ToolBody, k: &mut Mo, i
         }
     }
     // Steps are played ahead only while the study plays.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(copy) = &preview.copy {
         fill_step_poses(copy, *playing);
     }
@@ -2071,7 +2071,7 @@ mod tests {
     /// playing the step on the copy from the design would (each starts where the one before left
     /// the copy), so a playing study takes its steps from there. The thread ends when play stops,
     /// and the list goes with its copy when the study changes.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_study_s_steps_are_played_ahead_once_for_its_copy() {
         let mut h = crate::scenario::Harness::new();
@@ -2153,7 +2153,7 @@ mod tests {
     /// A study copy's list holds the steps from the shown one on, round past the last step to the
     /// first, never more than its window: its thread plays only those while the study plays, the
     /// others go when the shown step moves, and the thread stops when play does.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_study_copys_list_holds_only_the_steps_ahead_of_the_shown_one() {
         let now = std::time::Duration::ZERO;
@@ -2709,7 +2709,7 @@ mod tests {
     #[test]
     fn export_animation_saves_the_dialogs_study_as_a_gif() {
         // Drawn as the CLI draws (the headless device), as scenario shots are.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if solidcraft_engine::capture::installed().is_none() {
             solidcraft_engine::capture::install(std::sync::Arc::new(|scene, cam, w, h| {
                 let (rgba, renderer) = solidcraft_gpu::env::headless_rgba(scene, cam, w, h)?;
@@ -2770,7 +2770,7 @@ mod tests {
     /// Export Animation says when frames stand still: a motion a contact set stops partway, and a
     /// joint that can move nothing.
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn export_animation_says_when_frames_stand_still() {
         if solidcraft_engine::capture::installed().is_none() {
             solidcraft_engine::capture::install(std::sync::Arc::new(|scene, cam, w, h| {
@@ -2809,7 +2809,7 @@ mod tests {
     /// (#30192): with `hatch: false` the cut faces stay plain in every frame, and a slice stays a
     /// slab of two cuts.
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn export_animation_takes_the_viewport_sections_slices_and_hatch_setting() {
         use std::sync::{Arc, Mutex};
         // Drawn as the CLI draws (the headless device); each scene's cut count and plain cut faces

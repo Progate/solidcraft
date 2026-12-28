@@ -301,13 +301,13 @@ pub fn disabled(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
 
 /// The page named by the browser fragment or by the desktop `--page <id>` argument.
 fn page_from_location() -> Option<usize> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let hash = web_sys::window().and_then(|w| w.location().hash().ok())?;
         let id = hash.trim_start_matches('#');
         PAGES.iter().position(|p| p.id == id)
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let mut args = std::env::args_os().skip(1);
         args.find(|arg| arg == "--page")?;
@@ -318,7 +318,7 @@ fn page_from_location() -> Option<usize> {
 
 /// Name the page in the address, so a link opens it.
 fn set_location(_id: &str) {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     if let Some(location) = web_sys::window().map(|w| w.location()) {
         let _ = location.set_hash(_id);
     }

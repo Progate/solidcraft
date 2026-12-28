@@ -245,18 +245,18 @@ mod enabled {
     }
 
     /// The profile's clock: nanoseconds since the profiler was made.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[derive(Debug)]
     struct Clock(std::time::Instant);
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     impl Default for Clock {
         fn default() -> Self {
             Self(std::time::Instant::now())
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     impl Clock {
         fn now_ns(&self) -> Option<u64> {
             u64::try_from(self.0.elapsed().as_nanos()).ok()
@@ -264,11 +264,11 @@ mod enabled {
     }
 
     /// No clock on wasm32 (`Instant::now` panics there): the records carry no times.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     #[derive(Debug, Default)]
     struct Clock;
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     impl Clock {
         #[allow(clippy::unused_self)] // the clock's signature off wasm32
         fn now_ns(&self) -> Option<u64> {
@@ -627,7 +627,7 @@ mod enabled {
             assert_eq!(p.scopes.len(), 4);
             let e = &p.summary[0];
             assert_eq!((e.name, e.count), ("recurse", 4));
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             {
                 assert_eq!(e.total_ns, p.scopes[0].dur_ns);
                 let self_sum: u64 = p.scopes.iter().map(|s| s.self_ns.unwrap()).sum();

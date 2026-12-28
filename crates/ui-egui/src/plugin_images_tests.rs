@@ -211,7 +211,7 @@ fn ribbon_group_icons_are_loaded_from_the_package_and_missing_or_invalid_images_
     std::fs::remove_dir_all(root).unwrap();
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn importer_icons_reach_ribbon_buttons_menus_and_dialogs_with_the_command_fallback() {
     use crate::plugin_menu::{command_icon, open_entry, ribbon_buttons, rows};

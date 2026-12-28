@@ -84,7 +84,7 @@ async fn request_device(
     instance: &wgpu::Instance,
     surface: Option<&wgpu::Surface<'static>>,
 ) -> Result<WgpuSetupExisting, WgpuError> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let selected = match &setup.native_adapter_selector {
         Some(select) => {
             let adapters = instance.enumerate_adapters(setup.instance_descriptor.backends).await;
@@ -93,7 +93,7 @@ async fn request_device(
         None => None,
     };
     // A browser has no list of adapters to select from.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let selected = None;
     let adapter = match selected {
         Some(adapter) => adapter,

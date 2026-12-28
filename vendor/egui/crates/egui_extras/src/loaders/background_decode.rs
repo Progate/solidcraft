@@ -44,7 +44,7 @@ impl<T: Clone + Send + 'static> DecodeCache<T> {
         let loader_name = self.loader_name;
 
         cfg_select! {
-            target_arch = "wasm32" => {
+            all(target_arch = "wasm32", target_os = "unknown") => {
                 let _ = ctx;
                 log::trace!("{loader_name} - started loading {uri:?}");
                 let result = decode(bytes);

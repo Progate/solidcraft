@@ -21,17 +21,17 @@ pub(crate) const SLOW_MS: f64 = 50.0;
 
 /// A frame still running after this long is written down while it runs (ms): before Windows
 /// calls the window "Not Responding" (5 s), so a window closed then already has its line.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) const STUCK_MS: u64 = 3000;
 /// How often the watcher looks at the frame in progress (ms).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) const LOOK_MS: u64 = 500;
 /// A frame written down that has moved to another step or request since its last line is written
 /// down again, at most this often (ms).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) const RETELL_MS: u64 = 10_000;
 /// The end of a frame written down lists the steps that took this long or more (ms).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) const STEP_MS: f64 = 100.0;
 
 #[derive(Default)]
@@ -44,7 +44,7 @@ pub(crate) struct Watch {
     /// The slowest frame so far: ms, and the phase it was in.
     pub slowest: (f64, &'static str),
     /// Watches for a frame that does not end, once the crash journal is on.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) watcher: Option<Watcher>,
 }
 
@@ -71,7 +71,7 @@ pub(crate) fn begin(app: &mut SolveApp) {
     app.frame_watch.last = now;
     app.frame_watch.steps.clear();
     app.frame_watch.phase = phase(app);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let w = &mut app.frame_watch;
         if w.watcher.is_none() && solidcraft_engine::crash::enabled() {
@@ -91,7 +91,7 @@ pub(crate) fn step(app: &mut SolveApp, name: &'static str) {
         w.steps.push((name, now - w.last));
     }
     w.last = now;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(watcher) = &w.watcher {
         let mut at = watcher.live.at();
         at.after = Some(name);
@@ -101,18 +101,18 @@ pub(crate) fn step(app: &mut SolveApp, name: &'static str) {
 
 /// The frame's work enters `name`, a step that [`step`] ends: a frame stuck there names it.
 pub(crate) fn enters(app: &mut SolveApp, name: &'static str) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(watcher) = &app.frame_watch.watcher {
         watcher.live.at().within = Some(name);
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = (app, name);
 }
 
 /// The frame's work is done: its last step is what ran after the last named one.
 pub(crate) fn end(app: &mut SolveApp) {
     step(app, "after the UI");
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(watcher) = &app.frame_watch.watcher {
         watcher.live.frame_ends(&app.frame_watch.steps);
     }
@@ -132,22 +132,22 @@ pub(crate) fn end(app: &mut SolveApp) {
 /// A pass that ran the app's logic alone, with nothing drawn after it, is over: the frame it
 /// began is not left running while the window waits for the next one.
 pub(crate) fn logic_only_ends(app: &mut SolveApp) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(watcher) = &app.frame_watch.watcher {
         watcher.live.frame_ends(&app.frame_watch.steps);
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = app;
 }
 
 /// A drawn pass begins: its frame goes on from the logic before it, or starts here when that
 /// logic ended its own frame (a second layout pass, whose logic runs without fresh input).
 pub(crate) fn ui_begins(app: &mut SolveApp) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(watcher) = &app.frame_watch.watcher {
         watcher.live.frame_goes_on(app.frame_watch.phase);
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = app;
 }
 
@@ -157,12 +157,12 @@ pub(crate) type Running = Option<Option<String>>;
 /// A control request starts on the window thread: a frame stuck in it names its method and
 /// command. Nothing is done without a watcher.
 pub(crate) fn request_begins(app: &SolveApp, req: &crate::control::ControlRequest) -> Running {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let watcher = app.frame_watch.watcher.as_ref()?;
         Some(watcher.live.at().request.replace(request_label(req)))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (app, req);
         None
@@ -170,7 +170,7 @@ pub(crate) fn request_begins(app: &SolveApp, req: &crate::control::ControlReques
 }
 
 /// How a frame stuck in control request `req` names it: its method and command.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn request_label(req: &crate::control::ControlRequest) -> String {
     let mut label: String = req.method.chars().take(80).collect();
     if let Some(command) = req.params.get("command").and_then(serde_json::Value::as_str) {
@@ -185,14 +185,14 @@ fn request_label(req: &crate::control::ControlRequest) -> String {
 #[must_use]
 pub(crate) struct BackgroundRequest {
     /// The watcher's state, and what ran before (`None`: no watcher).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     was: Option<(std::sync::Arc<stuck::Live>, Option<String>)>,
 }
 
 /// A control request for a background tab starts on the window thread ([`BackgroundRequest`]).
 /// Takes the app's watch alone, for callers that hold the rest of the app.
 pub(crate) fn background_request(watch: &Watch, req: &crate::control::ControlRequest) -> BackgroundRequest {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let was = watch.watcher.as_ref().map(|watcher| {
             let label = format!("{} on a background tab", request_label(req));
@@ -200,7 +200,7 @@ pub(crate) fn background_request(watch: &Watch, req: &crate::control::ControlReq
         });
         BackgroundRequest { was }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (watch, req);
         BackgroundRequest {}
@@ -209,7 +209,7 @@ pub(crate) fn background_request(watch: &Watch, req: &crate::control::ControlReq
 
 impl Drop for BackgroundRequest {
     fn drop(&mut self) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some((live, was)) = self.was.take() {
             live.at().request = was;
         }
@@ -218,16 +218,16 @@ impl Drop for BackgroundRequest {
 
 /// The request [`request_begins`] named is over.
 pub(crate) fn request_ends(app: &SolveApp, was: Running) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let (Some(watcher), Some(was)) = (&app.frame_watch.watcher, was) {
         watcher.live.at().request = was;
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = (app, was);
 }
 
 /// The app's own line: into the crash journal, and the app's log, which a clean exit keeps.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn to_journal(line: Line) {
     log::warn!("{}", line.text());
     match line {
@@ -236,10 +236,10 @@ fn to_journal(line: Line) {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) use stuck::{Line, Watcher};
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod stuck {
     use std::sync::atomic::{AtomicU64, Ordering};
     use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};

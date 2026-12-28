@@ -2693,7 +2693,7 @@ fn socket_reach(app: &SolveApp, inputs: &[SelInput], diameter: &str, length: &st
         (Some(_), None, _) | (Some(_), _, None) => (json!({ "error": solidcraft_ui_text::tr("dialog.socket_reach_sizes") }), Vec::new()),
         (Some(at), Some(d), Some(l)) => {
             let p = json!({ "edge": pt(at), "diameter": d, "length": l, "flip": flip, "ignore": ignore });
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             if app.apply_off_thread.is_some() {
                 let (ahead, world, out, params) =
                     (app.session.ahead(), crate::open_meshing::session_world(&app.session), check.reply.clone(), p.clone());
@@ -2854,7 +2854,7 @@ fn find_limits(app: &SolveApp, f: &mut JointForm, id: u64, inputs: &[SelInput]) 
         }
         last
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if app.apply_off_thread.is_some() {
         let search = Search { reply: Default::default(), searched: searched.clone() };
         let (ahead, out, list) = (app.session.ahead(), search.reply.clone(), commands.clone());
@@ -2969,7 +2969,7 @@ fn interference(app: &SolveApp, picked: &[Sel], clearance: &str) -> Check {
             if !names.is_empty() {
                 p["bodies"] = json!(names);
             }
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             if app.apply_off_thread.is_some() {
                 let (ahead, world, out, params) =
                     (app.session.ahead(), crate::open_meshing::session_world(&app.session), check.reply.clone(), p.clone());

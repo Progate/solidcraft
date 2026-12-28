@@ -2,7 +2,7 @@
 //! uses the same incremental task without threads. Shared ownership never includes CAD state.
 
 use std::collections::VecDeque;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::sync::Condvar;
 use std::sync::{
     Arc, Mutex, Weak,
@@ -77,7 +77,7 @@ impl ImageExecutor for CpuExecutor {
 
 // Completion notification precedes destruction of the worker's temporary handle.
 // Lease tests join their owned, idle worker before checking exact retained bytes.
-#[cfg(all(not(target_arch = "wasm32"), any(test, feature = "test-support")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(test, feature = "test-support")))]
 impl ImageHost {
     /// Stop the worker and wait until it has exited, dropping the work it held. `Drop` leaves the
     /// worker detached so a closing host never stalls the window; a test that returns while the
@@ -112,16 +112,16 @@ struct Budget {
     used: AtomicU64,
     limit: u64,
     legacy_memory_admission: AtomicBool,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     memory: Option<Arc<super::host_memory::NativeMemoryPool>>,
 }
 struct EpochActivity {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     _memory: Option<super::host_memory::MemoryActivity>,
 }
 impl EpochActivity {
     fn finish(&mut self) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         drop(self._memory.take());
     }
 }
@@ -129,14 +129,14 @@ impl EpochActivity {
 pub(crate) struct Reservation {
     budget: Arc<Budget>,
     bytes: u64,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     memory: Option<super::host_memory::MemoryLease>,
 }
 
 impl Budget {
     fn activity(&self) -> Result<EpochActivity> {
         Ok(EpochActivity {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             _memory: self.memory.as_ref().map(|pool| pool.activity()).transpose()?,
         })
     }
@@ -148,7 +148,7 @@ impl Budget {
     fn reserve(self: &Arc<Self>, bytes: u64) -> Result<Reservation> {
         // The native process-wide lease is acquired first and rolls back if this
         // individual host's finite software pool subsequently refuses the job.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let memory = self.memory.as_ref().map(|pool| pool.reserve(bytes, self.memory_policy())).transpose()?;
         let mut used = self.used.load(Ordering::Acquire);
         loop {
@@ -163,17 +163,17 @@ impl Budget {
         Ok(Reservation {
             budget: self.clone(),
             bytes,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             memory,
         })
     }
 
     fn memory_admission(&self, required: u64, credit: u64) -> Result<Option<super::HostMemoryAdmission>> {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.memory.as_ref().map(|pool| pool.check(required, credit, self.memory_policy())).transpose()
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = (required, credit);
             Ok(None)
@@ -184,7 +184,7 @@ impl Reservation {
     /// Backing is complete and immutable; keep its software debit but allow a
     /// later quiescent epoch to observe RAM while the owner remains alive.
     pub(crate) fn settle(&mut self) -> Result<()> {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(memory) = &mut self.memory {
             memory.settle()?;
         }
@@ -197,13 +197,13 @@ impl Reservation {
         if bytes > self.bytes {
             return Err(JobError::new(ErrorCode::LimitExceeded, "preview exceeds its prepaid reservation"));
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let memory = self.memory.as_mut().map(|lease| lease.split(bytes)).transpose()?;
         self.bytes -= bytes;
         Ok(Self {
             budget: self.budget.clone(),
             bytes,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             memory,
         })
     }
@@ -214,7 +214,7 @@ impl Reservation {
             return Err(JobError::new(ErrorCode::Internal, "checkpoint lease belongs to another pool"));
         }
         let bytes = self.bytes.checked_add(other.bytes).ok_or_else(|| JobError::new(ErrorCode::LimitExceeded, "checkpoint lease overflow"))?;
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         match (&mut self.memory, &mut other.memory) {
             (Some(lease), Some(other)) => lease.merge_from(other)?,
             (None, None) => {}
@@ -229,7 +229,7 @@ impl Reservation {
         if bytes > self.bytes {
             return Err(JobError::new(ErrorCode::LimitExceeded, "completed PNG exceeds its reservation"));
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(memory) = &mut self.memory {
             memory.shrink(bytes)?;
         }
@@ -249,7 +249,7 @@ fn retained_request_bytes(request: &ImageRequest) -> Result<u64> {
     request.raytrace.as_ref().map_or(Ok(0), |options| options.retained_bytes())
 }
 
-#[cfg(all(test, feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(test, feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod light_union_lease_tests {
     use super::super::{DirectionalLightOptions, PunctualLightOptions, RaytraceOptions, led_strip::LedStripOptions};
     use super::*;
@@ -631,7 +631,7 @@ struct Record {
     resolved: crate::ResolvedRequest,
     cancel: CancelToken,
     data: Mutex<Data>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     done: Condvar,
     // Request, options, resource metadata and published payload owners drop
     // before this settled lease returns any current-epoch debit.
@@ -646,7 +646,7 @@ impl Record {
         }
     }
     fn notify(&self) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.done.notify_all();
     }
 }
@@ -740,7 +740,7 @@ impl JobHandle {
     }
 
     /// Native application helper; engine status commands remain non-blocking.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn wait_timeout(&self, timeout: std::time::Duration) -> Result<JobStatus> {
         let data = self.0.data.lock().map_err(|_| JobError::new(ErrorCode::Internal, "render status lock poisoned"))?;
         let (data, timed) = self
@@ -1851,7 +1851,7 @@ struct Shared {
     active: Mutex<Option<Weak<Record>>>,
     stop: AtomicBool,
     budget: Arc<Budget>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     wake: Condvar,
 }
 
@@ -1859,7 +1859,7 @@ impl Shared {
     /// Tell the native worker to stop and wake it. The worker checks `stop` and starts waiting
     /// while it holds the queue lock, so both happen under that lock: a wake sent between the
     /// check and the wait would be lost, and the worker would wait for good (#14500).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn stop_worker(&self) {
         // A poisoned lock still hands back its guard; holding it is all that matters here.
         let _queue = self.queue.lock();
@@ -1873,7 +1873,7 @@ struct Owner {
     shared: Arc<Shared>,
     kind: HostKind,
     running: Mutex<Option<Running>>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     _worker: Option<std::thread::JoinHandle<()>>,
 }
 
@@ -1906,7 +1906,7 @@ impl Owner {
             let _ = work.handle.cancel();
             terminal(&work.handle, JobError::new(ErrorCode::Cancelled, "render host closed"));
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.shared.stop_worker();
     }
 }
@@ -1933,12 +1933,12 @@ impl ImageHost {
     fn shared(limit: u64) -> Arc<Shared> {
         Self::shared_with_memory(
             limit,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             None,
         )
     }
 
-    fn shared_with_memory(limit: u64, #[cfg(not(target_arch = "wasm32"))] memory: Option<Arc<super::host_memory::NativeMemoryPool>>) -> Arc<Shared> {
+    fn shared_with_memory(limit: u64, #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))] memory: Option<Arc<super::host_memory::NativeMemoryPool>>) -> Arc<Shared> {
         Arc::new(Shared {
             queue: Mutex::new(VecDeque::new()),
             active: Mutex::new(None),
@@ -1947,10 +1947,10 @@ impl ImageHost {
                 used: AtomicU64::new(0),
                 limit,
                 legacy_memory_admission: AtomicBool::new(false),
-                #[cfg(not(target_arch = "wasm32"))]
+                #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                 memory,
             }),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             wake: Condvar::new(),
         })
     }
@@ -1961,7 +1961,7 @@ impl ImageHost {
             shared: Self::shared(MEMORY_LIMIT),
             kind: HostKind::Cooperative,
             running: Mutex::new(None),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             _worker: None,
         }))
     }
@@ -1974,17 +1974,17 @@ impl ImageHost {
             shared: Self::shared(MEMORY_LIMIT),
             kind: HostKind::Cooperative,
             running: Mutex::new(None),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             _worker: None,
         }))
     }
 
     pub fn for_platform() -> Result<Self> {
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             Ok(Self::cooperative())
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             Self::native_cpu(super::host_memory::shared_native_memory())
         }
@@ -1993,12 +1993,12 @@ impl ImageHost {
     /// A native CPU host with its own RAM-admission ledger instead of the
     /// process-wide one. Every host in a test process shares that ledger, so a
     /// test that checks exact ledger totals needs one no other test can lease from.
-    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "test-support")))]
+    #[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(test, feature = "test-support")))]
     pub fn for_platform_with_own_memory_ledger() -> Result<Self> {
         Self::native_cpu(Arc::new(super::host_memory::NativeMemoryPool::new()))
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn native_cpu(memory: Arc<super::host_memory::NativeMemoryPool>) -> Result<Self> {
         let pool = if usize::BITS >= 64 { super::NATIVE_CPU_POOL_BYTES } else { MEMORY_LIMIT };
         let shared = Self::shared_with_memory(pool, Some(memory));
@@ -2011,7 +2011,7 @@ impl ImageHost {
     }
 
     /// Start an isolated bounded native worker. GPU discovery occurs before registration.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn with_executor(executor: Arc<dyn ImageExecutor>) -> Result<Self> {
         let descriptor = executor.descriptor()?;
         validate_image_profiles(&descriptor)?;
@@ -2042,13 +2042,13 @@ impl ImageHost {
     /// hold one, so it runs on a thread of its own, and the close waits for that thread as it waits
     /// for the worker. Should that thread not start, the close only signals what it can without
     /// waiting for a lock ([`Self::signal_stop_until`]), and queued jobs are left as they are.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn close(&self, within: std::time::Duration) -> bool {
         self.close_with(within, |cancel| std::thread::Builder::new().name("solidcraft-render-close".into()).spawn(cancel))
     }
 
     /// [`Self::close`], starting its cancelling thread with `spawn`.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn close_with(
         &self,
         within: std::time::Duration,
@@ -2079,7 +2079,7 @@ impl ImageHost {
     /// job's cancel ([`JobHandle::cancel_without_waiting`]), and the worker's wake, sent under the
     /// queue lock as [`Shared::stop_worker`] sends it, tried until `deadline`. → whether the wake
     /// was sent.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn signal_stop_until(&self, deadline: std::time::Instant) -> bool {
         let shared = &self.0.shared;
         shared.stop.store(true, Ordering::Release);
@@ -2808,7 +2808,7 @@ impl ImageHost {
                 frame: None,
                 preview: None,
             }),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             done: Condvar::new(),
         }));
         queue.push_back(Work {
@@ -2827,7 +2827,7 @@ impl ImageHost {
             _work_release: WorkRelease { record: Arc::downgrade(&handle.0), _activity: activity },
         });
         drop(queue);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.0.shared.wake.notify_one();
         Ok(handle)
     }
@@ -2950,7 +2950,7 @@ impl ImageHost {
                 frame: None,
                 preview: None,
             }),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             done: Condvar::new(),
         }));
         handle.settle_request_metadata()?;
@@ -2971,7 +2971,7 @@ impl ImageHost {
             _work_release: WorkRelease { record: Arc::downgrade(&handle.0), _activity: activity },
         });
         drop(queue);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.0.shared.wake.notify_one();
         Ok(handle)
     }
@@ -3005,7 +3005,7 @@ impl ImageHost {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn native_worker(shared: Arc<Shared>) {
     loop {
         let mut queue = match shared.queue.lock() {
@@ -3051,7 +3051,7 @@ fn native_worker(shared: Arc<Shared>) {
 #[cfg(test)]
 mod retained_request_tests {
     use super::*;
-    #[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     use solidcraft_geom::MeshGeom;
 
     #[test]
@@ -3077,7 +3077,7 @@ mod retained_request_tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn retained_gpu_options_lease_survives_work_release_frame_eviction_and_cloned_handles() {
         struct OptionsExecutor;
@@ -3137,7 +3137,7 @@ mod retained_request_tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn cancelled_gpu_options_are_retained_once_without_work_or_frame_credit() {
         struct Pending(CancelToken);
@@ -3202,7 +3202,7 @@ mod retained_request_tests {
         assert_eq!(host.admitted_bytes(), 0);
     }
 
-    #[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn cpu_master_regrade_retains_exact_options_and_raw_bytes_under_separate_metadata_leases() {
         let mut host = CpuHost::for_platform().unwrap();
@@ -3267,7 +3267,7 @@ mod retained_request_tests {
             used: AtomicU64::new(0),
             limit: MEMORY_LIMIT,
             legacy_memory_admission: AtomicBool::new(false),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             memory: None,
         });
         let lease = budget.reserve(expected).unwrap();
@@ -3277,7 +3277,7 @@ mod retained_request_tests {
         drop(lease);
         assert_eq!(budget.used.load(Ordering::Acquire), 0);
     }
-    #[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn emitter_request_lease_survives_real_completion_frame_eviction_and_last_handle() {
         let mut host = CpuHost::for_platform().unwrap();
@@ -3330,7 +3330,7 @@ mod retained_request_tests {
         drop(held);
         assert_eq!(host.admitted_bytes(), 0);
     }
-    #[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     fn cpu_map_capture_fixture(mapped: bool, corrupt: bool) -> (ProductScene, ImageRequest, std::sync::Weak<Vec<u8>>) {
         use super::super::textures::{BaseColorMode, PlanarFrame, RuntimeTextures, TextureBinding, TextureMap};
         use cad_values::Vec3;
@@ -3411,7 +3411,7 @@ mod retained_request_tests {
         };
         (scene, request, weak)
     }
-    #[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     fn cpu_map_manual_native_queue() -> ImageHost {
         // Deterministic queued/cancel/error boundary test using the real builtin
         // CPU factory and work leases; no substitute registered executor or render.
@@ -3423,7 +3423,7 @@ mod retained_request_tests {
             _worker: None,
         }))
     }
-    #[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn cpu_map_native_factory_consumes_full_work_capture_and_releases_sources_before_retained_frames() {
         let (scene, request, weak) = cpu_map_capture_fixture(true, false);
@@ -3460,7 +3460,7 @@ mod retained_request_tests {
         drop(reference);
         assert_eq!(host.admitted_bytes(), 0);
     }
-    #[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn cpu_map_queued_cancel_failed_decode_and_late_cancel_keep_full_work_barrier_and_no_publication() {
         for mode in ["queued_cancel", "failed_decode", "late_cancel"] {
@@ -3510,7 +3510,7 @@ mod retained_request_tests {
         }
     }
 
-    #[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn cpu_map_source_and_peak_decode_prepaid_pool_refusal_releases_all_captures_before_queueing() {
         let (scene, request, weak) = cpu_map_capture_fixture(true, false);
@@ -3550,7 +3550,7 @@ mod retained_request_tests {
         assert_eq!(admit_request_sum(cap - bytes + 1, bytes).unwrap_err().code, ErrorCode::LimitExceeded);
         assert_eq!(admit_request_sum(u64::MAX, 1).unwrap_err().code, ErrorCode::LimitExceeded);
     }
-    #[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn retained_lights_keep_the_same_pool_lease_after_png_eviction() {
         let host = CpuHost::for_platform().unwrap();
@@ -3579,7 +3579,7 @@ mod retained_request_tests {
     }
 }
 
-#[cfg(all(test, feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(test, feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod environment_metadata_lease_tests {
     use super::*;
     #[test]
@@ -3633,11 +3633,11 @@ mod environment_metadata_lease_tests {
     }
 }
 
-#[cfg(all(test, feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(test, feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod surface_request_metadata_tests {
     use super::*;
     use solidcraft_geom::{Aabb3, Mesh};
-    #[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn surface_request_lease_survives_completion_frame_eviction_and_held_handles() {
         use crate::{ProductMesh, surface_patterns::SurfaceEffect};

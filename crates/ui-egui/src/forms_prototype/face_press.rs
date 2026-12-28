@@ -3,7 +3,7 @@ use super::*;
 use crate::navigation::CameraInput;
 
 pub(super) fn enabled(app: &SolveApp) -> bool {
-    cfg!(not(target_arch = "wasm32"))
+    cfg!(not(all(target_arch = "wasm32", target_os = "unknown")))
         && (app.preferences.forms_exact_face_picking || app.session.forms_prototype.as_ref().is_some_and(|form| form.needs_fitted_transform()))
 }
 
@@ -13,13 +13,13 @@ pub(super) fn owns_pointer(app: &SolveApp) -> bool {
         && (tools::edge_pick(app).is_some() || !tools::active(app) && !cage::on(app) && matches!(app.forms_prototype.pick, Pick::All | Pick::Face))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) use jobs::State;
 pub(super) use jobs::{before_input, cancel, direct, insert, pending, tick};
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(super) use jobs::{hold_for_test, query_for_test, response_for_test, solve_for_test};
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod jobs {
     use super::*;
 
@@ -39,7 +39,7 @@ mod jobs {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod jobs {
     use super::*;
     use face_pick::{Answer, CaptureError, Owner, Query};

@@ -571,7 +571,7 @@ pub(crate) fn running_jobs() -> Vec<serde_json::Value> {
 }
 
 /// The archive or plugin a package command works on, short enough to repeat in a message.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn job_subject(command: &str, params: &serde_json::Value) -> Option<String> {
     let name = if command == "plugin.remove" {
         params.get("id")?.as_str()?.to_owned()
@@ -604,7 +604,7 @@ impl Drop for PackageJob {
 }
 
 impl PackageJob {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn new(
         command: &'static str,
         subject: Option<String>,
@@ -660,7 +660,7 @@ fn spawn_package(
     if busy(app) {
         return Err(busy_message(app));
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         sync_policy(app);
         let grants_before = app.session.plugin_state.grants.clone();
@@ -682,7 +682,7 @@ fn spawn_package(
         app.prefs_window.plugin_job = Some(PackageJob::new(command, subject, action, grants_before, app.prefs_window.grants_revision, done));
         Ok(())
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (command, params, scope, level, action);
         Err(tr!(app, "ui.plugins_desktop").to_owned())
@@ -751,17 +751,17 @@ fn tick_at(app: &mut SolveApp, ctx: &egui::Context, wait: bool, now: web_time::I
             }
             if job.command == "plugin.remove" {
                 crate::plugin_menu::forget_options(app, id);
-                #[cfg(not(target_arch = "wasm32"))]
+                #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                 crate::plugin_shaders::drop_pictures(app, id);
                 app.preferences.disabled_plugins.remove(id);
                 app.session.disabled_plugins.remove(id);
             }
             // A removed or replaced plugin's background is read again from its folder, or not at all.
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             crate::plugin_shaders::forget(app, id);
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             crate::plugin_tint::forget(app, id);
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             crate::plugin_panels::forget(app, id);
             persist_grants(app)?;
         }
@@ -796,7 +796,7 @@ pub(crate) fn offload_control(
     ctx: &egui::Context,
     request: crate::control::ControlRequest,
 ) -> Option<crate::control::ControlRequest> {
-    if cfg!(target_arch = "wasm32") || !matches!(request.method.as_str(), "engine.execute" | "command") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) || !matches!(request.method.as_str(), "engine.execute" | "command") {
         return Some(request);
     }
     let Ok(execute) = crate::control_params::parse::<crate::control_params::Execute>(&request.params) else { return Some(request) };
@@ -934,7 +934,7 @@ fn matches_query(plugin: &Plugin, query: &str) -> bool {
 
 /// The Plugins page. Desktop only: the browser build has no per-user plugin folder.
 pub fn page(app: &mut SolveApp, ui: &mut egui::Ui) {
-    let dir = if cfg!(target_arch = "wasm32") { None } else { app.session.plugin_state.plugins_dir() };
+    let dir = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { None } else { app.session.plugin_state.plugins_dir() };
     page_in_dir(app, ui, dir.as_deref());
 }
 
@@ -1112,7 +1112,7 @@ fn plugin_card(app: &mut SolveApp, ui: &mut egui::Ui, dir: &Path, plugin: &Plugi
                 &mut on,
                 &labels,
                 |ui| {
-                    #[cfg(not(target_arch = "wasm32"))]
+                    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                     plugin_settings(app, ui, plugin, was_on);
                     ui.add_space(solidcraft_theme::Tokens::get().space_8);
                     ui_kit::icon_label_button(ui, &remove_label, "delete", can_remove, false)
@@ -1182,7 +1182,7 @@ fn plugin_card(app: &mut SolveApp, ui: &mut egui::Ui, dir: &Path, plugin: &Plugi
 /// The plugin's own settings, inside its card above Remove. A background and a tint (`shaders@0.2`)
 /// each have a switch, and the one switched on its sliders; one of each is on at a time, and only
 /// while its plugin is on.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn plugin_settings(app: &mut SolveApp, ui: &mut egui::Ui, plugin: &Plugin, on: bool) {
     if plugin.shaders.is_empty() && plugin.tints.is_empty() && plugin.panels.is_empty() && plugin.screen_shader.is_none() {
         return;
@@ -1251,7 +1251,7 @@ pub(crate) fn effects_on(app: &mut SolveApp, ui: &mut egui::Ui) {
     if on.iter().all(|(_, key)| key.is_empty()) {
         return;
     }
-    let dir = if cfg!(target_arch = "wasm32") { None } else { app.session.plugin_state.plugins_dir() };
+    let dir = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { None } else { app.session.plugin_state.plugins_dir() };
     let plugins = dir.map(|dir| crate::plugin_slots::preferences_inventory(app, &dir)).unwrap_or_default();
     for (kind, key) in on.into_iter().filter(|(_, key)| !key.is_empty()) {
         let (owner, shader) = key.split_once('/').unwrap_or((key.as_str(), key.as_str()));
@@ -1284,7 +1284,7 @@ pub(crate) fn effects_on(app: &mut SolveApp, ui: &mut egui::Ui) {
 }
 
 /// A shader's settings as sliders, stored in `shader_settings` as `key/setting`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn shader_sliders(app: &mut SolveApp, ui: &mut egui::Ui, plugin: &Plugin, key: &str) {
     let Some(settings) = plugin.shader_settings.get(key) else { return };
     ui.indent(("shader_settings", key), |ui| {
@@ -1308,7 +1308,7 @@ fn shader_sliders(app: &mut SolveApp, ui: &mut egui::Ui, plugin: &Plugin, key: &
 
 /// One chosen texture under its background's switch: its label, the picked file's name (or
 /// "Default"), Choose… and, once a picture is picked, Clear.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn picture_row(app: &mut SolveApp, ui: &mut egui::Ui, picture: &str, choose: &str) {
     let chosen = app.preferences.background_shader_pictures.get(picture).cloned();
     let shown = chosen

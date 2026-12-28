@@ -339,7 +339,7 @@ fn a_drawing_container_refuses_what_it_cant_take() {
 }
 
 /// Drawing files: the extension, and reading one from disk in either form.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn drawing_files_open_from_disk_in_either_form() {
     // The browsers' file pickers take only ASCII letters, digits, `+` and `.`, up to 16 long.

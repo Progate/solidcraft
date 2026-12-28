@@ -2047,7 +2047,7 @@ fn every_import_warning_is_kept_in_messages() {
 
 /// Use the engine's original component, including its existing unsupported, invalid-input and
 /// trap cases: the refusal requires no new WIT variant or importer rebuild.
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn importer_window(tag: &str, input: &[u8], message: &str) -> (crate::scenario::Harness, String) {
     let mut h = crate::scenario::Harness::new();
     let dir = h.dir.join(tag);
@@ -2078,7 +2078,7 @@ fn importer_window(tag: &str, input: &[u8], message: &str) -> (crate::scenario::
     (h, path.to_string_lossy().into_owned())
 }
 
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn finish_import(h: &mut crate::scenario::Harness) {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
     while !h.app.file_load.idle() || h.app.file_picker_busy() {
@@ -2090,7 +2090,7 @@ fn finish_import(h: &mut crate::scenario::Harness) {
 }
 
 #[test]
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn importer_refusal_from_file_open_and_drop_shows_an_acknowledgeable_dialog() {
     for dropped in [false, true] {
         let (mut h, path) = importer_window(if dropped { "drop" } else { "open" }, b"U", "the model has no solids");
@@ -2132,7 +2132,7 @@ fn importer_refusal_from_file_open_and_drop_shows_an_acknowledgeable_dialog() {
 }
 
 #[test]
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn programmatic_importer_refusals_open_no_dialog() {
     let (mut h, path) = importer_window("quiet-programmatic", b"U", "the model has no solids");
     let before = h.app.session.doc.to_json();
@@ -2146,7 +2146,7 @@ fn programmatic_importer_refusals_open_no_dialog() {
 }
 
 #[test]
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn importer_refusal_from_home_can_be_acknowledged_without_leaving_home() {
     let (mut h, path) = importer_window("home-refusal", b"U", "the model has no solids");
     h.app.home.open = true;
@@ -2164,7 +2164,7 @@ fn importer_refusal_from_home_can_be_acknowledged_without_leaving_home() {
 }
 
 #[test]
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn queued_importer_refusals_each_wait_for_acknowledgement() {
     let (mut h, first) = importer_window("queued-refusals", b"U", "the model has no solids");
     h.app.home.open = false;
@@ -2186,7 +2186,7 @@ fn queued_importer_refusals_each_wait_for_acknowledgement() {
 /// An importer built against the first plugin API reported a refusal as invalid input, and its
 /// reason is as useful as an unsupported refusal's: it stays on screen until acknowledged.
 #[test]
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn importer_invalid_input_refusal_keeps_the_plugins_reason_on_screen() {
     let message = "could not open placed_cubes.sldasm: none of the assembly's parts could be found or read; if they are elsewhere, give the project folder that holds them";
     let (mut h, path) = importer_window("invalid-input-refusal", b"I", message);
@@ -2207,7 +2207,7 @@ fn importer_invalid_input_refusal_keeps_the_plugins_reason_on_screen() {
 /// An import that began on Home reopens Home when it fails, so the person is not left on an
 /// empty workspace; an edit made while it ran keeps its design on screen instead.
 #[test]
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn a_refused_import_from_home_leaves_an_edited_design_on_screen() {
     let (mut h, path) = importer_window("home-edited", b"I", "the model has no solids");
     // The toolbar closes Home before the file is chosen and remembers where Open started.
@@ -2228,7 +2228,7 @@ fn a_refused_import_from_home_leaves_an_edited_design_on_screen() {
 /// A trap is not a refusal, but an interactive import that failed still keeps the plugin's
 /// explanation on screen, not only in the status line, until the person acknowledges it.
 #[test]
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn importer_trap_keeps_its_reason_on_screen() {
     let (mut h, path) = importer_window("trap", b"T", "the model has no solids");
     h.app.open_path_async(&path);
@@ -2246,7 +2246,7 @@ fn importer_trap_keeps_its_reason_on_screen() {
 }
 
 #[test]
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn importer_refusal_from_a_programmatic_open_never_opens_a_dialog() {
     let (mut h, path) = importer_window("programmatic", b"U", "the model has no solids");
     let reply = h.app.open_path_answered(&path);
@@ -2267,7 +2267,7 @@ fn importer_refusal_from_a_programmatic_open_never_opens_a_dialog() {
 }
 
 #[test]
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn importer_refusal_renders_the_plugins_message_as_plain_text() {
     let message = "Open in [the plugin](https://example.test/help); {plugin} <b>details</b>";
     let (mut h, path) = importer_window("plain-text", b"U", message);
@@ -2283,7 +2283,7 @@ fn importer_refusal_renders_the_plugins_message_as_plain_text() {
 
 /// The existing original importer fixture copies the input file into a design. Check the exact
 /// options bytes at the guest boundary so accidental memory injection fails the open.
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn importer_with_expected_options(h: &mut crate::scenario::Harness, expected: serde_json::Value) -> String {
     let folder = h.dir.join("plugins/sample");
     std::fs::create_dir_all(&folder).unwrap();
@@ -2336,7 +2336,7 @@ fn remember_importer(h: &mut crate::scenario::Harness, on: bool) {
 }
 
 #[test]
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn file_open_and_drop_share_the_remembered_importer_dialog_and_run_its_options() {
     let mut h = crate::scenario::Harness::new();
     let path = importer_with_expected_options(&mut h, json!({"size":7}));
@@ -2356,7 +2356,7 @@ fn file_open_and_drop_share_the_remembered_importer_dialog_and_run_its_options()
 }
 
 #[test]
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn file_open_and_drop_import_directly_until_remembering_is_enabled() {
     // 0: stored values with the checkbox never ticked; 1: ticked then unticked; 2: nothing stored.
     for variant in 0..3 {
@@ -2388,7 +2388,7 @@ fn file_open_and_drop_import_directly_until_remembering_is_enabled() {
 }
 
 #[test]
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn unrenderable_importer_schemas_keep_file_open_and_drop_on_the_direct_route() {
     for dropped in [false, true] {
         let mut h = crate::scenario::Harness::new();
@@ -2417,7 +2417,7 @@ fn unrenderable_importer_schemas_keep_file_open_and_drop_on_the_direct_route() {
 }
 
 #[test]
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn programmatic_imports_use_only_explicit_options_and_schema_defaults() {
     for command in ["doc.open", "file.import"] {
         for options in [json!({}), json!({"size":3}), json!({"size":null})] {
@@ -2451,7 +2451,7 @@ fn programmatic_imports_use_only_explicit_options_and_schema_defaults() {
 }
 
 #[test]
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn removing_an_importer_forgets_every_entry_and_preferences_cancel_cannot_restore_it() {
     let mut h = crate::scenario::Harness::new();
     let path = importer_with_expected_options(&mut h, json!({"size":7}));
@@ -2789,7 +2789,7 @@ fn opening_a_saved_link_cycle_in_the_background_warns_and_keeps_the_model() {
 /// two meshes dropped at once leave one design holding both, not a tab each with only the last
 /// one shown (#25908). A design file still opens as a document of its own.
 #[test]
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn meshes_dropped_at_once_join_the_empty_design_instead_of_opening_tabs() {
     #[derive(Debug)]
     struct Dropped(std::path::PathBuf);
@@ -2858,7 +2858,7 @@ fn german_open_linked_design_statuses_keep_a_stitch_diagnostic_file_name() {
 }
 
 #[test]
-#[cfg(all(not(target_arch = "wasm32"), any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), any(target_arch = "x86_64", target_arch = "aarch64")))]
 fn insert_routing_uses_an_installed_importer() {
     let mut source = solidcraft_engine_app::session();
     source.execute("solid.box", &json!({"length": 1, "width": 2, "height": 3})).unwrap();

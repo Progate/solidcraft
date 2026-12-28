@@ -4485,7 +4485,7 @@ pub(crate) fn refresh_extract_trial(app: &mut SolveApp, ctx: &egui::Context) {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn try_extract_beside(session: &solidcraft_engine::Session, id: u64) -> Option<std::sync::mpsc::Receiver<Option<String>>> {
     let mut copy = session.scratch();
     // The trial reads the design's links from its folder.
@@ -4501,7 +4501,7 @@ fn try_extract_beside(session: &solidcraft_engine::Session, id: u64) -> Option<s
 }
 
 /// No threads on the web: the trial would hold the window, so the entry keeps the cheap check.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn try_extract_beside(_session: &solidcraft_engine::Session, _id: u64) -> Option<std::sync::mpsc::Receiver<Option<String>>> {
     None
 }

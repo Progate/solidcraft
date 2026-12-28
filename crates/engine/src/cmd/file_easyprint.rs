@@ -19,7 +19,7 @@ pub(super) struct Exported {
     pub fell_back: bool,
     /// The bodies that went in: the ones named, else the selected ones (read by `file.send`, which
     /// the browser build doesn't have).
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     pub bodies: Vec<String>,
     /// The bodies laid on their print face, and the ones that couldn't be.
     pub laid: super::print_face::Laid,

@@ -101,7 +101,7 @@ pub struct InputOptions {
 impl Default for InputOptions {
     fn default() -> Self {
         // TODO(emilk): figure out why these constants need to be different on web and on native (winit).
-        let is_web = cfg!(target_arch = "wasm32");
+        let is_web = cfg!(all(target_arch = "wasm32", target_os = "unknown"));
         let line_scroll_speed = if is_web {
             8.0
         } else {

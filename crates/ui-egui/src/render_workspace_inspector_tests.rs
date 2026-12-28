@@ -931,7 +931,7 @@ fn output_dimensions_preserve_legacy_size_until_an_explicit_bounded_edit() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_cpu_legacy_dimensions_remain_checkable_renderable_and_saveable_with_bounded_new_choices() {
     use solidcraft_engine::render::job::{CpuBudget, CpuHost, MAX_OUTPUT_DIMENSION, MAX_OUTPUT_PIXELS};

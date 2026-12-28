@@ -191,7 +191,7 @@ fn environment_decode_and_secondary_visibility_share_cancellation_and_work_budge
     assert_eq!(task.step(1).err().unwrap().code, ErrorCode::LimitExceeded);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_host_captured_source_completes_and_releases_work_lease() {
     let host = job::CpuHost::for_platform().unwrap();
@@ -281,7 +281,7 @@ fn explicit_cpu_profiles_admit_large_images_without_allocating_a_film() {
     options.progressive = Some(job::CpuProgressiveOptions { samples_per_pixel: 128, seed: 9 });
     request.raytrace = Some(options.clone());
     assert!(admit(&empty, &request, &options).is_err());
-    if usize::BITS < 64 || cfg!(target_arch = "wasm32") {
+    if usize::BITS < 64 || cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return;
     }
     options.budget = job::CpuBudget::Studio;

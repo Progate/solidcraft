@@ -189,7 +189,7 @@ mod tests {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[cfg(test)]
 mod tests_rwlock {
     #![expect(clippy::disallowed_methods)] // Ok for tests

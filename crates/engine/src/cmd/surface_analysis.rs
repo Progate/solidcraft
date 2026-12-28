@@ -604,7 +604,7 @@ const SHARP_CONVEX_ANGLE_RAD: f64 = 5.0 * std::f64::consts::PI / 180.0;
 /// tangent inscribed sphere strictly on the edge vertex.
 const CONVEX_CREASE_ANGLE_RAD: f64 = 1e-3;
 /// Most threads a Thickness analysis measures its bodies on beside the window.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_THICKNESS_WORKERS: usize = 4;
 
 /// One body's share of a Thickness analysis's work ([`THICKNESS_FACE_TESTS`],
@@ -965,7 +965,7 @@ pub struct ThicknessJob {
 }
 
 impl ThicknessJob {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn start(
         st: std::sync::Arc<solidcraft_doc::ModelState>,
         all: Vec<String>,
@@ -1022,7 +1022,7 @@ impl ThicknessJob {
         spawned.ok().map(|_| job)
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn start(
         _st: std::sync::Arc<solidcraft_doc::ModelState>,
         _all: Vec<String>,
@@ -1055,7 +1055,7 @@ impl ThicknessJob {
 }
 
 /// Body `b`'s map with nothing measured, as a stopped analysis leaves it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn stopped_map(
     b: &solidcraft_doc::ModelBody,
     mesh: std::sync::Arc<solidcraft_geom::Mesh>,

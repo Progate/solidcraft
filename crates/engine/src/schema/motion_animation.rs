@@ -133,7 +133,7 @@ pub(crate) fn parse_output_path(path: &str) -> Result<OutputFormat, String> {
     } else {
         OutputFormat::PngDir
     };
-    if fmt == OutputFormat::PngDir && cfg!(target_arch = "wasm32") {
+    if fmt == OutputFormat::PngDir && cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return Err("a folder of PNG frames is not available in the browser: give a .gif or .apng path".into());
     }
     Ok(fmt)

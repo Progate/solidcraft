@@ -937,7 +937,7 @@ impl ImportChecks {
             DEFERRED.with(|d| d.borrow_mut().push((tick, Arc::downgrade(&shared))));
             return checks;
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let input = Arc::new((jobs, heals));
             let (input_t, shared_t, scope_t, over_t) = (input.clone(), shared.clone(), scope.clone(), over.clone());
@@ -945,7 +945,7 @@ impl ImportChecks {
                 run(&shared, &input.0, &input.1, workers, scope, over);
             }
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         run(&shared, &jobs, &heals, workers, scope, over);
         checks
     }

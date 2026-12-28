@@ -11,7 +11,7 @@ use solidcraft_engine::doc::drawing_view::ViewDirection;
 use solidcraft_engine::doc::ids::encode;
 use solidcraft_engine::geom::Vec3Geom;
 use solidcraft_engine::geom::drawing_view::{NamedView, ProjectedSide, Scale};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use solidcraft_engine::geom::paper::Scene;
 use solidcraft_engine::render::VisualStyle;
 use solidcraft_theme::Tokens;
@@ -155,7 +155,7 @@ pub(super) struct Placement {
     source: Option<Vec<u64>>,
     key: Option<(u64, Value)>,
     preview: Option<Marks>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     worker: Option<std::sync::mpsc::Receiver<Option<Marks>>>,
 }
 
@@ -174,7 +174,7 @@ impl Placement {
             source: None,
             key: None,
             preview: None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             worker: None,
         })
     }
@@ -381,7 +381,7 @@ impl Placement {
         params["chord_mm"] = json!(0.1);
         let key = (app.session.revision, params);
         let changed = self.key.as_ref() != Some(&key);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             if let Some(receiver) = &self.worker {
                 match receiver.try_recv() {
@@ -416,13 +416,13 @@ impl Placement {
                 self.preview = None;
             }
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let _ = (ctx, changed);
         self.key = Some(key);
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn snapshot_marks(mut session: solidcraft_engine::Session, request: &Value) -> Option<Marks> {
     // The transient snapshot reads the model. Only the scratch session leaves the drawing.
     session.open_drawing = None;

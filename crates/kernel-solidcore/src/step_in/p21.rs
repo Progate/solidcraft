@@ -57,7 +57,7 @@ pub fn memory_to_spare() -> usize {
     if let Some(bytes) = SPARE.with(std::cell::Cell::get) {
         return bytes;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let Ok(mut system) = sysinfo::System::new() else {
             return usize::MAX;
@@ -65,7 +65,7 @@ pub fn memory_to_spare() -> usize {
         system.refresh_memory_specifics(sysinfo::MemoryRefreshKind::nothing().with_ram());
         share_of(system.total_memory(), system.cgroup_limits().map(|c| c.total_memory))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         usize::MAX
     }

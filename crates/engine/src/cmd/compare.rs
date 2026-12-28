@@ -314,7 +314,7 @@ pub(crate) fn caller_cancelled() -> bool {
 /// timer thread stops a token over the work (linked to the one already over it), and ends as soon
 /// as `f` does, joined before this returns. With `f`'s answer, whether the time ran out. A zero
 /// `limit` stops the work before it starts; with no thread to time it, the work runs unlimited.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn within_time<R>(limit: Duration, f: impl FnOnce() -> R) -> (R, bool) {
     use std::sync::mpsc;
     let timer = solidcraft_kernel::Stop::new();
@@ -348,7 +348,7 @@ pub(crate) fn within_time<R>(limit: Duration, f: impl FnOnce() -> R) -> (R, bool
 }
 
 /// The browser has no threads to time the work with: only the work budget bounds it.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn within_time<R>(_: Duration, f: impl FnOnce() -> R) -> (R, bool) {
     (f(), false)
 }

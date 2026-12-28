@@ -1201,7 +1201,7 @@ fn run_jobs(jobs: Vec<Job>, masses: Arc<[MassSlot]>, budget: std::time::Duration
 /// threads of their own, which the call does not wait for once `budget` is spent: a pair still
 /// running then finishes in the background and is dropped (a kernel boolean can't be stopped
 /// part way).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn run_ordered(jobs: Vec<Job>, masses: Arc<[MassSlot]>, budget: std::time::Duration) -> (Vec<Option<Done>>, usize) {
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
     use std::sync::mpsc;
@@ -1264,7 +1264,7 @@ fn run_ordered(jobs: Vec<Job>, masses: Arc<[MassSlot]>, budget: std::time::Durat
 }
 
 /// The browser has no threads: one pair after another, none started once the budget is spent.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn run_ordered(jobs: Vec<Job>, masses: Arc<[MassSlot]>, budget: std::time::Duration) -> (Vec<Option<Done>>, usize) {
     (run_here(&jobs, &masses, web_time::Instant::now() + budget), 0)
 }

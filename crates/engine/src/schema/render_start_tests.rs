@@ -299,10 +299,10 @@ fn the_check_takes_what_the_schema_allows() {
 
 /// A GPU executor without a GPU, as in `cmd/render/job_tests.rs`: the cooperative CPU host's
 /// executor, named `gpu-path` and taking progressive requests.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct NumericalGpu;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl solidcraft_render::job::ImageExecutor for NumericalGpu {
     fn descriptor(&self) -> solidcraft_render::job::Result<solidcraft_render::ExecutorDescriptor> {
         let mut descriptor = CpuHost::cooperative().descriptor()?;
@@ -388,7 +388,7 @@ fn reply(s: &mut Session, id: &str, params: &Value, schema: &schemars::Schema) -
 /// requests with and without denoising and the indirect clamp. Render Image's reply is the queued
 /// job's status, with the ignored controls of a runtime request; Check Render Request's has the
 /// sections of its form.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn replies_match_the_output_schemas() {
     let (checked, started) = (output_schema_for::<RenderChecked>(), output_schema_for::<RenderStarted>());
@@ -448,7 +448,7 @@ fn replaced_jobs_are_reported_in_the_start_output_schema() {
 
 /// #13311: CPU ray tracing replies as the output schemas say too, with the sections only it has:
 /// the CPU filter's denoising and a setup's clear coats.
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn cpu_ray_tracing_replies_match_the_output_schemas() {
     let mut s = Session::default();

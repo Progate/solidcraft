@@ -244,7 +244,7 @@ pub(crate) fn drain(app: &mut SolveApp) -> Result<(), String> {
 }
 
 pub(crate) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
-    tick_on(app, ctx, !cfg!(target_arch = "wasm32"));
+    tick_on(app, ctx, !cfg!(all(target_arch = "wasm32", target_os = "unknown")));
 }
 
 /// [`tick`], on a platform with worker `threads` or (the web) without.

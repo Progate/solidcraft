@@ -168,36 +168,36 @@ impl Task {
             out: 0,
         })
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn worker(options: job::CausticOptions, capacity: usize) -> job::Result<Self> {
         Self::with_capacity(options, capacity)
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn worker_bytes(capacity: usize) -> job::Result<u64> {
         (capacity as u64)
             .checked_mul(2 * std::mem::size_of::<Photon>() as u64)
             .and_then(|bytes| bytes.checked_add(std::mem::size_of::<Self>() as u64))
             .ok_or_else(|| error(TraceError::MemoryLimit))
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn parallel_ready(&self) -> bool {
         self.stage == Stage::Emit && self.path.is_none() && self.ordinal < self.options.photons
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn parallel_sources(&self, task: &ImageTask) -> bool {
         !task.lights.lights().is_empty()
             || task.options.punctual_lights.as_ref().is_some_and(|lights| !lights.is_empty())
             || (self.options.area_lights && task.options.area_lights.as_ref().is_some_and(|lights| !lights.is_empty()))
             || (self.options.environment && (task.environment.is_some() || task.options.sky.is_some() || task.options.environment.is_some()))
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn batch_bounds(&self) -> job::Result<(u32, u32)> {
         if !self.parallel_ready() {
             return Err(invalid("CPU photon batch is not at an emission boundary"));
         }
         Ok((self.ordinal, self.options.photons))
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn begin_batch(&mut self, source: &Self, begin: u32) -> job::Result<()> {
         if !source.parallel_ready() || begin > source.options.photons || self.path.is_some() {
             return Err(invalid("CPU photon batch has invalid source or ordinal"));
@@ -219,7 +219,7 @@ impl Task {
         self.begin = begin as usize;
         Ok(())
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn trace_batch(&mut self, task: &mut TransportContext<'_>, end: u32) -> job::Result<()> {
         if end < self.ordinal || end > self.options.photons || end as usize - self.begin > self.photons.capacity() {
             return Err(invalid("CPU photon batch exceeds its admitted range"));
@@ -238,7 +238,7 @@ impl Task {
         }
         Ok(())
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn merge_batch(&mut self, worker: &mut Self) -> job::Result<()> {
         if worker.begin != self.ordinal as usize || worker.pass != self.pass || worker.path.is_some() {
             return Err(invalid("CPU photon batches must merge in ordinal order"));

@@ -21,13 +21,14 @@ log = { workspace = true }
 thiserror = { workspace = true }
 serde = { workspace = true }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 cad-geom = { workspace = true }
 robust = { workspace = true }
 pollster = { workspace = true }
 rayon = { workspace = true }
 sha2 = { workspace = true }
 # Native backends, so tests and the CLI can open a device without a window.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 wgpu = { workspace = true, features = ["metal", "vulkan", "dx12"] }
 # wgpu's GL backend statically imports opengl32.dll on Windows, which the Windows Server Core
 # images lack, so the headless CLI there cannot even load with it linked in (STATUS_DLL_NOT_FOUND,

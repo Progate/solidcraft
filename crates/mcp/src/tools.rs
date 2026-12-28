@@ -1424,7 +1424,7 @@ impl Backend for DocumentScopedBackend<'_> {
         self.inner.app_options()
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn side_channel(&self) -> Option<crate::backend::Remote> {
         self.inner.side_channel()
     }
@@ -1441,7 +1441,7 @@ impl Backend for DocumentScopedBackend<'_> {
         self.inner.design_state()
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn subscribe_changes(&mut self, on_event: Box<dyn FnMut(crate::backend::ChangeEvent) + Send>) -> crate::backend::SubscribeOutcome {
         self.inner.subscribe_changes(on_event)
     }

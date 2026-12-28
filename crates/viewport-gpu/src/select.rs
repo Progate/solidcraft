@@ -194,7 +194,7 @@ pub fn start_instance(desc: wgpu::InstanceDescriptor) -> wgpu::Instance {
 /// its own would be a second one. Backends outside the native ones are listed once for
 /// themselves. An empty list is not kept, so a start that found nothing is tried again. Without
 /// the names no thread walks that list, and every call lists anew, as a release build always has.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn list_adapters(desc: wgpu::InstanceDescriptor, backends: wgpu::Backends) -> Vec<wgpu::Adapter> {
     type Listed = Vec<(wgpu::Backends, Vec<wgpu::Adapter>)>;
     static LISTED: std::sync::Mutex<Listed> = std::sync::Mutex::new(Vec::new());
@@ -237,7 +237,7 @@ fn offered_on(backend: wgpu::Backend, backends: wgpu::Backends) -> bool {
 }
 
 /// The native backends' adapters ([`list_adapters`]), as wgpu lists them.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn native_adapters() -> Vec<wgpu::Adapter> {
     let mut desc = crate::instance_descriptor_from_env();
     desc.backends = native_backends();
@@ -261,14 +261,14 @@ fn retain_vulkan_instance(instance: &wgpu::Instance, found: &[wgpu::Adapter]) {
 /// even lavapipe, where Mesa's llvmpipe or a GL-only driver still draws: through 0.48 it drew
 /// headless pictures there (#22109). A machine with any Vulkan adapter never starts OpenGL, so
 /// the EGL context that deadlocked against a Vulkan device (#10232) is never made next to one.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn gl_when_vulkan_has_none(vulkan_found: usize, env: Option<wgpu::Backends>) -> bool {
     !cfg!(any(target_os = "macos", target_os = "windows")) && vulkan_found == 0 && env.is_none_or(|e| e.contains(wgpu::Backends::GL))
 }
 
 /// Every adapter the native backends offer, best first, and the backends that were searched:
 /// the native ones, plus OpenGL where [`gl_when_vulkan_has_none`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn adapters() -> (Vec<wgpu::Adapter>, wgpu::Backends) {
     let mut searched = native_backends();
     let mut all = native_adapters();
@@ -297,7 +297,7 @@ pub struct Survey {
 }
 
 /// Every adapter the native backends offer, best first, and which one `policy` picks.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn survey(policy: Policy) -> Survey {
     let (all, searched) = adapters();
     let found: Vec<AdapterReport> = all.iter().map(|a| report(&a.get_info())).collect();
@@ -315,7 +315,7 @@ pub fn path_backends() -> wgpu::Backends {
 
 /// The path-tracer adapter `policy` picks among those `keep` accepts, with its report; `None`
 /// where `path_backends` is empty (`WGPU_BACKEND=dx12`) or no adapter qualifies.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn pick_path(policy: Policy, keep: impl Fn(&wgpu::AdapterInfo) -> bool) -> Option<(wgpu::Adapter, AdapterReport)> {
     let backends = path_backends();
     if backends.is_empty() {
@@ -335,7 +335,7 @@ pub fn pick_path(policy: Policy, keep: impl Fn(&wgpu::AdapterInfo) -> bool) -> O
 }
 
 /// The adapter `policy` picks, with its report; `None` when no adapter qualifies.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn pick(policy: Policy) -> Option<(wgpu::Adapter, AdapterReport)> {
     pick_among(adapters().0, policy)
 }
@@ -343,7 +343,7 @@ pub fn pick(policy: Policy) -> Option<(wgpu::Adapter, AdapterReport)> {
 /// Open the first device that works, in the existing adapter preference order. When both native
 /// backends on Windows (`VULKAN | DX12`) are eligible, check Vulkan for an admitted discrete GPU
 /// first so a standalone Vulkan card skips enumerating D3D12.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn open_headless_device(policy: Policy) -> crate::Result<(wgpu::Adapter, wgpu::Device, wgpu::Queue)> {
     let tag = |all: Vec<wgpu::Adapter>| {
         all.into_iter().map(|adapter| {
@@ -364,7 +364,7 @@ pub(crate) fn open_headless_device(policy: Policy) -> crate::Result<(wgpu::Adapt
     Ok((adapter, device, queue))
 }
 
-#[cfg(any(not(target_arch = "wasm32"), test))]
+#[cfg(any(not(all(target_arch = "wasm32", target_os = "unknown")), test))]
 fn open_preferring_discrete<T, U>(
     policy: Policy,
     first: impl FnOnce() -> Vec<(T, wgpu::DeviceType, AdapterReport)>,

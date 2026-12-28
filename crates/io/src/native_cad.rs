@@ -599,7 +599,7 @@ fn creo_siblings(file: &str) -> Option<solidcraft_cadmpeg::Siblings> {
 /// The folder of the Creo assembly at `file`: the current one for a bare name (`top.asm`), as the
 /// assembly itself is opened from there. `None` in the browser, where a name has no folder.
 fn creo_folder(file: &str) -> Option<std::path::PathBuf> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return None;
     }
     let dir = std::path::Path::new(file).parent()?;

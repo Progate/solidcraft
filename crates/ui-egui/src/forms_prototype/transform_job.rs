@@ -2,14 +2,14 @@
 use super::*;
 use solidcraft_engine::forms_prototype::FormTransformJob;
 use solidcraft_engine::forms_prototype::PreparedFormTransform;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::sync::mpsc::{Receiver, TryRecvError};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Owner {
     Pointer,
     Gizmo,
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     Numeric,
 }
 impl Owner {
@@ -17,7 +17,7 @@ impl Owner {
         match self {
             Self::Pointer => forms.drag.as_ref(),
             Self::Gizmo => forms.gizmo_drag.as_ref(),
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             Self::Numeric => None,
         }
     }
@@ -26,7 +26,7 @@ impl Owner {
         match self {
             Self::Pointer => forms.drag.as_mut(),
             Self::Gizmo => forms.gizmo_drag.as_mut(),
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             Self::Numeric => None,
         }
     }
@@ -35,9 +35,9 @@ impl Owner {
 type Outcome = Result<PreparedFormTransform, String>;
 struct Pending {
     sequence: u64,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     done: Receiver<Outcome>,
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     browser: browser_transform::Pending,
 }
 struct Gesture {
@@ -57,14 +57,14 @@ struct Gesture {
 pub(super) struct State {
     gesture: Option<Gesture>,
     reset_gizmo: bool,
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     pub(super) gate: Arc<std::sync::atomic::AtomicBool>,
 }
 
 /// Dense native edits and fit-qualified browser edits use the background pipeline.
 pub(super) fn source(app: &SolveApp) -> Option<FormTransformStamp> {
     let form = app.session.forms_prototype.as_ref()?;
-    let background = if cfg!(target_arch = "wasm32") { form.needs_fitted_transform() } else { form.hierarchy.is_some() };
+    let background = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { form.needs_fitted_transform() } else { form.hierarchy.is_some() };
     if !background {
         return None;
     }
@@ -163,7 +163,7 @@ pub(super) fn submit(
 }
 
 /// Numeric derived edits share the browser gesture worker, already released.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(super) fn one_shot(app: &mut SolveApp, ctx: &egui::Context, space: FormTargetSpace, mut parameters: serde_json::Value) {
     if active(app) {
         app.set_status(tr!(app, "forms.prototype.command_worker_busy").to_owned(), true);
@@ -252,7 +252,7 @@ fn poll(app: &mut SolveApp) {
     let Some(mut gesture) = app.forms_prototype.transform_job.gesture.take() else { return };
     let sequence = gesture.sequence;
     let result: Option<Outcome> = gesture.pending.as_mut().and_then(|pending| {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let _ = sequence;
             match pending.done.try_recv() {
@@ -261,7 +261,7 @@ fn poll(app: &mut SolveApp) {
                 Err(TryRecvError::Disconnected) => Some(Err("Form transform computation stopped".into())),
             }
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             pending.browser.poll(pending.sequence == sequence)
         }
@@ -305,7 +305,7 @@ fn prepare(app: &SolveApp, gesture: &Gesture) -> Result<FormTransformJob, String
     app.session.prepare_form_transform(gesture.space, params).map_err(|error| error.to_string())
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn dispatch(app: &mut SolveApp, ctx: &egui::Context) {
     let Some(gesture) = app.forms_prototype.transform_job.gesture.as_ref() else { return };
     if gesture.pending.is_some() || gesture.settled == Some(gesture.sequence) {
@@ -337,7 +337,7 @@ fn dispatch(app: &mut SolveApp, ctx: &egui::Context) {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn dispatch(app: &mut SolveApp, ctx: &egui::Context) {
     let Some(gesture) = app.forms_prototype.transform_job.gesture.as_ref() else { return };
     if gesture.pending.is_some() || gesture.settled == Some(gesture.sequence) {
@@ -383,7 +383,7 @@ fn dispatch(app: &mut SolveApp, ctx: &egui::Context) {
     }
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(super) fn flush_for_test(app: &mut SolveApp, ctx: &egui::Context) -> Result<(), String> {
     for _ in 0..4 {
         tick(app, ctx);
@@ -404,7 +404,7 @@ pub(super) fn flush_for_test(app: &mut SolveApp, ctx: &egui::Context) -> Result<
     Err("test transform worker did not settle the newest sample".into())
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(super) fn hold_for_test(app: &mut SolveApp) -> Result<(FormTransformJob, std::sync::mpsc::Sender<Outcome>), String> {
     let gesture = app.forms_prototype.transform_job.gesture.as_ref().ok_or("missing test transform gesture")?;
     let job = prepare(app, gesture)?;
@@ -416,7 +416,7 @@ pub(super) fn hold_for_test(app: &mut SolveApp) -> Result<(FormTransformJob, std
     Ok((job, tx))
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod tests {
     use super::*;
     use crate::forms_prototype::browser_transform::{BrowserTransformHost, BrowserTransformOutcome};

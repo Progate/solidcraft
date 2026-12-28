@@ -1093,7 +1093,7 @@ fn a_card_quotes_its_source_only_in_short_passages() {
 
 /// The list and the folder agree: each file in `crates/io/inputs/assets/materials/curated/` is listed once, in
 /// order, under its own id, with its own contents.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn the_curated_list_names_every_file_in_its_folder() {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("inputs/assets/materials/curated");

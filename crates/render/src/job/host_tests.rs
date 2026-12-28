@@ -5,7 +5,7 @@ fn fixed_request_metadata_bytes() -> u64 {
     request().retained_resource_metadata_bytes()
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod progressive_checkpoints {
     use super::*;
     use crate::job::{CpuProgressiveOptions, RaytraceOptions};
@@ -328,7 +328,7 @@ fn cooperative_raytrace_descriptor_matches_native_only_validation() {
     assert!(!host.descriptor_for(Integrator::Raytrace).unwrap().profiles.iter().any(|p| p.features.contains(&crate::RenderFeature::Refraction)));
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn native_raytrace_refraction_capability_resolves_preview_and_final_images() {
     let host = CpuHost::for_platform().unwrap();
@@ -511,7 +511,7 @@ fn a_foreign_frame_is_rejected_even_if_a_broken_host_puts_it_in_the_result_slot(
     assert_eq!(job.frame().err().unwrap().code, ErrorCode::WrongOwner);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn native_job_finishes_without_any_poll_or_ui_pump() {
     let host = CpuHost::for_platform().unwrap();
@@ -932,7 +932,7 @@ fn environment_payload_is_owned_by_admitted_work_not_retained_status() {
             shared: ImageHost::shared(MEMORY_LIMIT),
             kind: HostKind::Cooperative,
             running: Mutex::new(None),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             _worker: None,
         }));
         let source = Arc::new(crate::lighting::environment::EnvironmentSource::sky(Default::default(), 0.0, 1.0).unwrap());
@@ -978,7 +978,7 @@ fn texture_payload_is_owned_by_admitted_work_not_retained_status() {
             shared: ImageHost::shared(MEMORY_LIMIT),
             kind: HostKind::Cooperative,
             running: Mutex::new(None),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             _worker: None,
         }));
         use crate::job::textures::{PlanarFrame, RuntimeTextures, TextureBinding, TextureMap};
@@ -1026,7 +1026,7 @@ fn cpu_film_snapshots_refuse_registered_executors_without_acquiring_a_lease() {
     assert_eq!(host.admitted_bytes(), 0);
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32"), target_pointer_width = "64"))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown")), target_pointer_width = "64"))]
 #[test]
 fn native_cpu_envelopes_do_not_expand_registered_or_cooperative_pools() {
     use super::super::{CpuBudget, NATIVE_CPU_POOL_BYTES, RaytraceOptions};
@@ -1050,7 +1050,7 @@ fn native_cpu_envelopes_do_not_expand_registered_or_cooperative_pools() {
     assert_eq!(cpu.admitted_bytes(), 0);
 }
 
-#[cfg(all(not(target_arch = "wasm32"), target_pointer_width = "64"))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), target_pointer_width = "64"))]
 #[test]
 fn registered_large_pool_is_explicit_finite_and_accounted() {
     struct Envelope(u64);
@@ -1547,7 +1547,7 @@ fn failed_begin_releases_captured_scene_and_reservation_before_signalling() {
     assert_eq!(host.admitted_bytes(), 0);
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod cpu_output_masters {
     use super::*;
     use crate::job::{CpuProgressiveOptions, OutputOptions, RaytraceOptions};
@@ -1694,7 +1694,7 @@ fn registered_punctual_diagnostics_survive_work_release_and_retained_status_hand
     assert_eq!(host.admitted_bytes(), 0);
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod cpu_adaptive_checkpoints {
     use super::*;
     use crate::job::{
@@ -1813,7 +1813,7 @@ mod cpu_adaptive_checkpoints {
     }
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn celestial_cancelled_capture_retains_only_exact_boxes_and_fixed_header_until_last_handle_drop() {
     use super::super::{CpuPathOptions, CpuProgressiveOptions, CpuSky, RaytraceOptions, Sun};
@@ -1864,7 +1864,7 @@ fn celestial_cancelled_capture_retains_only_exact_boxes_and_fixed_header_until_l
     assert_eq!(plain.retained_resource_metadata_bytes(), fixed);
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod prepared_optical_submission {
     use super::*;
     use crate::job::{DielectricBoundary, DielectricOptions, RaytraceOptions};
@@ -2295,7 +2295,7 @@ mod capture_credit {
             shared: ImageHost::shared(limit),
             kind: HostKind::Cooperative,
             running: Mutex::new(None),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             _worker: None,
         }))
     }
@@ -2336,7 +2336,7 @@ mod capture_credit {
         assert_eq!(host.admitted_bytes(), 0);
     }
 
-    #[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     fn cpu(limit: u64) -> ImageHost {
         ImageHost(Arc::new(Owner {
             executor: None,
@@ -2346,7 +2346,7 @@ mod capture_credit {
             _worker: None,
         }))
     }
-    #[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     fn mapped() -> (ProductScene, ImageRequest, Weak<Vec<u8>>) {
         use crate::{
             job::{
@@ -2414,7 +2414,7 @@ mod capture_credit {
         });
         (source, image, weak)
     }
-    #[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn capture_cpu_exact_cap_transfer_keeps_real_map_png_raw_and_releases_only_work_backing() {
         let render = |capture_excess: Option<u64>| {
@@ -2481,7 +2481,7 @@ mod capture_credit {
         assert_eq!(original, render(Some(4096)), "retired capture scratch must not alter the actual mapped image or retained lease split");
     }
 
-    #[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn capture_errors_drop_typed_resources_before_outer_credit_and_reject_context_changes() {
         let (scene, image, weak) = mapped();
@@ -2541,7 +2541,7 @@ mod capture_credit {
             assert_eq!(other.admitted_bytes(), 0);
         }
     }
-    #[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn capture_extension_counts_independent_retained_owner_at_exact_cpu_profile_boundary() {
         let host = cpu(MEMORY_LIMIT);
@@ -2558,7 +2558,7 @@ mod capture_credit {
         drop(plan);
         assert_eq!(host.admitted_bytes(), 0);
     }
-    #[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn capture_pool_failure_and_cancelled_prepared_keep_credit_until_owned_backing_drops() {
         let (scene, image, weak) = mapped();
@@ -2595,7 +2595,7 @@ mod capture_credit {
         assert!(weak.upgrade().is_none());
         assert_eq!(host.admitted_bytes(), 0);
     }
-    #[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn capture_rechecks_actual_registered_layout_after_admission_before_merging_credit() {
         let (scene, mut image, weak) = mapped();
@@ -2614,7 +2614,7 @@ mod capture_credit {
         assert_eq!(host.admitted_bytes(), 0);
         assert!(host.0.shared.queue.lock().unwrap().is_empty());
     }
-    #[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+    #[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn capture_registered_factory_failure_releases_source_credit_and_preserves_only_record_summary() {
         let (scene, mut image, weak) = mapped();
@@ -2640,7 +2640,7 @@ mod capture_credit {
     }
 }
 
-#[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "raytrace-cpu", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn actual_cpu_texture_worker_releases_sources_after_completion_or_cancel_while_status_is_retained() {
     use crate::job::textures::{PlanarFrame, RuntimeTextures, TextureBinding, TextureMap};
@@ -2728,7 +2728,7 @@ fn actual_cpu_texture_worker_releases_sources_after_completion_or_cancel_while_s
 
 // The native worker checks `stop` and starts waiting while it holds the queue lock. A stop sent
 // in between must still wake it, else joining the worker waits for good (#14500).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_stop_sent_while_the_worker_is_about_to_wait_still_wakes_it() {
     use std::sync::mpsc::sync_channel;
@@ -2765,7 +2765,7 @@ fn a_stop_sent_while_the_worker_is_about_to_wait_still_wakes_it() {
 /// A host closed for a process exit waits until its worker has dropped the work it held: a
 /// cancelled job reports `Cancelled` first, and its work (a GPU job, with its device) goes after
 /// (#26384). The work here cannot be dropped until the test lets it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_closed_host_waits_until_its_worker_has_dropped_the_cancelled_work() {
     use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
@@ -2830,7 +2830,7 @@ fn a_closed_host_waits_until_its_worker_has_dropped_the_cancelled_work() {
 /// finished job's work, and a GPU driver call there may never return (#26384). Here another thread
 /// holds the lock; the close still keeps to its limit, and the job ends cancelled once the lock is
 /// free.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_closed_host_keeps_to_its_limit_while_the_running_jobs_status_is_locked() {
     use std::sync::mpsc::{SyncSender, sync_channel};
@@ -2886,7 +2886,7 @@ fn a_closed_host_keeps_to_its_limit_while_the_running_jobs_status_is_locked() {
 
 /// The limit covers the whole close: a queued job's status lock, held by any other thread, doesn't
 /// hold the close past it. Once the lock is free, the queued job ends cancelled too.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_closed_host_keeps_to_its_limit_while_a_queued_jobs_status_is_locked() {
     use std::sync::mpsc::{SyncSender, sync_channel};
@@ -2951,7 +2951,7 @@ fn a_closed_host_keeps_to_its_limit_while_a_queued_jobs_status_is_locked() {
 
 /// A host with no worker (the browser's, pumped by its caller) keeps to the limit as well, with a
 /// queued job's status locked; the job ends cancelled once the lock is free.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_closed_host_without_a_worker_keeps_to_its_limit_while_a_queued_jobs_status_is_locked() {
     use std::sync::mpsc::sync_channel;
@@ -2978,7 +2978,7 @@ fn a_closed_host_without_a_worker_keeps_to_its_limit_while_a_queued_jobs_status_
 
 /// When the cancelling thread can't start, the close still stops the worker, waiting for no
 /// lock: the running job ends cancelled, and a locked queued job is left as it is.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_close_whose_thread_cannot_start_still_stops_the_worker_without_waiting_for_a_lock() {
     use std::sync::mpsc::{SyncSender, sync_channel};
@@ -3015,7 +3015,7 @@ fn a_close_whose_thread_cannot_start_still_stops_the_worker_without_waiting_for_
     assert_eq!(running.wait_timeout(Duration::from_secs(60)).unwrap().progress.phase, Phase::Cancelled);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn registered_preview_and_final_profiles_keep_capture_identity_and_completed_mode() {
     struct TwoModes;
@@ -3054,7 +3054,7 @@ fn registered_preview_and_final_profiles_keep_capture_identity_and_completed_mod
     assert!(job.frame().unwrap().is_some());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn prepared_image_mode_pins_the_final_profile_limits_and_scratch_before_job_creation() {
     struct ChangingDescriptor(Arc<AtomicU64>);
@@ -3097,7 +3097,7 @@ fn prepared_image_mode_pins_the_final_profile_limits_and_scratch_before_job_crea
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod native_memory_admission {
     use super::*;
     use crate::job::NativeMemoryPolicy;

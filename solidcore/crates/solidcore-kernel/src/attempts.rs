@@ -227,7 +227,7 @@ mod enabled {
         parent: Option<u64>,
         depth: usize,
         path: &'static str,
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         start: std::time::Instant,
         pub(super) notes: Vec<(&'static str, String)>,
     }
@@ -275,16 +275,16 @@ mod enabled {
             parent,
             depth,
             path,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             start: std::time::Instant::now(),
             notes: Vec::new(),
         }
     }
 
     pub(super) fn close(o: Open, outcome: &'static str, reason: Option<String>) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let ms = Some(o.start.elapsed().as_secs_f64() * 1000.0);
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let ms = None;
         STACK.with(|s| {
             let mut s = s.borrow_mut();

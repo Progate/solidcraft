@@ -28,7 +28,7 @@ const MOST_WORKERS: usize = 32;
 const MOST_STARTED: usize = 8;
 
 /// A kept worker's stack, as `solidcore_par`'s threads take.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const WORKER_STACK: usize = 16 << 20;
 
 std::thread_local! {
@@ -59,7 +59,7 @@ impl Drop for NestingItem {
 /// Whether the calling thread works out an item of a [`work_beside_nesting`] call on the kept
 /// pool (a body's face), whose own items (its trim pieces) may be shared over that pool.
 fn nesting_item() -> bool {
-    cfg!(not(target_arch = "wasm32")) && NESTING_ITEM.with(core::cell::Cell::get)
+    cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) && NESTING_ITEM.with(core::cell::Cell::get)
 }
 
 /// How many threads a call shares its items over when the machine offers `available`: every
@@ -161,7 +161,7 @@ pub(crate) mod failing {
 /// the first call that shares items out; `None` when they cannot start (the items are then
 /// worked out one after another). Their threads are marked as [`work_beside`]'s workers, so
 /// an item that asks for items of its own works them out itself and never waits on the pool.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn pool() -> Option<&'static rayon::ThreadPool> {
     static POOL: std::sync::OnceLock<Option<rayon::ThreadPool>> = std::sync::OnceLock::new();
     POOL.get_or_init(|| {
@@ -177,13 +177,13 @@ fn pool() -> Option<&'static rayon::ThreadPool> {
 }
 
 /// The pool taken by one call ([`PoolHeld::take`]) until dropped, also by a panic.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct PoolHeld;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 static POOL_BUSY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl PoolHeld {
     /// The pool, where no other call holds it.
     fn take() -> Option<Self> {
@@ -195,7 +195,7 @@ impl PoolHeld {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Drop for PoolHeld {
     fn drop(&mut self) {
         POOL_BUSY.store(false, std::sync::atomic::Ordering::Release);
@@ -291,7 +291,7 @@ pub(crate) fn work_beside_within<T: Send>(
     n: usize,
     work: impl Fn(&Kernel, usize) -> T + Sync,
 ) -> Option<Vec<(T, Counted)>> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if nesting_item() {
         use std::sync::atomic::AtomicUsize;
         use std::sync::{Mutex, PoisonError};
@@ -325,7 +325,7 @@ fn share<T: Send>(
 ) -> Option<Vec<(T, Counted)>> {
     use std::sync::atomic::AtomicUsize;
     use std::sync::{Mutex, PoisonError};
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = nesting;
     if declines(k) {
         return None;
@@ -338,9 +338,9 @@ fn share<T: Send>(
     let made: Vec<Mutex<Option<(T, Counted)>>> = (0..n).map(|_| Mutex::new(None)).collect();
     let (next, made) = (&next, &made[..]);
     // (the browser build shares its items over its worker pool, through solidcore_par)
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let all_done = on_threads_started_now(k, workers, next, made, work);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let all_done = if rayon::current_thread_index().is_some() {
         on_threads_started_now(k, workers, next, made, work)
     } else {
@@ -387,7 +387,7 @@ fn share<T: Send>(
 /// does, any taker still waiting: another face's pieces, or the outer call's faces). Their
 /// items are no nesting call's items: theirs they work out themselves. Whether every item
 /// finished without a panic; `None` where the pool cannot start.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn nested<T: Send>(
     k: &Kernel,
     workers: usize,
@@ -519,7 +519,7 @@ fn on_threads_started_now<T: Send>(
         .all(|done| done)
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod tests {
     use super::*;
 

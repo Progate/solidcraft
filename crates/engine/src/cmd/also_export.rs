@@ -109,7 +109,7 @@ pub fn export_beside(s: &mut Session, design: &str, formats: &[&str], writer: Op
 /// `path` in one atomic write. `option` is a `file.export` parameter and its value, left out when
 /// `None`. The error leaves out `path`, which the caller reports with it.
 fn export_one(s: &mut Session, design: &str, path: &str, option: (&str, Option<&str>)) -> std::result::Result<(), String> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return Err("the browser keeps only the design file".into());
     }
     // A save preserves unread inputs, but replacing a sibling with geometry built

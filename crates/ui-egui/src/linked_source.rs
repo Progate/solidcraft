@@ -252,7 +252,7 @@ pub(crate) type Stamp = Option<(std::time::SystemTime, u64)>;
 /// Run `component.links` once when disk link tracking is active (`on`, non-wasm, and the design
 /// has links).
 fn query_links(session: &mut solidcraft_engine::Session, on: bool) -> Option<Value> {
-    if cfg!(target_arch = "wasm32") || !on || session.doc.links.is_empty() {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) || !on || session.doc.links.is_empty() {
         return None;
     }
     session.execute("component.links", &json!({})).ok()
@@ -2068,7 +2068,7 @@ mod tests {
     fn step_links_refresh_on_tab_return_obey_preferences_and_offer_link_actions() {
         let shot = |app: &mut SolveApp, name: &str| {
             if let Some(folder) = solidcraft_engine::geom::env::var("SCENARIO_SHOTS") {
-                #[cfg(not(target_arch = "wasm32"))]
+                #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                 if solidcraft_engine::capture::installed().is_none() {
                     solidcraft_engine::capture::install(Arc::new(|scene, cam, width, height| {
                         let (rgba, renderer) = solidcraft_gpu::env::headless_rgba(scene, cam, width, height)?;

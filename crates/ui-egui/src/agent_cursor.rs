@@ -453,7 +453,7 @@ pub fn intercept(app: &mut SolveApp, req: &crate::control::ControlRequest) -> bo
                 return false;
             }
             let spec = solidcraft_engine::find_command(cmd);
-            let off_thread_break_link = cfg!(not(target_arch = "wasm32"))
+            let off_thread_break_link = cfg!(not(all(target_arch = "wasm32", target_os = "unknown")))
                 && app.apply_off_thread.is_some()
                 && app.preferences.agent_off_thread
                 && spec.is_some_and(|spec| spec.id == "component.break_link");
@@ -1064,7 +1064,7 @@ mod tests {
     /// Off-thread `component.break_link` never queues a synchronous cursor `Job`, but still
     /// preserves cursor feedback (position, anchor, and click ripple) at both Instant and timed
     /// speeds while letting the off-thread worker take the request (#35347).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn off_thread_break_link_preserves_cursor_feedback_without_queuing_a_job() {
         for speed in [json!("instant"), json!(1)] {

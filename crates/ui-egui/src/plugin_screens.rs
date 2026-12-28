@@ -48,28 +48,28 @@ enum Msg {
 
 /// A screen's shader and the GPU it draws with. Plugin shaders are desktop only: on the web a
 /// screen never has one.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 type Effect = crate::plugin_screen_shader::Effect;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 type Gpu = egui_wgpu::RenderState;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) enum Effect {}
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 type Gpu = ();
 
 /// The window's GPU, for screen shaders.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn gpu(app: &SolveApp) -> Option<Gpu> {
     app.plugin_shaders.render_state().cloned()
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn gpu(_: &SolveApp) -> Option<Gpu> {
     None
 }
 
 /// Versions of frames and pictures: each new one has the next.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 static VERSION: AtomicU64 = AtomicU64::new(1);
 
 /// One running screen.
@@ -83,12 +83,12 @@ pub(crate) struct Run {
     /// No frames: its shader draws it alone, and it never takes the keys.
     shader_only: bool,
     /// The size of its shader's picture and the rate it is drawn at.
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     picture_size: [u32; 2],
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     rate: u32,
     /// The shader's last picture.
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     picture: Option<Frame>,
     /// Seconds it has been shown and not paused (the shader's `sc.time`), and when that was last counted.
     run_time: f64,
@@ -754,17 +754,17 @@ fn shown_frame(
         run.run_time += (now - at).clamp(0.0, 0.1);
     }
     run.counted_at = Some(now);
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (rs, settings, failed);
         if run.shader_only { None } else { raw }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     shaded(run, raw, rs, ctx, settings, failed)
 }
 
 /// [`shown_frame`] for a screen that may have a shader: it draws, and the picture is shown.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn shaded(
     run: &mut Run,
     raw: Option<Frame>,

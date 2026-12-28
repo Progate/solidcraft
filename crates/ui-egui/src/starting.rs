@@ -170,13 +170,13 @@ impl<T> Starting<T> {
 /// Work done on a thread of its own for a setup step (the 3D view's shader compile), whose result
 /// a later frame picks up. The thread asks for a frame when it is done, so the result is taken at
 /// once rather than at the page's next redraw.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub struct Worker<R> {
     done: std::sync::mpsc::Receiver<R>,
 }
 
 /// Where a [`Worker`]'s work is.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Debug, PartialEq, Eq)]
 pub enum Poll<R> {
     /// Still running.
@@ -188,7 +188,7 @@ pub enum Poll<R> {
     Failed,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl<R: Send + 'static> Worker<R> {
     /// Run `work` on a thread named `name`; `wake` gets a frame when it is done. An error when the
     /// thread can't be started: the caller runs the work itself.
@@ -465,7 +465,7 @@ mod tests {
         assert!(starting.settled());
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_worker_hands_its_result_to_a_later_frame_and_asks_for_it() {
         let ctx = egui::Context::default();
@@ -490,7 +490,7 @@ mod tests {
         assert_eq!(worker.poll(), Poll::Failed, "the result is taken once");
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_worker_is_complete_even_if_the_repaint_callback_is_blocked() {
         let (entered, repainting) = std::sync::mpsc::channel();
@@ -513,7 +513,7 @@ mod tests {
         assert_eq!(after, Poll::Failed);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_worker_whose_thread_panics_fails_instead_of_running_forever() {
         let worker: Worker<u32> = Worker::spawn("test worker", egui::Context::default(), || panic!("the driver gave up")).unwrap();
@@ -521,7 +521,7 @@ mod tests {
         assert_eq!(worker.poll(), Poll::Failed);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn closing_waits_for_the_worker_but_not_forever() {
         let (go, gate) = std::sync::mpsc::channel::<()>();

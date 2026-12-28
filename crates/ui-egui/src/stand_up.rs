@@ -285,11 +285,11 @@ pub fn offer(app: &mut SolveApp, path: &str, before: &[String], result: Option<&
     // The estimate meshes the bodies. Just after an open they are being meshed beside the window
     // (`open_meshing`), and meshing them here waited for that: the window stood still for a
     // second or more on a large assembly. The offer comes when the estimate is made, beside it.
-    if cfg!(not(target_arch = "wasm32")) && crate::open_meshing::active(app) {
+    if cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) && crate::open_meshing::active(app) {
         app.stand_up_later = Some(Later {
             asked,
             revision: app.session.authoring_revision(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             worker: None,
         });
         return;
@@ -339,7 +339,7 @@ pub(crate) struct Later {
     /// The design's authoring revision when it was asked: a design changed meanwhile drops the
     /// offer, one whose tab was only left and shown again does not.
     revision: u64,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     worker: Option<crate::starting::Worker<Upright>>,
 }
 
@@ -353,7 +353,7 @@ pub(crate) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
         app.stand_up_later = None;
         return;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use crate::starting::{Poll, Worker};
         let upright = match &later.worker {
@@ -384,7 +384,7 @@ pub(crate) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
             later.asked.offer(app, Some(upright));
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = ctx;
         if let Some(later) = app.stand_up_later.take() {

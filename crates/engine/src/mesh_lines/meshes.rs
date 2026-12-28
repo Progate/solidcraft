@@ -18,9 +18,9 @@ use super::progress::Stage;
 use crate::params::bad;
 use crate::{Result, Session};
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) const WORKERS: usize = 8;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) const WORKERS: usize = 1;
 /// The most threads [`every_core`] gives.
 const MOST_CORES: usize = 64;
@@ -31,11 +31,11 @@ const MOST_CORES: usize = 64;
 /// cap of [`WORKERS`]: the result is the same on any number of threads. The browser build keeps
 /// [`WORKERS`].
 pub(crate) fn every_core() -> usize {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         std::thread::available_parallelism().map_or(1, usize::from).clamp(1, MOST_CORES)
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         WORKERS
     }

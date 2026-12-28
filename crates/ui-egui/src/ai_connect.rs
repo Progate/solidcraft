@@ -19,7 +19,7 @@ pub struct State {
 
 /// Start managing the client files for this run (the desktop app's normal launch).
 pub fn begin(app: &mut SolveApp) {
-    app.ai_connect.armed = !cfg!(target_arch = "wasm32");
+    app.ai_connect.armed = !cfg!(all(target_arch = "wasm32", target_os = "unknown"));
 }
 
 /// The clients already announced, so a client is named once however often its entry is made again.
@@ -57,7 +57,7 @@ pub fn client_name(id: &str) -> &str {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn spawn(remove: bool) -> Option<std::sync::mpsc::Receiver<Vec<&'static str>>> {
     use solidcraft_engine::agent_setup as setup;
     let cli = crate::agent_chat::find_cli()?;
@@ -83,7 +83,7 @@ fn spawn(remove: bool) -> Option<std::sync::mpsc::Receiver<Vec<&'static str>>> {
     Some(rx)
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn spawn(_remove: bool) -> Option<std::sync::mpsc::Receiver<Vec<&'static str>>> {
     None
 }

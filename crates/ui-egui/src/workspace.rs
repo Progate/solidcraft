@@ -3027,7 +3027,7 @@ mod tests {
         assert!(h.app.session.take_sketch_finish_event().is_none());
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn workspace_switcher_prefers_local_mru_then_foreign_mru_then_opens_a_view() {
         use solidcraft_views::ViewKind;
@@ -3168,7 +3168,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_scoped_sheet_window_restores_outer_ribbon_history_receiver_and_focus_order() {
         use solidcraft_views::ViewKind;
@@ -3198,7 +3198,7 @@ mod tests {
         assert_eq!(app.session.view_context.recent(), recent);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     /// #20578: a Sheet tab shows its sheet. Activating it brings the Drawing workspace and ribbon,
     /// and a Sheet view popped out to a new window opens on the sheet, not on the model in Design.
     #[test]

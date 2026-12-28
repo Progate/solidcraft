@@ -2807,7 +2807,7 @@ mod tests {
     /// along a canopy 1.1 m by 1.78 m, every fit point a crossing. Run by hand, without other
     /// builds running:
     /// `cargo test -p solidcraft-kernel --profile profiling --lib benchmark_network_of_drawn_splines -- --ignored --nocapture`.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     #[ignore = "benchmark: run by hand"]
     fn benchmark_network_of_drawn_splines() {

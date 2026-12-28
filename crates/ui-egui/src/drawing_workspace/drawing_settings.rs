@@ -32,7 +32,7 @@ pub(crate) struct Settings {
 /// hundred milliseconds for a font that isn't installed, so it runs on a worker, not in a frame.
 enum Note {
     Ready(Option<String>),
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     Looking(crate::starting::Worker<Option<String>>),
 }
 
@@ -41,7 +41,7 @@ impl Note {
     /// has no threads or font folders).
     fn look_up(ctx: &egui::Context, font: &str) -> Self {
         let make = |font: &str| solidcraft_engine::sketch::paper_font_note(&solidcraft_engine::sketch::font_dirs(), font);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let owned = font.to_owned();
             if let Ok(worker) = crate::starting::Worker::spawn("font note", ctx.clone(), move || make(&owned)) {
@@ -54,7 +54,7 @@ impl Note {
 
     /// The note once it is made; none while the lookup runs. Never waits.
     fn poll(&mut self) -> Option<String> {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Note::Looking(worker) = self {
             *self = match worker.poll() {
                 crate::starting::Poll::Running => return None,
@@ -64,7 +64,7 @@ impl Note {
         }
         match self {
             Note::Ready(note) => note.clone(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Note::Looking(_) => None,
         }
     }
@@ -72,7 +72,7 @@ impl Note {
     fn looking(&self) -> bool {
         match self {
             Note::Ready(_) => false,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Note::Looking(_) => true,
         }
     }

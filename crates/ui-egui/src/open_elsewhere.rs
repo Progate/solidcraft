@@ -114,7 +114,7 @@ pub struct LockPrompt {
 
 /// Keep lock files for the designs this app opens (the desktop app; never the browser or tests).
 pub fn start(app: &mut SolveApp) {
-    if !cfg!(target_arch = "wasm32") {
+    if !cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         app.locks = Some(Locks::default());
     }
 }
@@ -182,7 +182,7 @@ pub fn close(app: &mut SolveApp) {
 /// Before an interactive Open of a design: when another SolidCraft has it open, hold the request
 /// and ask (`None`); otherwise hand it back to be opened. Insert Design only reads the file, and a
 /// read-only open (`solidcraft --read-only`) never writes it, so neither asks.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 pub(crate) fn check_open(app: &mut SolveApp, request: Request) -> Option<Request> {
     if app.locks.is_none()
         || request.reply.is_some()
@@ -269,9 +269,9 @@ pub fn answer_lock(app: &mut SolveApp, answer: LockAnswer) {
 
 /// Open the held request now that it is answered (without asking again).
 fn reopen(app: &mut SolveApp, request: Request) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let _ = crate::file_load::queue(app, request);
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = crate::file_load::begin_request(app, request);
 }
 

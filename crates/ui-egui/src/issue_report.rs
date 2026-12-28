@@ -2103,7 +2103,7 @@ mod tests {
     /// #6878: Save design… writes the whole design as one `.json` file for the report, a copy:
     /// the open design keeps its own file and nothing goes on the undo stack.
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn issue_report_save_design_writes_a_copy_to_attach() {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
@@ -2554,7 +2554,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn issue_report_native_file_drop_cannot_import_behind_review() {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;

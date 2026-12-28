@@ -270,7 +270,7 @@ impl OpCheck {
         self.done.filter(|(k, _)| *k == key).map(|(_, r)| r)
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn start(&mut self, key: u64, ahead: solidcraft_engine::Ahead, cmds: Vec<(String, Value)>, revision: u64, check: Check) {
         let (tx, rx) = std::sync::mpsc::channel();
         let job = cmds.clone();
@@ -299,7 +299,7 @@ impl OpCheck {
     }
 
     /// No threads on the web: check right away.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn start(&mut self, key: u64, ahead: solidcraft_engine::Ahead, cmds: Vec<(String, Value)>, revision: u64, check: Check) {
         let (result, evaluated) = run(ahead, &cmds, check);
         self.done = Some((key, result));
@@ -451,7 +451,7 @@ pub fn update(app: &mut SolveApp, d: &mut Dialog) {
 /// then (T-4536); OK waits for it as for a check. Another operation runs nothing ahead. Not on
 /// the web, where it would hold the window at every change of the inputs instead of once.
 fn join_ahead(app: &mut SolveApp, d: &mut Dialog, op: usize) {
-    if op != JOIN || cfg!(target_arch = "wasm32") {
+    if op != JOIN || cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         app.op_check.abandon();
         return;
     }

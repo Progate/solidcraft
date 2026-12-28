@@ -11,7 +11,7 @@ use super::{
 
 const SIZE: u32 = 256;
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[path = "projected_shadow_measurement.rs"]
 mod measurement;
 
@@ -499,7 +499,7 @@ struct B { @builtin(position) pos:vec4<f32>, @location(0) uv:vec2<f32> };
 mod tests {
     use super::*;
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn shadow_cache_reuses_camera_motion_refreshes_clipping_and_releases_disabled_images() -> Result<(), Box<dyn std::error::Error>> {
         use super::super::{Frame, GpuScene, GpuTarget, Renderer};
@@ -715,7 +715,7 @@ mod tests {
 
     /// A device that refuses buffers (here, a destroyed one) leaves the view without a ground
     /// shadow, instead of `create_buffer_init`'s panic "Failed to get mapped range" (#11427).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn destroyed_device_leaves_no_ground_shadow_instead_of_panicking() {
         let (_adapter, device, _queue) = match crate::open_own_headless(crate::test_env::policy()) {

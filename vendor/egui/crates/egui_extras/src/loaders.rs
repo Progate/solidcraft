@@ -65,7 +65,7 @@
 ///
 /// See [`egui::load`] for more information about how loaders work.
 pub fn install_image_loaders(ctx: &egui::Context) {
-    #[cfg(all(not(target_arch = "wasm32"), feature = "file"))]
+    #[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "file"))]
     if !ctx.is_loader_installed(self::file_loader::FileLoader::ID) {
         ctx.add_bytes_loader(alloc::sync::Arc::new(
             self::file_loader::FileLoader::default(),
@@ -110,7 +110,7 @@ pub fn install_image_loaders(ctx: &egui::Context) {
     }
 
     #[cfg(all(
-        any(target_arch = "wasm32", not(feature = "file")),
+        any(all(target_arch = "wasm32", target_os = "unknown"), not(feature = "file")),
         not(feature = "http"),
         not(feature = "image"),
         not(feature = "svg")
@@ -120,7 +120,7 @@ pub fn install_image_loaders(ctx: &egui::Context) {
     let _ = ctx;
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod file_loader;
 
 #[cfg(feature = "http")]

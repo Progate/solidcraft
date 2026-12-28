@@ -6,10 +6,10 @@ use serde_json::{Value, json};
 use solidcraft_engine::render_preparation::Kind;
 
 pub(crate) fn enabled(app: &SolveApp) -> bool {
-    !cfg!(target_arch = "wasm32") && app.apply_off_thread.is_some()
+    !cfg!(all(target_arch = "wasm32", target_os = "unknown")) && app.apply_off_thread.is_some()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod native {
     use super::*;
     use crate::control::ControlRequest;
@@ -1405,10 +1405,10 @@ mod native {
         None
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) use native::{State, begin_batch_ui, begin_ui, busy, cancel, control, document_closing, inspect, inspect_batches, progress, tick};
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod web {
     use super::*;
     #[derive(Default)]
@@ -1440,8 +1440,8 @@ mod web {
         Some(req)
     }
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) use web::{State, begin_batch_ui, begin_ui, busy, cancel, control, document_closing, inspect, inspect_batches, progress, tick};
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) use native::{test_configure, test_disconnect_input};

@@ -54,7 +54,7 @@ pub fn tick(app: &mut SolveApp) -> bool {
         }
         app.drawing_job = None;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         // Nothing long waiting: the dimensions out of date are read here (they are quick), and a
         // picture set up draws its bands for a few milliseconds, as `step` does.

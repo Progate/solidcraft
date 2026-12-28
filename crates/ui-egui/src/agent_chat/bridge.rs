@@ -566,17 +566,17 @@ fn retract_if_failed(chat: &mut AgentChat, at: Option<usize>) -> Result<(), Stri
     Err(format!("the Assistant could not start, so nothing was sent: {why}"))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn connect_active(app: &mut SolveApp, ctx: &egui::Context) {
     super::connect(app, ctx);
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn connect_active(_app: &mut SolveApp, _ctx: &egui::Context) {}
 
 /// Start the agent of a tab behind the shown one, as the shown tab's Connect does: the agent that
 /// tab's conversation picked (else the default), on an endpoint of its own for its tools.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn connect_background(app: &mut SolveApp, index: usize, ctx: &egui::Context) {
     let entries = agents::entries(app);
     let SolveApp { docs, preferences, services, agent_chat, .. } = app;
@@ -589,7 +589,7 @@ fn connect_background(app: &mut SolveApp, index: usize, ctx: &egui::Context) {
     agent_chat.control_starter = starter;
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn connect_background(_app: &mut SolveApp, _index: usize, _ctx: &egui::Context) {}
 
 /// `assistant.send {prompt, document?}`: send `prompt` to the Assistant of the tab: its turn starts
@@ -706,7 +706,7 @@ fn clear_conversation(
     switch_agent: Option<String>,
 ) {
     chat.confirm_new = false;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         chat.export_tools = None;
         chat.transcript_cache.clear();
@@ -733,7 +733,7 @@ fn clear_conversation(
     chat.seen_design = None;
     chat.discard_end |= running;
     chat.model_revert = None;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         chat.api_service_tier = None;
         if let Some(b) = chat.backend.as_mut() {

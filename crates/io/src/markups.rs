@@ -507,11 +507,11 @@ pub fn read(set: &str) -> Result<Set, String> {
 
 /// The set's lock, held while it lives (nothing in the browser, which has one writer).
 struct Held {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     _file: std::fs::File,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn lock(folder: &str) -> Result<Held, String> {
     let path = format!("{folder}/lock");
     vfs::check_new(&path).map_err(|e| format!("{path}: {e}"))?;
@@ -523,7 +523,7 @@ fn lock(folder: &str) -> Result<Held, String> {
     Ok(Held { _file: file })
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn lock(_folder: &str) -> Result<Held, String> {
     Ok(Held {})
 }

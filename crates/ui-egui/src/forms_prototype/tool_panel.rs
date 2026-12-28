@@ -213,7 +213,7 @@ fn form_state_unavailable(form: &solidcraft_engine::forms_prototype::Form, mode:
     if mode == Some(Mode::Collapse)
         && let Some(hierarchy) = &form.hierarchy
     {
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return Some("forms.collapse.desktop_required");
         }
         if !hierarchy.supports_boundary_collapse()
@@ -235,7 +235,7 @@ fn form_state_unavailable(form: &solidcraft_engine::forms_prototype::Form, mode:
     if mode == Some(Mode::Unweld)
         && let Some(hierarchy) = &form.hierarchy
     {
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return Some("forms.unweld.refined_desktop_required");
         }
         if !hierarchy.supports_refined_unweld()
@@ -254,7 +254,7 @@ fn form_state_unavailable(form: &solidcraft_engine::forms_prototype::Form, mode:
     if mode == Some(Mode::EraseFill)
         && let Some(hierarchy) = &form.hierarchy
     {
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return Some("forms.fill.erase_desktop_required");
         }
         if !hierarchy.supports_hole_restoration() || form.matching.is_some() || form.symmetry.is_some() {
@@ -264,7 +264,7 @@ fn form_state_unavailable(form: &solidcraft_engine::forms_prototype::Form, mode:
     if mode == Some(Mode::Fill)
         && let Some(hierarchy) = &form.hierarchy
     {
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return Some("forms.fill.desktop_required");
         }
         if !hierarchy.supports_hole_restoration() || form.matching.is_some() {
@@ -330,7 +330,7 @@ pub(super) fn topology_unavailable(app: &SolveApp, tool: &str) -> Option<&'stati
         if app.forms_prototype.elements.len() != 1 {
             return Some("forms.fill.select_cap_only");
         }
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return Some("forms.fill.cap_delete_desktop");
         }
     }
@@ -1335,7 +1335,7 @@ fn compute(app: &mut SolveApp, ctx: &egui::Context, state: &mut State, given: se
     let refined_unweld = state.mode == Mode::Unweld && form.hierarchy.is_some();
     let refined_collapse = state.mode == Mode::Collapse && form.hierarchy.is_some();
     let needs_native = refined_erase || refined_unweld || refined_collapse || given["topology"]["fill_mode"] == "new_cap";
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let permit = if needs_native {
             let Some(permit) = finish::permit(app) else {
@@ -1368,10 +1368,10 @@ fn compute(app: &mut SolveApp, ctx: &egui::Context, state: &mut State, given: se
             Err(error) => refuse(state, given, error.to_string()),
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         if needs_native {
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             {
                 let message = if refined_collapse {
                     "forms.collapse.desktop_required"
@@ -1390,7 +1390,7 @@ fn compute(app: &mut SolveApp, ctx: &egui::Context, state: &mut State, given: se
         compute_sync(app, state, given);
     }
 }
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn compute_sync(app: &mut SolveApp, state: &mut State, given: serde_json::Value) {
     match app.session.execute("form.prototype.tool.preview", &given) {
         Ok(reply) => {
@@ -1464,14 +1464,14 @@ pub(super) fn can_take_back_point(app: &SolveApp) -> bool {
 pub(super) fn take_back_point(app: &mut SolveApp) -> bool {
     app.forms_prototype.tool_panel.as_mut().is_some_and(|state| state.mode == Mode::AddFace && face_points_panel::take_back(state))
 }
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 /// Tests: wait for the open tool's preview (see [`super::wait_for_workers`]).
 pub(super) fn wait_for_worker(app: &mut SolveApp) {
     if let Some(pending) = app.forms_prototype.tool_panel.as_mut().and_then(|state| state.pending.as_mut()) {
         super::wait_for_answer(&mut pending.done);
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// A preview is in flight from the moment its request changes: while it waits out the typing pause or
 /// for the command worker (`desired` ahead of `applied`, not refused) as well as once it runs.
 pub(super) fn in_flight(app: &SolveApp) -> bool {
@@ -1561,14 +1561,14 @@ mod tests {
             assert_eq!(app.session.forms_prototype.as_ref().unwrap().inspect()["undo"], undo);
             assert_eq!(app.forms_prototype.elements, selection);
         }
-        let erase_reason = if cfg!(target_arch = "wasm32") { "forms.fill.erase_desktop_required" } else { "forms.prototype.select_faces_for_tool" };
+        let erase_reason = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { "forms.fill.erase_desktop_required" } else { "forms.prototype.select_faces_for_tool" };
         assert_eq!(unavailable(&app, Mode::EraseFill), Some(erase_reason));
         start(&mut app, Mode::EraseFill);
         assert!(!active(&app));
         assert_eq!(app.session.forms_prototype.as_ref().unwrap().definition(), before);
         assert_eq!(app.session.forms_prototype.as_ref().unwrap().inspect()["undo"], undo);
         assert_eq!(app.forms_prototype.elements, selection);
-        let fill_reason = if cfg!(target_arch = "wasm32") { "forms.fill.desktop_required" } else { "forms.fill.select_rim" };
+        let fill_reason = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { "forms.fill.desktop_required" } else { "forms.fill.select_rim" };
         assert_eq!(unavailable(&app, Mode::Fill), Some(fill_reason));
         start(&mut app, Mode::Fill);
         assert!(!active(&app));
@@ -1652,7 +1652,7 @@ mod tests {
         app.forms_prototype.tool_panel = Some(state);
         cancel(&mut app);
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn refined_fill_preview_uses_a_deleted_rim_and_cancel_restores_selection() {
         let mut app = SolveApp::new(Default::default(), Default::default());
@@ -1690,7 +1690,7 @@ mod tests {
         assert_eq!(app.forms_prototype.elements, picked);
         assert_eq!(app.forms_prototype.pivot, Some(pivot));
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn refined_erase_and_fill_worker_cancel_restores_selected_material_and_pivot() {
         let mut app = SolveApp::new(Default::default(), Default::default());
@@ -1744,7 +1744,7 @@ mod tests {
         assert_eq!(app.forms_prototype.elements, picked);
         assert_eq!(app.forms_prototype.pivot, Some(pivot));
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn new_cap_preview_uses_native_worker_and_keeps_rim_selection_on_cancel() {
         let mut app = SolveApp::new(Default::default(), Default::default());

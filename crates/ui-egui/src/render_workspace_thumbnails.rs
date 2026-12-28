@@ -7,16 +7,16 @@ use solidcraft_engine::render::job::CancelToken;
 use solidcraft_viewport::Camera;
 
 pub(super) const LIMIT: usize = 16;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const SIZE: [u32; 2] = [104, 60];
 
 // Cancellation is cooperative. Keep a single process-wide worker permit so rapid tab/document
 // changes cannot accumulate detached workers while the previous task finishes its bounded step.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 static WORKER_ACTIVE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct WorkerPermit;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Drop for WorkerPermit {
     fn drop(&mut self) {
         WORKER_ACTIVE.store(false, std::sync::atomic::Ordering::Release);
@@ -130,7 +130,7 @@ pub(super) fn refresh(app: &mut SolveApp, ctx: &egui::Context) {
         return;
     }
     let Some(key) = keys.into_iter().find(|key| !cache.entries.contains_key(key)) else { return };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         if WORKER_ACTIVE.compare_exchange(false, true, std::sync::atomic::Ordering::Acquire, std::sync::atomic::Ordering::Relaxed).is_err() {
             ctx.request_repaint_after(std::time::Duration::from_millis(100));
@@ -180,6 +180,6 @@ pub(super) fn refresh(app: &mut SolveApp, ctx: &egui::Context) {
             app.render_workspace.thumbnails.entries.insert(key, None);
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     cache.entries.insert(key, None);
 }

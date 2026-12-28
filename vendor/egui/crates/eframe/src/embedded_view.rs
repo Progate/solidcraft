@@ -33,11 +33,11 @@
 ///   (`EmbeddedViews::container`).
 #[derive(Clone)]
 pub struct EmbeddedViews {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     raw_window_handle: Result<raw_window_handle::RawWindowHandle, raw_window_handle::HandleError>,
 
     /// `None` when not attached to a canvas, as in tests.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     canvas: Option<web_sys::HtmlCanvasElement>,
 }
 
@@ -48,7 +48,7 @@ impl core::fmt::Debug for EmbeddedViews {
 }
 
 impl EmbeddedViews {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn new(
         raw_window_handle: Result<
             raw_window_handle::RawWindowHandle,
@@ -58,7 +58,7 @@ impl EmbeddedViews {
         Self { raw_window_handle }
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     pub(crate) fn new(canvas: web_sys::HtmlCanvasElement) -> Self {
         Self {
             canvas: Some(canvas),
@@ -68,7 +68,7 @@ impl EmbeddedViews {
     /// Creates embedded views that aren't attached to a window, for tests.
     pub(crate) fn detached() -> Self {
         cfg_select! {
-            target_arch = "wasm32" => {
+            all(target_arch = "wasm32", target_os = "unknown") => {
                 Self { canvas: None }
             }
             _ => {
@@ -80,7 +80,7 @@ impl EmbeddedViews {
     /// The canvas egui paints into.
     ///
     /// `None` for a [`crate::Frame`] that isn't attached to a canvas, as in tests.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     pub fn canvas(&self) -> Option<&web_sys::HtmlCanvasElement> {
         self.canvas.as_ref()
     }
@@ -108,7 +108,7 @@ impl EmbeddedViews {
     /// If the canvas wasn't in the document when eframe started, or was moved to another parent
     /// element since. eframe only makes the `<div>` at startup, next to the canvas. Also if
     /// there is no canvas, see [`Self::canvas`].
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     pub fn container(&self) -> Result<web_sys::HtmlElement, wasm_bindgen::JsValue> {
         let canvas = self.canvas().ok_or_else(|| {
             wasm_bindgen::JsValue::from_str("These embedded views aren't attached to a canvas")
@@ -117,7 +117,7 @@ impl EmbeddedViews {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[expect(unsafe_code)]
 impl raw_window_handle::HasWindowHandle for EmbeddedViews {
     fn window_handle(

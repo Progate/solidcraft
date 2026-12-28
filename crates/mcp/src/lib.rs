@@ -15,7 +15,7 @@ mod batch_report;
 mod code_mode;
 mod conjure;
 mod find;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod http;
 mod mesh_warnings;
 mod options;
@@ -29,18 +29,18 @@ mod step_delta;
 mod step_log;
 mod tools;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use backend::Auto;
 pub use backend::Backend;
 pub use backend::BatchCallError;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use backend::ChangeEvent;
 pub use backend::DesignState;
 pub use backend::DesignStructure;
 pub use backend::Headless;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use backend::Remote;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use backend::SubscribeOutcome;
 pub use conjure::CheckpointStore;
 pub use options::ALL_TOOLS_ENV;
@@ -58,7 +58,7 @@ pub use server::NotificationSink;
 pub use server::Server;
 pub use skill_reference::skill_file;
 pub use skill_reference::skills;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use solidcraft_control::client::not_loopback;
 pub use solidcraft_mcp_server::PROTOCOL_VERSION;
 pub use solidcraft_mcp_server::SUPPORTED_VERSIONS;

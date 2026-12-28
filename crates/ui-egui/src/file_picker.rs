@@ -157,7 +157,7 @@ impl SolveApp {
     /// Ask for one file of a kind (`label`, `extensions`), with the host's dialog for it, or the
     /// Open dialog where the host has none. (The agent chat asks for its files; the web build has
     /// no chat.)
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     pub(crate) fn pick_file(&mut self, label: &str, extensions: &[&str], complete: impl FnOnce(&mut SolveApp, Option<String>) + 'static) {
         if self.file_picker_busy() {
             return;
@@ -191,7 +191,7 @@ impl SolveApp {
     /// Ask for files, several at once (the agent chat's files): the types `extensions` names listed
     /// under `label`, or any type when it names none. The host's dialog for several, else one file
     /// as [`Self::pick_file`] asks.
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     pub(crate) fn pick_files(&mut self, label: &str, extensions: &[&str], complete: impl FnOnce(&mut SolveApp, Vec<String>) + 'static) {
         if self.file_picker_busy() {
             return;
@@ -207,7 +207,7 @@ impl SolveApp {
 
     /// Ask for folders, several at once (the agent chat's files): the host's dialog for several,
     /// else one as [`Self::pick_folder`] asks.
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     pub(crate) fn pick_folders(&mut self, complete: impl FnOnce(&mut SolveApp, Vec<String>) + 'static) {
         if self.file_picker_busy() {
             return;
@@ -223,7 +223,7 @@ impl SolveApp {
 
     /// Ask for files and folders in one dialog, several at once, where the host's dialog can
     /// (macOS). Without one, the answer is a cancel (the chat then offers files and folders apart).
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     pub(crate) fn pick_files_or_folders(&mut self, complete: impl FnOnce(&mut SolveApp, Vec<String>) + 'static) {
         if self.file_picker_busy() {
             return;

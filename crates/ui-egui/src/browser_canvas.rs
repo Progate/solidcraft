@@ -504,7 +504,7 @@ fn update_trace(app: &SolveApp, ctx: &egui::Context, panel: &mut crate::browser:
         added_tolerance: added_tolerance(panel),
         independent_tolerances: panel.trace_state.independent_tolerances,
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let (tx, rx) = mpsc::channel();
         let ctx = ctx.clone();
@@ -523,7 +523,7 @@ fn update_trace(app: &SolveApp, ctx: &egui::Context, panel: &mut crate::browser:
         }
     }
     // As with feature previews, the browser runs bounded work directly without native threads.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let result = compute_selection(request);
         let duplicate_of = result.duplicate_of;
@@ -624,7 +624,7 @@ fn update_overlay(ctx: &egui::Context, panel: &crate::browser::CanvasPanel, cach
     if panel.trace_state.resolution <= PreparedTrace::DEFAULT_RESOLUTION || cache.overlay.as_ref().is_some_and(|overlay| overlay.key == key) {
         return;
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(prepared) = cache.prepared.as_ref() {
         let dimensions = prepared.dimensions();
         let masks = cache.masks.clone();
@@ -642,7 +642,7 @@ fn update_overlay(ctx: &egui::Context, panel: &crate::browser::CanvasPanel, cach
             cache.overlay_running = Some((key, rx));
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     if let Some(prepared) = cache.prepared.as_ref() {
         let mut overlay = make_overlay(key, prepared.dimensions(), cache.masks.clone());
         overlay.version = overlay_version();
@@ -724,7 +724,7 @@ fn poll_tracing(app: &mut SolveApp, panel: &crate::browser::CanvasPanel) -> Opti
     }))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn begin_tracing(app: &SolveApp, ctx: &egui::Context, panel: &crate::browser::CanvasPanel, params: Value) -> Result<(), String> {
     let scratch = app.session.scratch_as_shown();
     let (tx, rx) = mpsc::channel();
@@ -964,7 +964,7 @@ pub(crate) fn panel(app: &mut SolveApp, ctx: &egui::Context) {
             return;
         }
         let params = trace_params(&mut m, c.id);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if app.apply_off_thread.is_some() || m.trace_state.resolution > PreparedTrace::DEFAULT_RESOLUTION {
             if let Err(error) = begin_tracing(app, ctx, &m, params) {
                 app.set_status(error, true);
@@ -973,7 +973,7 @@ pub(crate) fn panel(app: &mut SolveApp, ctx: &egui::Context) {
             app.tree.canvas_panel = Some(m);
             return;
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             // The synchronous trace allocates its own image buffers. Drop the shared preview
             // cache first so the two sets do not coexist. The panel retains its picks.
@@ -2328,7 +2328,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn completed_old_tolerance_is_not_mistaken_for_the_current_request() {
         let mut h = crate::scenario::Harness::new();
         let c = colored_canvas(&mut h);
@@ -3521,7 +3521,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn repeated_picks_in_one_region_keep_its_first_tolerance_and_other_regions() {
         let mut h = crate::scenario::Harness::new();
         let c = colored_canvas(&mut h);

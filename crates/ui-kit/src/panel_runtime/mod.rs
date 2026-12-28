@@ -7,22 +7,22 @@ mod drag_paint;
 mod host;
 mod interaction;
 mod layout;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod native;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod native_ui;
 mod runtime;
 mod surfaces;
 mod workspace;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use drag_paint::WindowCard;
 pub use host::*;
 pub use interaction::*;
 pub use layout::*;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use native::{DesktopNativeAdapter, NativeMonitor};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use native_ui::{
     WindowAction as NativeWindowAction, paint as paint_native_window, paint_drop as paint_native_drop, window_chrome as native_window_chrome,
 };

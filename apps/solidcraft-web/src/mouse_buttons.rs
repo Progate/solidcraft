@@ -273,13 +273,13 @@ pub fn corrections(down: [bool; NUM_POINTER_BUTTONS], events: &[Event], observed
     out
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 /// egui's buttons held at the end of the last frame.
 pub fn egui_down(ctx: &egui::Context) -> [bool; NUM_POINTER_BUTTONS] {
     ctx.input(|i| PointerButton::ALL.map(|b| i.pointer.button_down(b)))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 /// Add the button events egui is missing to hold what the browser holds.
 pub fn reconcile(tracker: &std::cell::RefCell<Tracker>, ctx: &egui::Context, raw: &mut egui::RawInput) {
     let mut tracker = tracker.borrow_mut();
@@ -293,10 +293,10 @@ pub fn reconcile(tracker: &std::cell::RefCell<Tracker>, ctx: &egui::Context, raw
     raw.events.extend(fixes);
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub use web::install;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod web {
     use std::cell::RefCell;
     use std::rc::Rc;

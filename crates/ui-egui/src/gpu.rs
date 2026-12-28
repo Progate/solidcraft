@@ -3,7 +3,7 @@
 //! (`solidcraft-cli snapshot`, MCP screenshots, `ui.render`) use the same pipelines; this is the
 //! glue that hands them egui's device and render pass.
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 use std::sync::{Arc, Mutex};
 
 use egui_wgpu::wgpu;
@@ -90,7 +90,7 @@ pub(crate) fn tick_tessellation(app: &mut crate::SolveApp) {
         app.viewport.tess_ready = None;
         if let Some(gpu) = app.viewport.gpu.as_mut() {
             gpu.tess = true;
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             solidcraft_engine::note!("SolidCraft graphics: GPU tessellation ready; bodies are evaluated on the GPU from now on");
         }
     }
@@ -105,9 +105,9 @@ pub fn expect_look(preferences: &crate::prefs::Prefs) {
 /// ([`solidcraft_viewport_egui::log_uncaptured_errors`] logs it too): a line on stderr, which a
 /// terminal or crash report shows beside the app's own lines.
 pub(crate) fn report_gpu_error(e: &wgpu::Error) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     solidcraft_engine::note!("SolidCraft graphics: {e}");
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = e;
 }
 
@@ -179,7 +179,7 @@ pub use solidcraft_viewport_egui::{WindowDevice, watch_window, window_device};
 /// and noted ([`report_gpu_error`]), never wgpu's default handler, which panics and would close
 /// the app. The 3D view's setup installs the same handler again later
 /// (`solidcraft_viewport_egui::build`); before this, only egui's own startup pipelines ran.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn log_window_errors(rs: &egui_wgpu::RenderState) {
     solidcraft_viewport_egui::log_uncaptured_errors(&rs.device, report_gpu_error);
 }
@@ -188,7 +188,7 @@ pub use solidcraft_viewport_gpu::DeviceLost;
 /// Whether headless picture workers (Home thumbnails, save previews) may share the window's
 /// GPU device from background threads. OpenGL uses a single WGL/EGL context per device, so
 /// off-thread captures bounce that context against the window thread while it paints.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn can_capture_off_thread(backend: wgpu::Backend) -> bool {
     backend != wgpu::Backend::Gl
 }
@@ -197,7 +197,7 @@ fn can_capture_off_thread(backend: wgpu::Backend) -> bool {
 /// designs and saves) on the app's own device, with the viewport's pipelines (native only: a
 /// browser cannot wait for the GPU to hand a picture back); where the device cannot, the CPU
 /// rasterizer draws them.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn install_picture_renderer(rs: &egui_wgpu::RenderState) {
     let backend = rs.adapter.get_info().backend;
     if !can_capture_off_thread(backend) {
@@ -216,12 +216,12 @@ pub fn install_picture_renderer(rs: &egui_wgpu::RenderState) {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct GpuSequence {
     seq: solidcraft_viewport_gpu::capture::CaptureSequence,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl solidcraft_engine::capture::Sequence for GpuSequence {
     fn render(
         &mut self,
@@ -234,14 +234,14 @@ impl solidcraft_engine::capture::Sequence for GpuSequence {
 }
 
 /// Whether a captured RGBA buffer holds only zero-alpha pixels.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn is_all_transparent_rgba(rgba: &[u8]) -> bool {
     !rgba.is_empty() && rgba.len().is_multiple_of(4) && rgba.iter().skip(3).step_by(4).all(|&alpha| alpha == 0)
 }
 
 /// Validates one frame returned by [`CaptureSequence::render`], rejecting device loss and
 /// all-zero-alpha readbacks on opaque sequences so the caller can fall back per frame.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn sequence_result(
     captured: solidcraft_viewport_gpu::Result<Vec<u8>>,
     renderer: &'static str,
@@ -257,7 +257,7 @@ fn sequence_result(
 
 /// Draw this process's headless pictures with `capturer`; once its device is lost (the graphics
 /// driver was reset, #4172) the CPU rasterizer draws them, so saving still writes a thumbnail.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn install_capturer(capturer: solidcraft_viewport_gpu::capture::Capturer) {
     let capturer = std::sync::Arc::new(capturer);
     let for_seq = std::sync::Arc::clone(&capturer);
@@ -269,7 +269,7 @@ fn install_capturer(capturer: solidcraft_viewport_gpu::capture::Capturer) {
 }
 
 /// `scene` drawn by `capturer`, or by the CPU rasterizer if the device is lost or the picture is invisible.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn picture(
     capturer: &solidcraft_viewport_gpu::capture::Capturer,
     scene: &solidcraft_viewport::Scene,
@@ -281,7 +281,7 @@ fn picture(
 }
 
 /// Keep a captured picture or draw its CPU replacement when the device is lost or returns no visible pixels.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn picture_result(
     captured: solidcraft_viewport_gpu::Result<Vec<u8>>,
     renderer: &'static str,
@@ -336,7 +336,7 @@ mod cpu_picture_tests {
         assert_eq!(p.rgba[centre + 3], 255, "the part is opaque");
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn sequence_result_rejects_opaque_transparent_and_device_lost() {
         let transparent_buf = vec![0u8; 4 * 4 * 4];
@@ -354,7 +354,7 @@ mod cpu_picture_tests {
 #[cfg(test)]
 mod test_support {
     /// Paint real egui textures and callbacks into a readable window target.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) struct EguiFixture {
         device: super::wgpu::Device,
         queue: super::wgpu::Queue,
@@ -365,7 +365,7 @@ mod test_support {
         pub(crate) viewport_callbacks: usize,
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     impl EguiFixture {
         pub(crate) fn new(app: &mut crate::SolveApp, size: [u32; 2]) -> Option<Self> {
             use super::*;
@@ -428,7 +428,7 @@ mod test_support {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn paint_egui_output(
         ctx: &egui::Context,
         out: &mut egui::FullOutput,
@@ -440,7 +440,7 @@ mod test_support {
         paint_egui_output_in(egui::ViewportId::ROOT, ctx, out, renderer, device, queue, output)
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn paint_egui_output_in(
         viewport: egui::ViewportId,
         ctx: &egui::Context,
@@ -500,7 +500,7 @@ mod test_support {
         jobs.len()
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn read_egui_pixels(device: &super::wgpu::Device, queue: &super::wgpu::Queue, texture: &super::wgpu::Texture) -> Vec<u8> {
         use super::*;
         let size = texture.size();
@@ -530,7 +530,7 @@ mod test_support {
 
     /// For tests that look at pictures: install the headless GPU renderer (the CLI's). `false`, with
     /// the reason printed, on a machine without a GPU adapter, and the test skips.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn test_picture_renderer() -> bool {
         match solidcraft_viewport_gpu::capture::shared(solidcraft_gpu::env::policy().unwrap_or_else(|e| panic!("{e}"))) {
             Ok(c) => {
@@ -549,7 +549,7 @@ mod test_support {
         }
     }
 }
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) use test_support::{EguiFixture, test_picture_renderer};
 
 /// The shader's analysis colours and flags for the theme's colours.
@@ -559,7 +559,7 @@ pub fn analysis_colors(c: &solidcraft_color::AnalysisColors) -> [f32; 44] {
 
 /// The backends the offscreen tests start: the headless ones
 /// (`solidcraft_viewport_gpu::select::native_backends`), as for headless pictures.
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) fn offscreen_backends() -> wgpu::Backends {
     solidcraft_viewport_gpu::select::native_backends()
 }
@@ -569,7 +569,7 @@ pub(crate) fn offscreen_backends() -> wgpu::Backends {
 /// (`loader_icd_scan`). Rendering on the devices still runs side by side. The instance itself
 /// starts through `select::start_instance`, so it also waits for an instance that
 /// `solidcraft-viewport-gpu` is starting in the same test process (#10232).
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn offscreen_starting() -> std::sync::MutexGuard<'static, ()> {
     static STARTING: std::sync::Mutex<()> = std::sync::Mutex::new(());
     STARTING.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
@@ -584,7 +584,7 @@ fn offscreen_starting() -> std::sync::MutexGuard<'static, ()> {
 /// The test process lists its adapters once (`select::native_adapters`), and asks wgpu for its
 /// default one once: a test that listed them again while other tests drew crashed the process
 /// inside the Vulkan loader (#18368).
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn offscreen_adapter(policy: solidcraft_viewport_gpu::select::Policy) -> Option<wgpu::Adapter> {
     use solidcraft_viewport_gpu::select::{self, Policy};
     match policy {
@@ -610,7 +610,7 @@ fn offscreen_adapter(policy: solidcraft_viewport_gpu::select::Policy) -> Option<
 /// briefly out of memory) the next test tries again rather than every later one skipping. A test
 /// that loses its device, or changes how the device reports errors or its loss, takes
 /// [`offscreen_own_device`] instead.
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) fn offscreen_device() -> Option<(wgpu::Adapter, wgpu::Device, wgpu::Queue)> {
     static SHARED: std::sync::Mutex<Option<(wgpu::Adapter, wgpu::Device, wgpu::Queue)>> = std::sync::Mutex::new(None);
     let mut shared = SHARED.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -623,7 +623,7 @@ pub(crate) fn offscreen_device() -> Option<(wgpu::Adapter, wgpu::Device, wgpu::Q
 /// A device of its own for an offscreen test (`None` without a GPU adapter the `SOLIDCRAFT_GPU`
 /// policy admits, or when the variable names no policy: [`solidcraft_gpu::env`]), on [`offscreen_backends`]. One test at a
 /// time starts its instance, adapter and device ([`offscreen_starting`]).
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 // Test-only (`allow-print-in-tests` does not see a `cfg(all(test, ..))`).
 #[allow(clippy::print_stderr)]
 pub(crate) fn offscreen_own_device() -> Option<(wgpu::Adapter, wgpu::Device, wgpu::Queue)> {
@@ -641,7 +641,7 @@ pub(crate) fn offscreen_own_device() -> Option<(wgpu::Adapter, wgpu::Device, wgp
 
 /// Whether [`install`] would evaluate plans on the GPU with `shader`, on an offscreen device
 /// (`None` without a GPU adapter).
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) fn offscreen_tessellates(shader: &str) -> Option<bool> {
     let (adapter, device, queue) = offscreen_device()?;
     Some(solidcraft_viewport_gpu::view::tessellation(&adapter, &device, &queue, shader, solidcraft_gpu::env::force_cpu_tessellation()).is_some())
@@ -654,7 +654,7 @@ pub(crate) fn offscreen_tessellates(shader: &str) -> Option<bool> {
 /// `highlight` is drawn as the viewport's highlight scene (hover and selection). `analysis` is the
 /// surface analysis uniform (`viewport::analysis_uniform`; zeros for none) and `colors` its
 /// colours (`analysis_colors`).
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn render_offscreen(
     scene: GpuScene,
@@ -690,7 +690,7 @@ pub(crate) fn render_offscreen(
     )
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) fn render_product_offscreen(
     scene: GpuScene,
     highlight: Option<GpuScene>,
@@ -724,7 +724,7 @@ pub(crate) fn render_product_offscreen(
     )
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 struct Offscreen<'a> {
     tess: Option<&'a str>,
     /// The Render workspace's analytic preview lights (`Frame::product_lights`); `None` draws the
@@ -746,7 +746,7 @@ struct Offscreen<'a> {
 /// [`render_offscreen`] of a scene with a live preview over it: `preview` as the preview's
 /// scene, and `moving` as the frame's moving layer (a scene and the motion it is drawn with,
 /// column-major), as a preview that only moves bodies draws them.
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) fn render_offscreen_preview(
     scene: GpuScene,
     preview: GpuScene,
@@ -779,7 +779,7 @@ pub(crate) fn render_offscreen_preview(
     )
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) fn render_ao_offscreen(
     scene: GpuScene,
     view_proj: [[f32; 4]; 4],
@@ -813,7 +813,7 @@ pub(crate) fn render_ao_offscreen(
 }
 
 /// [`render_offscreen`] of a scene supersampled `ssaa` times (1: off).
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) fn render_offscreen_ssaa(
     scene: GpuScene,
     view_proj: [[f32; 4]; 4],
@@ -847,7 +847,7 @@ pub(crate) fn render_offscreen_ssaa(
 
 /// [`render_offscreen`] of a scene with ambient occlusion of `ao_radius` (world units; 0: off),
 /// `ao_samples` samples per pixel.
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) fn render_offscreen_ao(
     scene: GpuScene,
     view_proj: [[f32; 4]; 4],
@@ -880,7 +880,7 @@ pub(crate) fn render_offscreen_ao(
     )
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn render_offscreen_layers(
     scene: GpuScene,
@@ -917,7 +917,7 @@ pub(crate) fn render_offscreen_layers(
     )
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn offscreen(
     scene: GpuScene,
     highlight: Option<GpuScene>,
@@ -930,7 +930,7 @@ fn offscreen(
     offscreen_layers(scene, None, highlight, view_proj, back, eye, size, options)
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[allow(clippy::too_many_arguments)]
 // Test-only (`allow-print-in-tests` does not see a `cfg(all(test, ..))`).
 #[allow(clippy::print_stderr)]
@@ -1066,7 +1066,7 @@ fn offscreen_layers(
 
 /// A viewport renderer kept on an offscreen device of its own, for timing frames (prepare, paint,
 /// and the GPU finishing them) as the window would draw them. Scale measurements only.
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) struct OffscreenFrames {
     device: wgpu::Device,
     queue: wgpu::Queue,
@@ -1076,7 +1076,7 @@ pub(crate) struct OffscreenFrames {
     size: u32,
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 impl OffscreenFrames {
     /// `None` without a GPU adapter. With `tess`, planned bodies are evaluated on the GPU.
     pub(crate) fn new(size: u32, tess: bool) -> Option<OffscreenFrames> {
@@ -1229,7 +1229,7 @@ mod tests {
         assert_eq!(super::scene_sample_choices(Backend::Vulkan, vec![1, 2, 4, 8]), [1, 2, 4, 8]);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn opengl_keeps_off_thread_picture_captures_on_the_cpu_rasterizer() {
         use egui_wgpu::wgpu::Backend;
@@ -1306,7 +1306,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn blur_guard_requires_consecutive_visible_actual_paints() {
         let ctx = egui::Context::default();
@@ -1362,7 +1362,7 @@ mod tests {
         assert_eq!((session.guard.cap, session.guard.opted_out), (5, true));
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn blur_target_budget_rejects_empty_and_excessive_sizes() {
         for size in [[0, 1], [1, 0], [u32::MAX, 2], [16384, 16384]] {
@@ -1376,7 +1376,7 @@ mod tests {
 
     /// Full egui GPU harness: actual app UI, callbacks, fonts, marker slots and pass owner.
     /// This is intentionally distinct from model-only `ui.render`/OffscreenFrames.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     struct BlurFixture {
         app: crate::SolveApp,
         ctx: egui::Context,
@@ -1391,7 +1391,7 @@ mod tests {
         root_layer: Option<egui::LayerId>,
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     impl BlurFixture {
         fn radius(&mut self, radius: f32) {
             // Explicit PR5 rendering harness activation, independent of theme declarations.
@@ -1511,7 +1511,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn blur_production_policy_rejects_software_adapter() {
         use crate::blur::{Capability, FixturePolicy};
@@ -1538,7 +1538,7 @@ mod tests {
         assert!(f.renderer.read().callback_resources.get::<solidcraft_window_gpu::Compositor>().is_none());
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn blur_offered_zero_has_no_effect_work() {
         let Some(mut f) = BlurFixture::new(false, crate::blur::FixturePolicy::Production) else { return };
@@ -1568,7 +1568,7 @@ mod tests {
 
     /// A surface translucent only to be seen through or because it fades (#10395) records no
     /// blur marker, while the same glass fill at full opacity does.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn blur_faded_and_see_through_surfaces_emit_no_marker() {
         use crate::ui_kit::{Container, LayoutMode, Surface};
@@ -1597,7 +1597,7 @@ mod tests {
         assert_eq!(markers(&f.app), before + 2, "the ordinary host beside it still blurs");
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn blur_search_picker_popup_and_tooltips_keep_native_backing() {
         use crate::ui_kit::{SearchChoice, SearchPicker};
@@ -1715,7 +1715,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn assert_backdrop_passes(before: crate::blur::Counters, after: crate::blur::Counters, steps: usize) {
         let markers = after.markers_drawn - before.markers_drawn;
         assert!(markers > 0, "the fixture must paint a visible backing boundary");
@@ -1725,7 +1725,7 @@ mod tests {
     }
 
     /// The blur of a marker's padded region is the whole-frame blur inside the marker (#19213).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn blur_region_matches_whole_frame_blur() {
         for srgb in [false, true] {
@@ -1761,7 +1761,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn blur_full_egui_composition() {
         for srgb in [false, true] {
@@ -1892,7 +1892,7 @@ mod tests {
 
     /// A frame with only egui-painted content (no viewport callback anywhere): stripes under an
     /// optional panel with a translucent fill, drawn as window `viewport`.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn plain_frame(f: &mut BlurFixture, ctx: &egui::Context, viewport: egui::ViewportId, translucent: bool) {
         let mut raw = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(f.size[0] as f32, f.size[1] as f32))),
@@ -1921,7 +1921,7 @@ mod tests {
 
     /// With nothing to blur, a frame is the ordinary pass: no marker, no texture, no extra pass,
     /// and the pixels of blur off (#19213).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn blur_frame_without_a_marker_takes_the_ordinary_pass() {
         let Some(mut f) = BlurFixture::new(false, crate::blur::FixturePolicy::Rendering) else { return };
@@ -1944,7 +1944,7 @@ mod tests {
 
     /// The blur needs nothing from any view: a translucent panel over plain egui painting, with no
     /// viewport callback in the frame, blurs what is under it (#19213).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn blur_works_with_no_viewport_callback_in_the_frame() {
         let Some(mut f) = BlurFixture::new(false, crate::blur::FixturePolicy::Rendering) else { return };
@@ -1966,7 +1966,7 @@ mod tests {
     }
 
     /// A native pop-out window blurs behind its own translucent panels (#19213).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn blur_pop_out_window_blurs_its_own_panels() {
         let Some(mut f) = BlurFixture::new(false, crate::blur::FixturePolicy::Rendering) else { return };
@@ -2011,7 +2011,7 @@ mod tests {
 
     /// A layer transform applied after the UI was emitted moves the markers with it: the blur
     /// follows the transformed pixels (#19213).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn blur_late_layer_transform_keeps_blurring_placed_panels() {
         let Some(mut f) = BlurFixture::new(false, crate::blur::FixturePolicy::Rendering) else { return };
@@ -2029,7 +2029,7 @@ mod tests {
 
     /// Bodies are drawn from their plans on the GPU from the frame the evaluation shader has
     /// compiled, and built on the CPU until then (#4860).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn plans_are_drawn_on_the_gpu_once_the_evaluation_has_compiled() {
         let Ok(tess) = solidcraft_gpu::env::headless_tessellation() else {
@@ -2057,7 +2057,7 @@ mod tests {
 
     /// The offscreen tests start the headless backends: Metal on macOS, D3D12 and Vulkan on
     /// Windows, Vulkan elsewhere, never OpenGL.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn offscreen_tests_start_the_headless_backends() {
         use egui_wgpu::wgpu::Backends;
@@ -2074,7 +2074,7 @@ mod tests {
     /// `software` never a hardware GPU (it did, and the tests crashed one), `hardware` never a
     /// software rasterizer, `cpu` none. A tier without an adapter here is skipped. Only adapters
     /// are picked: no device is opened.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn offscreen_tests_pick_their_adapter_by_the_gpu_policy() {
         use solidcraft_viewport_gpu::select::Policy;
@@ -2099,7 +2099,7 @@ mod tests {
 
     /// Captures draw an opaque backdrop, so an invisible result is a failed picture even if
     /// the GPU reports success (#15986). RGB bytes do not make a pixel visible without alpha.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_fully_transparent_gpu_picture_falls_back_to_the_cpu() {
         let (scene, cam) = (solidcraft_viewport::Scene::default(), solidcraft_viewport::Camera::default());
@@ -2118,7 +2118,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_visible_gpu_picture_keeps_its_pixels_and_renderer() {
         for renderer in ["gpu", "gpu-software"] {
@@ -2130,7 +2130,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn picture_errors_keep_device_loss_recovery_and_other_errors() {
         use solidcraft_viewport_gpu::GpuError;
@@ -2155,7 +2155,7 @@ mod tests {
     /// inside wgpu when they were the first to meet the loss), and pictures (thumbnails of saves)
     /// come from the CPU rasterizer. `destroy` loses the device as a driver reset does; wgpu calls
     /// the lost callback of a destroyed device once it has polled.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_lost_device_stops_drawing_and_pictures_fall_back_to_the_cpu() {
         use egui_wgpu::wgpu;
