@@ -1421,7 +1421,7 @@ mod tests {
 
         let wsl = |p: &str| wsl_path(std::path::Path::new(p)).to_string_lossy().into_owned();
         assert_eq!(wsl(r"C:\Users\u\AppData\Local\Progate 3D CAD\agent-chat\work"), "/mnt/c/Users/u/AppData/Local/Progate 3D CAD/agent-chat/work");
-        assert_eq!(wsl(r"\\?\D:\Program Files\Progate 3D CAD\solidcraft-cli.exe"), "/mnt/d/Program Files/SolidCraft/solidcraft-cli.exe");
+        assert_eq!(wsl(r"\\?\D:\Program Files\Progate 3D CAD\solidcraft-cli.exe"), "/mnt/d/Program Files/Progate 3D CAD/solidcraft-cli.exe");
         assert_eq!(wsl("E:/designs"), "/mnt/e/designs");
         assert_eq!(wsl("C:"), "/mnt/c/");
         assert_eq!(wsl("/home/u/designs"), "/home/u/designs");
@@ -1435,7 +1435,7 @@ mod tests {
         };
         let p = session_new_params(&wsl_path(std::path::Path::new(r"C:\Users\u\work")), Some(&b.in_wsl()), &json!({}), SYSTEM_NOTE, true);
         assert_eq!(p["cwd"], "/mnt/c/Users/u/work");
-        assert_eq!(p["mcpServers"][0]["command"], "/mnt/c/Program Files/SolidCraft/solidcraft.exe");
+        assert_eq!(p["mcpServers"][0]["command"], "/mnt/c/Program Files/Progate 3D CAD/solidcraft.exe");
         assert_eq!(p["mcpServers"][0]["args"], json!(["--cli", "mcp", "--connect", "127.0.0.1:41234", "--allow-path", r"D:\Projects\CAD"]));
     }
 
