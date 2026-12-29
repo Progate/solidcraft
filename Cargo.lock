@@ -705,9 +705,9 @@ dependencies = [
 
 [[package]]
 name = "bumpalo"
-version = "3.20.3"
+version = "3.20.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72f5acc6cb2ba439de613abc23857ec3d78374d8ed5ac84e9d11336e87da8649"
+checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
 dependencies = [
  "allocator-api2",
 ]
@@ -3854,7 +3854,6 @@ checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
 [[package]]
 name = "naga"
 version = "30.0.2"
-source = "git+https://github.com/gfx-rs/wgpu?rev=b658cd09d1bbf66c65bd7cdcbd74647982ed9930#b658cd09d1bbf66c65bd7cdcbd74647982ed9930"
 dependencies = [
  "arrayvec",
  "bit-set",
@@ -3879,7 +3878,6 @@ dependencies = [
 [[package]]
 name = "naga-types"
 version = "30.0.2"
-source = "git+https://github.com/gfx-rs/wgpu?rev=b658cd09d1bbf66c65bd7cdcbd74647982ed9930#b658cd09d1bbf66c65bd7cdcbd74647982ed9930"
 dependencies = [
  "hashbrown 0.17.1",
  "indexmap",
@@ -5718,8 +5716,6 @@ dependencies = [
 [[package]]
 name = "rquickjs-sys"
 version = "0.15.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a0204d8d85764c3e52c58764a91cfcd962d4f3eeb7cba6f37f570e86d4c3a940"
 dependencies = [
  "cc",
 ]
@@ -7971,8 +7967,6 @@ dependencies = [
 [[package]]
 name = "sysinfo"
 version = "0.40.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0e8a3edbe0394ce115f3917a00349dd242be09eb5a091ed509eaf67b55cfb8a8"
 dependencies = [
  "libc",
  "memchr",
@@ -9173,7 +9167,6 @@ checksum = "a28ac98ddc8b9274cb41bb4d9d4d5c425b6020c50c46f25559911905610b4a88"
 [[package]]
 name = "wgpu"
 version = "30.0.2"
-source = "git+https://github.com/gfx-rs/wgpu?rev=b658cd09d1bbf66c65bd7cdcbd74647982ed9930#b658cd09d1bbf66c65bd7cdcbd74647982ed9930"
 dependencies = [
  "arrayvec",
  "bitflags 2.13.2",
@@ -9202,7 +9195,6 @@ dependencies = [
 [[package]]
 name = "wgpu-core"
 version = "30.0.2"
-source = "git+https://github.com/gfx-rs/wgpu?rev=b658cd09d1bbf66c65bd7cdcbd74647982ed9930#b658cd09d1bbf66c65bd7cdcbd74647982ed9930"
 dependencies = [
  "arrayvec",
  "bit-set",
@@ -9236,7 +9228,6 @@ dependencies = [
 [[package]]
 name = "wgpu-core-deps-apple"
 version = "30.0.2"
-source = "git+https://github.com/gfx-rs/wgpu?rev=b658cd09d1bbf66c65bd7cdcbd74647982ed9930#b658cd09d1bbf66c65bd7cdcbd74647982ed9930"
 dependencies = [
  "wgpu-hal",
 ]
@@ -9244,7 +9235,6 @@ dependencies = [
 [[package]]
 name = "wgpu-core-deps-emscripten"
 version = "30.0.2"
-source = "git+https://github.com/gfx-rs/wgpu?rev=b658cd09d1bbf66c65bd7cdcbd74647982ed9930#b658cd09d1bbf66c65bd7cdcbd74647982ed9930"
 dependencies = [
  "wgpu-hal",
 ]
@@ -9252,7 +9242,6 @@ dependencies = [
 [[package]]
 name = "wgpu-core-deps-wasm"
 version = "30.0.2"
-source = "git+https://github.com/gfx-rs/wgpu?rev=b658cd09d1bbf66c65bd7cdcbd74647982ed9930#b658cd09d1bbf66c65bd7cdcbd74647982ed9930"
 dependencies = [
  "wgpu-hal",
 ]
@@ -9260,7 +9249,6 @@ dependencies = [
 [[package]]
 name = "wgpu-core-deps-windows-linux-android"
 version = "30.0.2"
-source = "git+https://github.com/gfx-rs/wgpu?rev=b658cd09d1bbf66c65bd7cdcbd74647982ed9930#b658cd09d1bbf66c65bd7cdcbd74647982ed9930"
 dependencies = [
  "wgpu-hal",
 ]
@@ -9268,7 +9256,6 @@ dependencies = [
 [[package]]
 name = "wgpu-hal"
 version = "30.0.2"
-source = "git+https://github.com/gfx-rs/wgpu?rev=b658cd09d1bbf66c65bd7cdcbd74647982ed9930#b658cd09d1bbf66c65bd7cdcbd74647982ed9930"
 dependencies = [
  "android_system_properties",
  "arrayvec",
@@ -9323,7 +9310,6 @@ dependencies = [
 [[package]]
 name = "wgpu-naga-bridge"
 version = "30.0.2"
-source = "git+https://github.com/gfx-rs/wgpu?rev=b658cd09d1bbf66c65bd7cdcbd74647982ed9930#b658cd09d1bbf66c65bd7cdcbd74647982ed9930"
 dependencies = [
  "naga",
  "wgpu-types",
@@ -9332,7 +9318,6 @@ dependencies = [
 [[package]]
 name = "wgpu-types"
 version = "30.0.2"
-source = "git+https://github.com/gfx-rs/wgpu?rev=b658cd09d1bbf66c65bd7cdcbd74647982ed9930#b658cd09d1bbf66c65bd7cdcbd74647982ed9930"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
