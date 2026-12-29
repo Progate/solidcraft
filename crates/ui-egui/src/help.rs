@@ -306,7 +306,9 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, anchor: egui::Pos2) {
                 items.push(Item::action("version", &label, "update"));
             }
         }
-        items.push(Item::sep());
+        if !crate::links::LINKS.is_empty() {
+            items.push(Item::sep());
+        }
         items.extend(crate::links::LINKS.iter().map(|link| Item::action(link.id, solidcraft_ui_text::tr_by_id(link.menu), link.icon)));
         let plugins = crate::plugin_slots::items(app, crate::plugin_slots::Slot::Menu("Help"));
         if !plugins.is_empty() {

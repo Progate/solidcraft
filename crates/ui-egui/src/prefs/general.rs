@@ -228,22 +228,7 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
                 setting::dialog_first_letter_buttons(app, ui).backing_on_hover_text(tr!(app, "prefs.dialog_first_letter_buttons_help"));
             crate::scenario::publish_target("prefs:dialog_first_letter_buttons", first_letter.rect);
         });
-        ui_kit::settings_section(ui, "community", tr!(app, "prefs.community"), |ui| {
-            let locked = app.policy.locks("show_donate_button");
-            let donate = crate::policy::row(ui, locked, |ui| setting::show_donate_button(app, ui))
-                .backing_on_hover_text(tr!(app, "prefs.show_donate_button_help"));
-            crate::scenario::publish_target("prefs:show_donate_button", donate.rect);
-            let locked = app.policy.locks("show_discord_button");
-            let discord = crate::policy::row(ui, locked, |ui| setting::show_discord_button(app, ui))
-                .backing_on_hover_text(tr!(app, "prefs.show_discord_button_help"));
-            crate::scenario::publish_target("prefs:show_discord_button", discord.rect);
-        });
-        // The Mac App Store updates the store build itself: no Updates section there.
-        if !crate::update::STORE_BUILD {
-            ui_kit::settings_section(ui, "updates", tr!(app, "prefs.updates"), |ui| {
-                crate::update::prefs_rows(app, ui);
-            });
-        }
+        // No Community or Updates section: both lead to the upstream project (see browseros/README.md).
         ui_kit::settings_section(ui, "crash_reports", tr!(app, "prefs.general.crash_reports"), |ui| {
             ui.horizontal(|ui| {
                 let count = app.crashes.saved_count();
