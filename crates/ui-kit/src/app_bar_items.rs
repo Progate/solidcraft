@@ -269,7 +269,7 @@ impl Layout {
         for item in &mut self.items {
             item.shown = match preset {
                 Preset::Default | Preset::Custom => item.shown,
-                Preset::Full => true,
+                Preset::Full => !matches!(item.id.as_str(), "donate" | "discord" | "report"),
                 Preset::Minimal => matches!(item.id.as_str(), "file" | "save" | "undo" | "redo" | "settings" | "help"),
                 Preset::Compact => item.shown && !matches!(item.id.as_str(), "donate" | "discord" | "report" | "version"),
             };
@@ -372,7 +372,9 @@ impl Layout {
         }
         items.push(Placement { id: "separator:2".into(), zone: Zone::Start, shown: true });
         for id in ["donate", "discord", "assistant", "search", "settings", "help", "report", "version"] {
-            items.push(Placement { id: id.into(), zone: Zone::End, shown: true });
+            // The upstream project's links and report button are not this program's.
+            let shown = !matches!(id, "donate" | "discord" | "report");
+            items.push(Placement { id: id.into(), zone: Zone::End, shown });
         }
         Self { items }
     }

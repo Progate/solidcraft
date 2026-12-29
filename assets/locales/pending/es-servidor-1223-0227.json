@@ -18,7 +18,7 @@
     "ui.mirror_ok_new_body": "La copia está separada de su cuerpo, así que la operación ahora es Nuevo cuerpo. Pulsa Aceptar de nuevo para aplicarla.",
     "ui.offset_free_ends": "Extremos libres",
     "ui.offset_free_ends_tip": "Deja que los dos extremos de una cadena abierta de líneas y arcos se deslicen sin cambiar la distancia de desfase.",
-    "update.not_installed": "La actualización no se instaló (error {code} de Windows Installer), así que sigue la versión anterior. Cierra todas las ventanas de SolidCraft e instala la actualización de nuevo, o consigue el instalador con Descargar en el navegador web.",
+    "update.not_installed": "La actualización no se instaló (error {code} de Windows Installer), así que sigue la versión anterior. Cierra todas las ventanas de Progate 3D CAD e instala la actualización de nuevo, o consigue el instalador con Descargar en el navegador web.",
     "update.not_installed_busy": "La actualización no se instaló: Windows Installer seguía ocupado con otra instalación. Espera a que termine, o reinicia Windows, y luego instala la actualización de nuevo."
   }
 }

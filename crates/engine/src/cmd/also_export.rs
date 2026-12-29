@@ -115,7 +115,7 @@ fn export_one(s: &mut Session, design: &str, path: &str, option: (&str, Option<&
     // A save preserves unread inputs, but replacing a sibling with geometry built
     // without them could silently discard the last correct export.
     if s.doc.newer_file.as_ref().is_some_and(|file| file.any_unread_field_in("features", |_| true)) {
-        return Err("update SolidCraft before exporting on save: this version could not read all the feature inputs".into());
+        return Err("update Progate 3D CAD before exporting on save: this version could not read all the feature inputs".into());
     }
     // A design on a network share has its exports written in its own folder and nowhere else.
     if let Some(why) = destination_refusal(design, path) {

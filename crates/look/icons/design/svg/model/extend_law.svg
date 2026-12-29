@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Extend by Law</title>
-  <path d="M7 40L30 40" fill="none" stroke="#8e9faf" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M30 40L57 40" fill="none" stroke="#6f879c" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="0.1 5.6"/>
-  <path d="M44 40A14 14 0 0 0 41.49 32.01" fill="none" stroke="#6f879c" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M30 40L45.6 29.14" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M53 24L48.22 34.64L41.37 24.78Z" fill="#236ead"/>
+  <title>Extend by law</title>
+  <path d="M6 24L32 14L32 46L6 56Z" fill="#b8c3cf"/>
+  <path d="M6 24L32 14L32 46L6 56Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 14L46 9L47.56 9.89L49.08 10.78L50.5 11.67L51.79 12.56L52.89 13.44L53.79 14.33L54.46 15.22L54.86 16.11L55 17L54.86 17.89L54.46 18.78L53.79 19.67L52.89 20.56L51.79 21.44L50.5 22.33L49.08 23.22L47.56 24.11L46 25L44.44 25.89L42.92 26.78L41.5 27.67L40.21 28.56L39.11 29.44L38.21 30.33L37.54 31.22L37.14 32.11L37 33L37.14 33.89L37.54 34.78L38.21 35.67L39.11 36.56L40.21 37.44L41.5 38.33L42.92 39.22L44.44 40.11L46 41L32 46Z" fill="#328bd3"/>
+  <path d="M32 14L46 9L47.56 9.89L49.08 10.78L50.5 11.67L51.79 12.56L52.89 13.44L53.79 14.33L54.46 15.22L54.86 16.11L55 17L54.86 17.89L54.46 18.78L53.79 19.67L52.89 20.56L51.79 21.44L50.5 22.33L49.08 23.22L47.56 24.11L46 25L44.44 25.89L42.92 26.78L41.5 27.67L40.21 28.56L39.11 29.44L38.21 30.33L37.54 31.22L37.14 32.11L37 33L37.14 33.89L37.54 34.78L38.21 35.67L39.11 36.56L40.21 37.44L41.5 38.33L42.92 39.22L44.44 40.11L46 41L32 46Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

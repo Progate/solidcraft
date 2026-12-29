@@ -367,7 +367,7 @@ fn base64_length(value: &str, maximum: usize) -> Result<usize> {
 /// A text that is not JSON at all (empty, cut short, or not a design) is said to be that. Only
 /// what the budgets themselves refuse is reported as an admission failure.
 pub(crate) fn unreadable_or(e: serde_json::Error, admission: &str) -> DocError {
-    if e.is_syntax() || e.is_eof() { invalid(format!("not a SolidCraft design: {e}")) } else { invalid(format!("{admission}: {e}")) }
+    if e.is_syntax() || e.is_eof() { invalid(format!("not a Progate 3D CAD design: {e}")) } else { invalid(format!("{admission}: {e}")) }
 }
 
 /// Admission before the migration reader builds a JSON Value. It must not collapse

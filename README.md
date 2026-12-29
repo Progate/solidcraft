@@ -1,6 +1,7 @@
-<p align="center">
-  <img src="assets/icons/app/linux/exports/hicolor/256x256/apps/io.tangencylabs.solidcraft.png" width="96" height="96" alt="SolidCraft" />
-</p>
+> [!IMPORTANT]
+> This is Progate's fork of [SolidCraft](https://github.com/tangency-labs/solidcraft). The `browseros` branch builds
+> **Progate 3D CAD**, a modified version for BrowserOS that carries its own name, logo and icons. It is not an official
+> SolidCraft release. See [browseros/README.md](browseros/README.md). The upstream README follows.
 
 <h1 align="center">SolidCraft</h1>
 

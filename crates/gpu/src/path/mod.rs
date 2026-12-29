@@ -145,7 +145,7 @@ pub fn host_on_adapter(adapter: &wgpu::Adapter) -> Result<ImageHost> {
     if !allowed.intersects(path_backends) && !dx12_dxc_allowed {
         if cfg!(target_os = "windows") {
             return Err(gpu(format!(
-                "GPU path tracing needs a Vulkan session on Windows; the window uses {:?}. Select Vulkan in Preferences > Graphics > Graphics API and restart SolidCraft, or select a CPU image method",
+                "GPU path tracing needs a Vulkan session on Windows; the window uses {:?}. Select Vulkan in Preferences > Graphics > Graphics API and restart Progate 3D CAD, or select a CPU image method",
                 info.backend
             )));
         }

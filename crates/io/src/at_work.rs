@@ -76,7 +76,7 @@ impl Report {
 pub fn dir() -> Option<PathBuf> {
     let env = |k: &str| std::env::var_os(k).filter(|d| !d.is_empty()).map(PathBuf::from);
     let cache = if cfg!(windows) {
-        env("LOCALAPPDATA")?.join("SolidCraft")
+        env("LOCALAPPDATA")?.join("Progate 3D CAD")
     } else if cfg!(target_os = "macos") {
         env("HOME")?.join("Library/Caches/SolidCraft")
     } else {

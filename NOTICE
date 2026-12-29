@@ -1,17 +1,18 @@
+Progate 3D CAD
+A modified version of SolidCraft (https://github.com/tangency-labs/solidcraft) by Progate. It is not
+an official SolidCraft release and is not affiliated with or endorsed by the SolidCraft maintainers.
+
 SolidCraft
 Copyright (c) 2026 SolidCraft contributors.
 Licensed under the MIT License or the Apache License, Version 2.0, at your option
 (LICENSE-MIT, LICENSE-APACHE).
 
-Branding and artwork
+Changes
 
-SolidCraft's branding and artwork are not under MIT OR Apache-2.0: the SolidCraft name, logo, app
-icon and brand kit (assets/branding, assets/icons/app) and the interface icon artwork (the SVG
-masters in crates/look/icons/design/svg) are under the SolidCraft Brand Licence (LICENSE-BRAND).
-They may be used, changed and contributed to as part of SolidCraft; using them in anything else
-needs the maintainers' written permission. All code, including the UI kit, the theme and the
-look's code and built-in themes, is under MIT OR Apache-2.0. Third-party fonts keep their own
-licences.
+Progate changed the program to build for BrowserOS, renamed it, and replaced the logo, the app icon
+and the interface icons that are under the SolidCraft Brand Licence. Every interface icon here is
+either an upstream master published under MIT OR Apache-2.0 or drawn by Progate; ATTRIBUTION.md
+lists each one. browseros/README.md describes the changes.
 
 Third-party material
 

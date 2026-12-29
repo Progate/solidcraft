@@ -644,9 +644,9 @@ pub fn crash_draft(report: &serde_json::Value) -> Draft {
     let what = match kind {
         Some("command_panic") => "An internal error stopped a command (the design was left unchanged)",
         Some("kernel_panic_recovered") => "The geometry kernel hit an internal error (caught; the operation failed)",
-        Some("device_lost_recovered") => "The graphics device was lost and SolidCraft made a new one (nothing closed)",
-        Some("unclean_exit") => "An earlier SolidCraft session ended without recording a clean exit",
-        _ => "SolidCraft hit an internal error",
+        Some("device_lost_recovered") => "The graphics device was lost and Progate 3D CAD made a new one (nothing closed)",
+        Some("unclean_exit") => "An earlier Progate 3D CAD session ended without recording a clean exit",
+        _ => "Progate 3D CAD hit an internal error",
     };
     let detection = if kind == Some("unclean_exit") {
         "\n\nDetected on a later launch; the exact exit time was not recorded. A system shutdown or forced stop can also cause an unclean exit."
@@ -689,7 +689,7 @@ pub fn crash_draft(report: &serde_json::Value) -> Draft {
         },
         s("id"),
         block(&format!(
-            "SolidCraft {} ({}, built {})\nOS: {} {}\n{}",
+            "Progate 3D CAD {} ({}, built {})\nOS: {} {}\n{}",
             field(app, "version"),
             field(app, "commit"),
             field(app, "built"),
@@ -1437,7 +1437,7 @@ mod tests {
         for label in [
             "Open GitHub issue form",
             "Copy report",
-            "SolidCraft cannot submit reports directly. Submit on GitHub; no token is needed in the app.",
+            "Progate 3D CAD cannot submit reports directly. Submit on GitHub; no token is needed in the app.",
             "If you are offline or GitHub does not open, use Copy report and keep the text to submit later.",
         ] {
             assert!(h.widget(label).is_some(), "missing submission action or explanation: {label}");
@@ -1757,7 +1757,7 @@ mod tests {
     #[test]
     fn crash_draft_marks_later_detection_without_losing_native_evidence() {
         let message =
-            "SolidCraft 0.3.2 (started 2026-10-01T10:00:00Z) crashed with ACCESS_VIOLATION (0xc0000005) in driver.dll+0x1234 between commands";
+            "Progate 3D CAD 0.3.2 (started 2026-10-01T10:00:00Z) crashed with ACCESS_VIOLATION (0xc0000005) in driver.dll+0x1234 between commands";
         let frame = "0xc0000005 ACCESS_VIOLATION at driver.dll+0x1234";
         let report = json!({
             "kind": "unclean_exit", "count": 2, "first_seen": "2026-10-12T16:23:41Z",
@@ -1838,7 +1838,7 @@ mod tests {
             let ticket = ticket::new_ticket(&mut app, &draft, None);
             let out = ticket::outgoing(&draft, &ticket);
             assert!(ticket.form.title.ends_with('…'));
-            assert_eq!(out.ticket["body"], format!("An earlier SolidCraft session ended without recording a clean exit{suffix}."));
+            assert_eq!(out.ticket["body"], format!("An earlier Progate 3D CAD session ended without recording a clean exit{suffix}."));
         }
     }
 
@@ -2989,7 +2989,7 @@ mod tests {
                     json!({"device_code":"dev-1","user_code":"WDJB-MJHT","verification_uri":format!("{}/device", tickets::api::server()),"interval":1,"expires_in":600})
                 }
                 ("POST", "/api/device/token") => json!({"access_token":"tkt_secret_token_123","token_type":"Bearer"}),
-                ("GET", "/api/apps") => json!({"apps":[{"slug":"solidcraft","name":"SolidCraft"},{"slug":"pcbcraft","name":"PCBCraft"}]}),
+                ("GET", "/api/apps") => json!({"apps":[{"slug":"solidcraft","name":"Progate 3D CAD"},{"slug":"pcbcraft","name":"PCBCraft"}]}),
                 ("POST", "/api/tickets") => json!({"id": 42}),
                 ("POST", "/api/drafts") => {
                     json!({"draft_id":"d1","draft_secret":"sec","upload_token":"tdu_draft_token","url":format!("{}/draft/d1#sec", tickets::api::server()),"expires_at":"x","max_bytes":524288000,"max_files":20})
@@ -3040,7 +3040,7 @@ mod tests {
         let mut session = serde_json::Map::new();
         session.insert("session_start".into(), json!("opened"));
         payload::Evidence {
-            system: "SolidCraft 1.0\nTarget: x86_64-linux\n".into(),
+            system: "Progate 3D CAD 1.0\nTarget: x86_64-linux\n".into(),
             system_fields: serde_json::Map::new(),
             app_version: "1.0".into(),
             os: "linux x86_64".into(),
@@ -4638,7 +4638,7 @@ mod tests {
         fields.insert("renderer".into(), json!("GPU"));
         fields.insert("gpu".into(), json!("Microsoft Basic Render Driver (Dx12, Cpu)"));
         fields.insert("graphics_api".into(), json!("dx12"));
-        let mut text = "SolidCraft 0.51.0\nRenderer: GPU, Microsoft Basic Render Driver (Dx12, Cpu)\nGraphics API: dx12\n".to_string();
+        let mut text = "Progate 3D CAD 0.51.0\nRenderer: GPU, Microsoft Basic Render Driver (Dx12, Cpu)\nGraphics API: dx12\n".to_string();
         ticket::crashed_system(&report, &mut fields, &mut text);
         assert_eq!(fields["gpu"], json!("Intel(R) UHD Graphics 620 (Vulkan, IntegratedGpu)"));
         assert_eq!(fields["graphics_api"], json!("vulkan"));
@@ -4648,7 +4648,7 @@ mod tests {
         assert_eq!(fields["reported_from"]["gpu"], json!("Microsoft Basic Render Driver (Dx12, Cpu)"));
         assert_eq!(
             text,
-            "SolidCraft 0.51.0\n\
+            "Progate 3D CAD 0.51.0\n\
              Renderer: GPU, Intel(R) UHD Graphics 620 (Vulkan, IntegratedGpu), driver Intel Corporation 31.0.101.2111 (the run that crashed)\n\
              Graphics API: vulkan (the run that crashed)\n\
              Reported from: GPU, Microsoft Basic Render Driver (Dx12, Cpu), dx12\n",

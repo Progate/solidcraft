@@ -2635,7 +2635,7 @@ mod text_color_tests {
             &mut s,
             "sketch.text",
             json!({
-                "text": "SolidCraft",
+                "text": "Progate 3D CAD",
                 "at": [0, 0],
                 "color": [255, 0, 0]
             }),
@@ -2667,7 +2667,7 @@ mod text_color_tests {
             &mut s,
             "sketch.text",
             json!({
-                "text": "SolidCraft",
+                "text": "Progate 3D CAD",
                 "at": [0, 0],
                 "color": [255, 0, 0]
             }),
@@ -2680,7 +2680,7 @@ mod text_color_tests {
             "sketch.edit_text",
             json!({
                 "link": link,
-                "text": "SolidCraft 2"
+                "text": "Progate 3D CAD 2"
             }),
         );
 
@@ -2706,7 +2706,7 @@ mod text_color_tests {
             &mut s,
             "sketch.text",
             json!({
-                "text": "SolidCraft",
+                "text": "Progate 3D CAD",
                 "at": [0, 0],
                 "color": [255, 0, 0]
             }),
@@ -2745,7 +2745,7 @@ mod text_color_tests {
             &mut s,
             "sketch.text",
             json!({
-                "text": "SolidCraft",
+                "text": "Progate 3D CAD",
                 "at": [0, 0],
                 "color": [255, 0, 0]
             }),
@@ -2778,7 +2778,7 @@ mod text_color_tests {
             let result = s.execute(
                 "sketch.text",
                 &json!({
-                    "text": "SolidCraft",
+                    "text": "Progate 3D CAD",
                     "at": [0, 0],
                     "color": color
                 }),

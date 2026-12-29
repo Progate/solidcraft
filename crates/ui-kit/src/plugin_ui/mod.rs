@@ -632,7 +632,7 @@ pub fn schema() -> Value {
     serde_json::json!({
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://solidcraft.app/schemas/solidcraft-ui.schema.json",
-        "title": "A SolidCraft plugin panel node: a UI kit function and its args",
+        "title": "A Progate 3D CAD plugin panel node: a UI kit function and its args",
         "oneOf": branches,
         "$defs": defs,
     })

@@ -148,7 +148,7 @@ pub fn relaunch_after(installer: &Path, args: &[String], exe: &Path, result: &Pa
 /// image before Finder opens it. macOS carries it to the app dragged out of the image, so
 /// Gatekeeper checks that app's signature and notarization on its first launch, as it does for the
 /// same image downloaded from the website. `$2` is the image.
-const DMG_QUARANTINE: &str = "/usr/bin/xattr -w com.apple.quarantine \"0081;$(printf %x \"$(date +%s)\");SolidCraft;\" \"$2\" || exit 1";
+const DMG_QUARANTINE: &str = "/usr/bin/xattr -w com.apple.quarantine \"0081;$(printf %x \"$(date +%s)\");Progate 3D CAD;\" \"$2\" || exit 1";
 
 /// Start Finder only after the running process has fully exited. The native host spawns
 /// this detached helper during App::drop, while its own process may still hold the old app
@@ -171,7 +171,7 @@ pub fn open_dmg_after_exit(dmg: &Path, parent_pid: u32) -> (PathBuf, Vec<String>
 pub fn verify_signature(sums: &[u8], signature: &str, key: &str, tag: &str) -> Result<(), String> {
     let key = minisign_verify::PublicKey::from_base64(key.trim()).map_err(|e| format!("update signing key: {e}"))?;
     let sig = minisign_verify::Signature::decode(signature).map_err(|e| format!("{SUMS_SIG}: {e}"))?;
-    key.verify(sums, &sig, false).map_err(|e| format!("{SUMS} isn't signed by SolidCraft's release key: {e}"))?;
+    key.verify(sums, &sig, false).map_err(|e| format!("{SUMS} isn't signed by Progate 3D CAD's release key: {e}"))?;
     // The comment is covered by the signature: an older release's signed list can't stand in.
     let comment = sig.trusted_comment();
     if !comment.split_whitespace().any(|w| w == tag) {
@@ -523,7 +523,7 @@ fn free_old_name(target: &Path) -> Result<PathBuf, String> {
 }
 
 /// The first line of the record of moved-aside files, which tells it from a file of the user's.
-const MOVED_ASIDE: &str = "Files the SolidCraft update moved aside, deleted at the next start (size, time, name):";
+const MOVED_ASIDE: &str = "Files the Progate 3D CAD update moved aside, deleted at the next start (size, time, name):";
 
 /// The record beside `target` of the files [`swap`] moved aside, and its lines. `Ok(None)`: there
 /// is no record. An error: it can't be read, or is not ours.

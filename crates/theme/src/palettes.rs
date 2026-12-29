@@ -344,7 +344,7 @@ impl Tokens {
             analysis: AnalysisColors::DEFAULT,
             kernel_kinds: KernelKindColors::DEFAULT,
             icons: IconColors { highlight: Color32::WHITE, agent: Color32::from_rgb(168, 85, 247), marker_halo: Color32::from_black_alpha(150) },
-            logo: [Color32::from_rgb(96, 158, 236), Color32::from_rgb(58, 136, 238), Color32::from_rgb(55, 108, 197)],
+            logo: [Color32::from_rgb(72, 212, 194), Color32::from_rgb(32, 172, 154), Color32::from_rgb(15, 118, 106)],
         }
     }
     pub const fn dark() -> Tokens {

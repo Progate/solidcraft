@@ -1,4 +1,4 @@
-//! Application mark: five faces with transparent gaps, shared by desktop, packaging and CLI.
+//! Application mark (Progate 3D CAD): a hexagon nut of six faces with transparent gaps, shared by desktop, packaging and CLI.
 //! Geometry and colours are supplied here without reading application environment variables.
 type P = (f32, f32);
 
@@ -10,41 +10,41 @@ struct Face {
     to: (P, [u8; 3]),
 }
 
-const FACES: [Face; 5] = [
-    // Inner side of the upper step.
+const FACES: [Face; 6] = [
     Face {
-        outline: &[(547.883, 282.66), (709.797, 188.211), (709.797, 375.985)],
-        from: ((619.14, 179.734), [29, 99, 198]),
-        to: ((694.687, 396.761), [21, 73, 158]),
+        outline: &[(518.844, 50.395), (879.948, 258.878), (674.776, 389.084), (508.668, 293.182)],
+        from: ((725.000, 110.289), [96, 226, 208]),
+        to: ((603.500, 320.733), [48, 196, 178]),
     },
-    // Top of the lower step.
     Face {
-        outline: &[(727.797, 593.626), (727.797, 407.136), (889.571, 500.381)],
-        from: ((619.14, 413.244), [69, 159, 255]),
-        to: ((790.839, 605.547), [35, 121, 231]),
+        outline: &[(898.792, 291.517), (898.792, 708.483), (683.444, 595.902), (683.444, 404.098)],
+        from: ((950.000, 500.000), [40, 184, 166]),
+        to: ((707.000, 500.000), [24, 156, 140]),
     },
-    // Right face, with the recess.
     Face {
-        outline: &[(530.0, 521.17), (691.797, 427.912), (691.797, 655.928), (907.594, 531.545), (907.594, 740.159), (530.0, 957.8)],
-        from: ((632.876, 399.508), [27, 102, 207]),
-        to: ((783.971, 968.175), [18, 69, 150]),
+        outline: &[(879.948, 741.122), (518.844, 949.605), (508.668, 706.818), (674.776, 610.916)],
+        from: ((725.000, 889.711), [18, 132, 119]),
+        to: ((603.500, 679.267), [12, 106, 96]),
     },
-    // Left face, stepped.
     Face {
-        outline: &[(116.406, 510.769), (116.406, 303.529), (494.0, 521.17), (494.0, 957.8), (314.203, 854.167), (314.203, 624.777)],
-        from: ((207.063, 303.357), [37, 141, 245]),
-        to: ((426.837, 968.175), [20, 97, 218]),
+        outline: &[(481.156, 949.605), (120.052, 741.122), (325.224, 610.916), (491.332, 706.818)],
+        from: ((275.000, 889.711), [14, 112, 101]),
+        to: ((396.500, 679.267), [10, 92, 84]),
     },
-    // Top of the extruded profile.
     Face {
-        outline: &[(134.374, 272.334), (512.0, 53.364), (691.828, 157.015), (476.117, 282.846), (673.752, 396.761), (512.0, 489.993)],
-        from: ((385.63, 53.364), [81, 173, 255]),
-        to: ((522.989, 510.769), [43, 131, 241]),
+        outline: &[(101.208, 708.483), (101.208, 291.517), (316.556, 404.098), (316.556, 595.902)],
+        from: ((50.000, 500.000), [24, 150, 135]),
+        to: ((293.000, 500.000), [18, 128, 115]),
+    },
+    Face {
+        outline: &[(120.052, 258.878), (481.156, 50.395), (491.332, 293.182), (325.224, 389.084)],
+        from: ((275.000, 110.289), [60, 206, 188]),
+        to: ((396.500, 320.733), [36, 176, 160]),
     },
 ];
 
 /// The mark's extent in SVG units: left, top, width, height.
-const BOUNDS: (f32, f32, f32, f32) = (116.406, 53.364, 791.188, 904.436);
+const BOUNDS: (f32, f32, f32, f32) = (110.0, 50.0, 780.0, 900.0);
 
 /// Render the application mark as row-major, straight-alpha RGBA pixels.
 ///
@@ -130,19 +130,14 @@ mod tests {
         assert!(super::rgba(2049).is_err());
     }
 
-    /// Borderless: no white edge lines, and the gaps between faces are see-through. At 256 px
-    /// the gap between the left and right faces (SVG x 494..530) is transparent on the row
-    /// through the middle of the mark, and no opaque pixel is white.
+    /// The hole and the seams between the faces are see-through, and a face is opaque.
     #[test]
-    fn shared_mark_is_borderless() {
+    fn shared_mark_has_a_hole() {
         let size = 256;
         let pixels = super::rgba(size).expect("valid size");
-        let px = |x: usize, y: usize| pixels.as_chunks::<4>().0[y * size + x];
-        let s = size as f32 / 904.436;
-        let gap_x = ((size as f32 - 791.188 * s) / 2.0 + (512.0 - 116.406) * s) as usize;
-        let row = ((750.0 - 53.364) * s) as usize;
-        assert_eq!(px(gap_x, row)[3], 0, "the seam between the left and right faces is a gap");
-        assert!(px(gap_x - 8, row)[3] == 255 && px(gap_x + 8, row)[3] == 255, "faces on both sides of the gap");
-        assert!(pixels.as_chunks::<4>().0.iter().all(|p| p[3] == 0 || p[0] < 200), "no white edges");
+        let alpha = |x: usize, y: usize| pixels.as_chunks::<4>().0[y * size + x][3];
+        assert_eq!(alpha(128, 128), 0, "the hole");
+        assert_eq!(alpha(32, 32), 0, "outside");
+        assert_eq!(alpha(128 + 80, 128), 255, "the right face");
     }
 }

@@ -846,7 +846,7 @@ pub fn step_import_feature_selection(
     body_index: Option<usize>,
 ) -> Result<StepFeature> {
     if body_index.is_some() && !reader.supports_body_selection(file) {
-        return Err(IoError::Invalid("`body_index` requires a STEP file and the SolidCraft reader".into()));
+        return Err(IoError::Invalid("`body_index` requires a STEP file and the Progate 3D CAD reader".into()));
     }
     let _span = solidcraft_profile::span("import", "step_import_feature_named");
     // A name of no CAD format holds STEP text (a link keeps the name of the file it came from).
@@ -1694,7 +1694,7 @@ pub fn mass_properties(b: &solidcraft_kernel::Body) -> Result<Option<MassPropert
 pub fn stl_binary(meshes: &[Mesh], name: &str) -> Vec<u8> {
     let n: usize = meshes.iter().map(|m| m.triangles.len()).sum();
     let mut out = Vec::with_capacity(84 + n * 50);
-    let mut header = format!("SolidCraft STL {name}").into_bytes();
+    let mut header = format!("Progate 3D CAD STL {name}").into_bytes();
     header.resize(80, b' ');
     out.extend_from_slice(&header);
     out.extend_from_slice(&0u32.to_le_bytes());
@@ -1867,12 +1867,12 @@ const OBJ_NO_COLOR: &str = "no-colour";
 /// [`obj_files`], using each body's optional topology check when known from its B-rep.
 fn obj_files_checked(bodies: &[ObjBody<'_>], checks: &[Option<bool>], mtl_name: &str) -> ObjFiles {
     let materials = material_names(bodies);
-    let mut obj = String::from("# SolidCraft OBJ export (mm)\n");
+    let mut obj = String::from("# Progate 3D CAD OBJ export (mm)\n");
     let mut mtl = String::new();
     let colored = materials.iter().any(|m| m.is_some());
     if colored {
         obj += &format!("mtllib {mtl_name}\n");
-        mtl = String::from("# SolidCraft material library\n");
+        mtl = String::from("# Progate 3D CAD material library\n");
         if materials.iter().any(|m| m.is_none()) {
             mtl += &format!("newmtl {OBJ_NO_COLOR}\nKd {}\n", kd(GLB_DEFAULT_COLOR.map(|c| f32::from(c) / 255.0)));
         }
@@ -3596,7 +3596,7 @@ pub fn read_design(bytes: &[u8]) -> Result<Document> {
     }
     if is_dwg(bytes) {
         return Err(IoError::Invalid(
-            "this is a DWG file, which SolidCraft can't read: export the model as STEP and open that, or the drawing as DXF and use Insert DXF in a sketch".into(),
+            "this is a DWG file, which Progate 3D CAD can't read: export the model as STEP and open that, or the drawing as DXF and use Insert DXF in a sketch".into(),
         ));
     }
     // A .json design saved by an editor that writes a byte order mark (Windows Notepad) opens as it
@@ -4391,7 +4391,7 @@ mod tests {
         let files = obj_files(&[body("Red", Some([1.0, 0.0, 0.0])), body("Bare", None), body("Plain", None)], "part.mtl");
         let used: Vec<&str> = files.obj.lines().filter(|l| l.starts_with("o ") || l.starts_with("usemtl ")).collect();
         assert_eq!(used, ["o Red", "usemtl Red", "o Bare", "usemtl no-colour", "o Plain", "usemtl no-colour"]);
-        assert_eq!(files.mtl, "# SolidCraft material library\nnewmtl no-colour\nKd 0.690 0.729 0.776\nnewmtl Red\nKd 1.000 0.000 0.000\n");
+        assert_eq!(files.mtl, "# Progate 3D CAD material library\nnewmtl no-colour\nKd 0.690 0.729 0.776\nnewmtl Red\nKd 1.000 0.000 0.000\n");
         let files = obj_files(&[body("Bare", None)], "part.mtl");
         assert!(files.mtl.is_empty() && !files.obj.contains("usemtl") && !files.obj.contains("mtllib"), "{}", files.obj);
         // The export that writes one file names no material library it cannot write.
@@ -4424,7 +4424,7 @@ mod tests {
         };
         let x = model_xml(export_with_metadata(&m.state(), &[], Format::THREE_MF, "t", &meta).unwrap());
         for want in [
-            "<metadata name=\"Application\">SolidCraft</metadata>\n <metadata name=\"Title\">ACME &lt;enclosures&gt;</metadata>",
+            "<metadata name=\"Application\">Progate 3D CAD</metadata>\n <metadata name=\"Title\">ACME &lt;enclosures&gt;</metadata>",
             "<metadata name=\"Designer\">Jane O&apos;Brien</metadata>",
             "<metadata name=\"Description\">Vented Gehäuse\nfor a Pi</metadata>",
             "<metadata name=\"LicenseTerms\">CC-BY-4.0</metadata>",
@@ -4437,7 +4437,7 @@ mod tests {
         }
         // Without properties the files are as they always were.
         let plain = String::from_utf8(export(&m.state(), &[], Format::STEP, "t").unwrap()).unwrap();
-        assert!(plain.contains("FILE_DESCRIPTION(('SolidCraft model'),'2;1');\nFILE_NAME('t.step','',(''),(''),"));
+        assert!(plain.contains("FILE_DESCRIPTION(('Progate 3D CAD model'),'2;1');\nFILE_NAME('t.step','',(''),(''),"));
         assert!(!model_xml(export(&m.state(), &[], Format::THREE_MF, "t").unwrap()).contains("Title"));
     }
 

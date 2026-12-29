@@ -156,7 +156,7 @@ fn choose(path: &str, bytes: &[u8], want: ImportTarget) -> Result<Option<&'stati
 }
 
 fn not_read_as(path: &str, what: &str) -> IoError {
-    IoError::Invalid(format!("{}: SolidCraft does not read this file as {what}", file_name(path)))
+    IoError::Invalid(format!("{}: Progate 3D CAD does not read this file as {what}", file_name(path)))
 }
 
 fn file_name(path: &str) -> String {

@@ -35,7 +35,7 @@ use crate::{DocError, Document, Result};
 pub use solidcraft_format::newer::NewerFile;
 
 /// The app, as a newer file's notice names it.
-const APP: &str = "SolidCraft";
+const APP: &str = "Progate 3D CAD";
 /// How a [`RawFeature`] is written while it is inside this build; [`restore`] unwraps it.
 const FOREIGN_TAG: &str = "newer_file_feature";
 /// Sections a design can't open without: filled in when the file's can't be read.
@@ -60,7 +60,7 @@ impl RawFeature {
 
     /// Why it doesn't build here.
     pub fn why(&self) -> String {
-        format!("saved by a newer SolidCraft: this version can't read a `{}` feature. Update SolidCraft to build it; saving keeps it", self.kind())
+        format!("saved by a newer Progate 3D CAD: this version can't read a `{}` feature. Update Progate 3D CAD to build it; saving keeps it", self.kind())
     }
 }
 
@@ -223,7 +223,7 @@ fn close_complexes(design: &mut Value, count: usize) {
 /// Why a design a newer build saved can't be read at all, with the hint to update.
 pub(crate) fn unreadable(newer: &Newer, why: &str) -> DocError {
     DocError::Invalid(format!(
-        "this design was saved by a newer SolidCraft (format {}, this version reads up to {}) and this version can't read it: {why}. Update SolidCraft to open it",
+        "this design was saved by a newer Progate 3D CAD (format {}, this version reads up to {}) and this version can't read it: {why}. Update Progate 3D CAD to open it",
         newer.format, newer.reads_up_to
     ))
 }

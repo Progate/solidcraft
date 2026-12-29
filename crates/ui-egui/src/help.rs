@@ -27,6 +27,8 @@ pub fn build_date() -> &'static str {
     BUILD.get().map_or("unknown", |build| build.1)
 }
 /// The user and developer guide (docs/book, published by .github/workflows/pages.yml).
+/// What this program is, in About. `browseros/rebrand.py` leaves the name in it alone.
+const DERIVED: &str = "Based on SolidCraft and modified by Progate. Not an official SolidCraft release.";
 pub const DOCS_URL: &str = "https://docs.solidcraft.io/";
 const ATTRIBUTION: &str = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/ATTRIBUTION.md"));
 /// ATTRIBUTION.md as Markdown, parsed once: its tables run to a thousand rows (#7776).
@@ -59,7 +61,7 @@ pub(crate) fn diagnostics_for_session(
     let renderer = if has_gpu { "GPU" } else { "CPU" };
     let count = |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
     format!(
-        "SolidCraft {VERSION} ({}, built {})\nOS: {} {}\nRenderer: {renderer}{}\n{}\nWindow: {}\nDesign: {} ({}, {}){}",
+        "Progate 3D CAD {VERSION} ({}, built {})\nOS: {} {}\nRenderer: {renderer}{}\n{}\nWindow: {}\nDesign: {} ({}, {}){}",
         commit(),
         build_date(),
         std::env::consts::OS,
@@ -89,7 +91,8 @@ fn policy_line_for(policy: &crate::policy::Policy) -> String {
 pub fn listed(item: &str) -> bool {
     match item {
         "install_cli" => cfg!(target_os = "macos"),
-        "updates" => !crate::update::STORE_BUILD,
+        // They lead to the upstream project's site, releases and tracker, or need a program beside this one.
+        "docs" | "updates" | "report" | "connect" => false,
         _ => true,
     }
 }
@@ -155,7 +158,7 @@ pub struct ConnectView {
 fn lasting_cli() -> Result<String, String> {
     use solidcraft_engine::agent_setup as setup;
     let cli = crate::agent_chat::find_cli()
-        .ok_or_else(|| "solidcraft-cli was not found next to SolidCraft; run `solidcraft-cli mcp setup` from a terminal.".to_owned())?;
+        .ok_or_else(|| "solidcraft-cli was not found next to Progate 3D CAD; run `solidcraft-cli mcp setup` from a terminal.".to_owned())?;
     let cli = setup::plain_path(&cli.canonicalize().unwrap_or(cli));
     setup::lasting_cli(&cli).ok_or_else(|| setup::NO_LASTING_CLI.to_owned())
 }
@@ -285,7 +288,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, anchor: egui::Pos2) {
         let mut items = Vec::new();
         for (id, label, icon) in [
             ("docs", "Documentation", "library"),
-            ("about", "About SolidCraft", "help"),
+            ("about", "About Progate 3D CAD", "help"),
             ("updates", tr!("update.check_for_updates"), "update"),
             ("shortcuts", "Keyboard Shortcuts", "list"),
             ("messages", "Messages…", "list"),
@@ -343,7 +346,7 @@ fn about(app: &mut SolveApp, ctx: &egui::Context) {
     if !app.help.about {
         return;
     }
-    let (closed, action) = ui_kit::Window::new(egui::Id::unique("sc_about"), "help", solidcraft_ui_text::tr_label("About SolidCraft"))
+    let (closed, action) = ui_kit::Window::new(egui::Id::unique("sc_about"), "help", solidcraft_ui_text::tr_label("About Progate 3D CAD"))
         .cards(2.0)
         .actions("", "ui.close", None)
         .show(ctx, true, |ui| {
@@ -353,6 +356,7 @@ fn about(app: &mut SolveApp, ctx: &egui::Context) {
                 solidcraft_ui_text::tr_label("Open-source parametric 3D CAD in Rust. Licensed MIT OR Apache-2.0."),
                 ui_kit::Text::Note("description"),
             );
+            ui_kit::text(ui, solidcraft_ui_text::tr_label(DERIVED), ui_kit::Text::Note("derived"));
             crate::policy::note(app, ui, "about:managed");
             ui.horizontal(|ui| {
                 for link in crate::links::LINKS {

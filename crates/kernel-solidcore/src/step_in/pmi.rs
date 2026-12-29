@@ -616,7 +616,7 @@ fn clip(name: &str) -> String {
 
 /// Why a tolerance with the conditions `lost` is left out.
 fn cannot_keep(lost: &[String]) -> String {
-    format!("SolidCraft can't keep {} yet: {}", if lost.len() == 1 { "this condition" } else { "these conditions" }, lost.join(", "))
+    format!("Progate 3D CAD can't keep {} yet: {}", if lost.len() == 1 { "this condition" } else { "these conditions" }, lost.join(", "))
 }
 
 /// A record in a message: by its name, when it has one, and its id.

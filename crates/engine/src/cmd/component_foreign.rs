@@ -70,7 +70,7 @@ pub(super) fn paste_from_design(s: &mut Session, p: &Value) -> Result<Value> {
     drop(state);
     let list: Vec<solidcraft_kernel::ExportBody> =
         names.iter().zip(&shapes).map(|(name, body)| solidcraft_kernel::ExportBody { name: name.clone(), body, color: body.color() }).collect();
-    let header = solidcraft_kernel::StepHeader { organization: "SolidCraft".into(), ..Default::default() };
+    let header = solidcraft_kernel::StepHeader { organization: "Progate 3D CAD".into(), ..Default::default() };
     let step = solidcraft_kernel::step_export_bodies(&list, &header)?;
     let read = solidcraft_kernel::step_import_shared(&step)?;
     let in_file: Vec<String> = read.bodies.iter().map(|b| b.name.clone()).collect();

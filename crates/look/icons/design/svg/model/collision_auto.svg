@@ -1,11 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Automatic collision</title>
-  <path d="M5.31 27.66L24.36 38.66L24.36 60.66L5.31 49.66Z" fill="#b8c3cf"/>
-  <path d="M43.41 27.66L24.36 38.66L24.36 60.66L43.41 49.66Z" fill="#8e9faf"/>
-  <path d="M24.36 16.66L43.41 27.66L24.36 38.66L5.31 27.66Z" fill="#e2e8ef"/>
-  <path d="M24.36 16.66L43.41 27.66L43.41 49.66L24.36 60.66L5.31 49.66L5.31 27.66Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M5.31 27.66L24.36 38.66L43.41 27.66" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M24.36 38.66L24.36 60.66" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M45.36 4.66Q46.56 15.46 57.36 16.66Q46.56 17.86 45.36 28.66Q44.16 17.86 33.36 16.66Q44.16 15.46 45.36 4.66Z" fill="#ffffff" stroke="#ffffff" stroke-width="5.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M45.36 4.66Q46.56 15.46 57.36 16.66Q46.56 17.86 45.36 28.66Q44.16 17.86 33.36 16.66Q44.16 15.46 45.36 4.66Z" fill="#b9ddf8" stroke="#236ead" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="23" cy="36" r="16" fill="#b8c3cf" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="41" cy="36" r="16" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M31.95 22.74L32.65 23.24L33.33 23.78L33.98 24.36L34.6 24.98L35.18 25.62L35.72 26.3L36.23 27L36.7 27.73L37.13 28.49L37.51 29.27L37.86 30.06L38.16 30.88L38.41 31.71L38.62 32.55L38.79 33.41L38.91 34.27L38.98 35.13L39 36L38.98 36.87L38.91 37.73L38.79 38.59L38.62 39.45L38.41 40.29L38.16 41.12L37.86 41.94L37.51 42.73L37.13 43.51L36.7 44.27L36.23 45L35.72 45.7L35.18 46.38L34.6 47.02L33.98 47.64L33.33 48.22L32.65 48.76L31.95 49.26L32.05 49.26L31.35 48.76L30.67 48.22L30.02 47.64L29.4 47.02L28.82 46.38L28.28 45.7L27.77 45L27.3 44.27L26.87 43.51L26.49 42.73L26.14 41.94L25.84 41.12L25.59 40.29L25.38 39.45L25.21 38.59L25.09 37.73L25.02 36.87L25 36L25.02 35.13L25.09 34.27L25.21 33.41L25.38 32.55L25.59 31.71L25.84 30.88L26.14 30.06L26.49 29.27L26.87 28.49L27.3 27.73L27.77 27L28.28 26.3L28.82 25.62L29.4 24.98L30.02 24.36L30.67 23.78L31.35 23.24L32.05 22.74Z" fill="#236ead"/>
+  <path d="M32 5L32 14" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

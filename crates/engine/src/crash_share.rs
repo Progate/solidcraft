@@ -537,10 +537,10 @@ mod tests {
             "backtrace": [
                 "at C:\\Windows\\System32\\ntdll.dll+0x1234",
                 "at C:\\Users\\ada\\AppData\\Local\\solidcraft\\driver.dll+0x20",
-                "at C:\\Program Files\\SolidCraft\\solidcraft.exe+0x10",
+                "at C:\\Program Files\\Progate 3D CAD\\solidcraft.exe+0x10",
                 "driver.dll+0x1234",
                 "at C:\\Users\\ada\\Private Alpha Beta Gamma Delta Epsilon Zeta Eta\\driver.dll+0x20 (address 0x120)",
-                "at C:\\Program.gz Secret Project\\SolidCraft\\solidcraft.exe+0x10"
+                "at C:\\Program.gz Secret Project\\Progate 3D CAD\\solidcraft.exe+0x10"
             ]
         });
         let shared = for_draft(&report);
@@ -557,7 +557,7 @@ mod tests {
     fn a_saved_unknown_command_is_absent_from_the_public_summary() {
         let report = json!({
             "kind": "unclean_exit",
-            "message": format!("SolidCraft ended without a clean exit while running `{CANARY}`"),
+            "message": format!("Progate 3D CAD ended without a clean exit while running `{CANARY}`"),
             "location": format!("unclean exit in {CANARY}"),
             "command": {"command": CANARY}
         });

@@ -931,7 +931,7 @@ pub(crate) fn step_stamp(value: Option<&Value>, format: Format, writer: Option<E
         None | Some(Value::Null) => Ok(None),
         Some(Value::Bool(false)) => Ok(Some(false)),
         Some(Value::Bool(true)) if format.takes("stamp") && writer != Some(ExportWriter::Cadmpeg) => Ok(Some(true)),
-        Some(Value::Bool(true)) if format.takes("stamp") => Err("`stamp` is for SolidCraft's own STEP writer, not cadmpeg's".into()),
+        Some(Value::Bool(true)) if format.takes("stamp") => Err("`stamp` is for Progate 3D CAD's own STEP writer, not cadmpeg's".into()),
         Some(Value::Bool(true)) => Err("`stamp` is for STEP here; a drawing's PDF, SVG and PNG take it in drawing.export".into()),
         Some(_) => Err("`stamp` must be true or false".into()),
     }
@@ -1596,7 +1596,7 @@ impl JsonSchema for ReaderParam {
     }
     fn json_schema(_: &mut SchemaGenerator) -> Schema {
         json_schema!({
-            "description": "solidcraft (the default) is SolidCraft's own STEP or IGES reader, which keeps the STEP text (an IGES file is restated as STEP; a FreeCAD or Rhino file is restated as STEP by cadmpeg's STEP writer first); cadmpeg reads cadmpeg's model straight into B-rep records, with no STEP text in between (a STEP or IGES file decoded by cadmpeg's STEP or IGES decoder), to compare the two. A Creo file is always read by cadmpeg straight into B-rep records. Matching ignores case and surrounding spaces.",
+            "description": "solidcraft (the default) is Progate 3D CAD's own STEP or IGES reader, which keeps the STEP text (an IGES file is restated as STEP; a FreeCAD or Rhino file is restated as STEP by cadmpeg's STEP writer first); cadmpeg reads cadmpeg's model straight into B-rep records, with no STEP text in between (a STEP or IGES file decoded by cadmpeg's STEP or IGES decoder), to compare the two. A Creo file is always read by cadmpeg straight into B-rep records. Matching ignores case and surrounding spaces.",
             "type": "string",
             "enum": ["solidcraft", "cadmpeg"]
         })

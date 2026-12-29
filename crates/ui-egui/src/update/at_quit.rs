@@ -139,7 +139,7 @@ pub fn tick(app: &mut SolveApp, ctx: &egui::Context) {
                     return;
                 }
                 Err(_) => {
-                    log::warn!("quit: the other SolidCraft programs could not be listed in time; quitting without");
+                    log::warn!("quit: the other Progate 3D CAD programs could not be listed in time; quitting without");
                     None
                 }
             };
@@ -174,7 +174,7 @@ fn start_looking(app: &mut SolveApp) {
     app.updater.at_quit.step = match spawned {
         Ok(_) => Step::Looking(rx, Instant::now()),
         Err(e) => {
-            log::warn!("quit: cannot look for other SolidCraft programs: {e}");
+            log::warn!("quit: cannot look for other Progate 3D CAD programs: {e}");
             Step::Done
         }
     };

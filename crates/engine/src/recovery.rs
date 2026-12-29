@@ -58,7 +58,7 @@ pub fn default_dir() -> Option<PathBuf> {
 pub fn data_dir() -> Option<PathBuf> {
     let env = |k: &str| std::env::var_os(k).filter(|d| !d.is_empty()).map(PathBuf::from);
     if cfg!(windows) {
-        Some(env("LOCALAPPDATA")?.join("SolidCraft"))
+        Some(env("LOCALAPPDATA")?.join("Progate 3D CAD"))
     } else if cfg!(target_os = "macos") {
         Some(env("HOME")?.join("Library/Application Support/SolidCraft"))
     } else {
@@ -73,7 +73,7 @@ pub fn data_dir() -> Option<PathBuf> {
 pub fn cache_dir() -> Option<PathBuf> {
     let env = |k: &str| std::env::var_os(k).filter(|d| !d.is_empty()).map(PathBuf::from);
     if cfg!(windows) {
-        Some(env("LOCALAPPDATA")?.join("SolidCraft"))
+        Some(env("LOCALAPPDATA")?.join("Progate 3D CAD"))
     } else if cfg!(target_os = "macos") {
         Some(env("HOME")?.join("Library/Caches/SolidCraft"))
     } else {
@@ -84,7 +84,7 @@ pub fn cache_dir() -> Option<PathBuf> {
 /// The recovery folder under the per-user data `root`. Windows and macOS name the app's folder
 /// in title case, other systems in lower case.
 fn dir_under(root: &Path, title_case: bool) -> PathBuf {
-    root.join(if title_case { "SolidCraft" } else { "solidcraft" }).join("recovery")
+    root.join(if title_case { "Progate 3D CAD" } else { "solidcraft" }).join("recovery")
 }
 
 /// What an entry's `<id>.json` holds.
@@ -1714,8 +1714,8 @@ mod tests {
 
         // Starting another Autosaver sweeps only the stale SolidCraft-owned lock.
         let next = Autosaver::new(&d, Duration::ZERO).unwrap();
-        assert!(!stale_lock.exists(), "stale SolidCraft lock should be removed");
-        assert!(live_lock.is_file(), "live SolidCraft lock must remain");
+        assert!(!stale_lock.exists(), "stale Progate 3D CAD lock should be removed");
+        assert!(live_lock.is_file(), "live Progate 3D CAD lock must remain");
         assert_eq!(fs::read(&foreign_text).unwrap(), b"other-tool pid=42\n");
         assert_eq!(fs::read(&foreign_empty).unwrap(), b"");
         assert_eq!(fs::read(&foreign_numeric).unwrap(), b"foreign numeric lock");

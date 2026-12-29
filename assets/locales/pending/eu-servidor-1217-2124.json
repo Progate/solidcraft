@@ -2,7 +2,7 @@
   "eu": {
     "FINISH FORM": "AMAITU FORMA",
     "SYMMETRY": "SIMETRIA",
-    "graphics.device_replaced_fallback": "SolidCraft software bidezko errenderizazioa erabiltzen ari da orain.",
+    "graphics.device_replaced_fallback": "Progate 3D CAD software bidezko errenderizazioa erabiltzen ari da orain.",
     "help.form.prototype.close": "Forma modutik ateratzen da forma gorde gabe. Diseinua forma ireki aurretik zegoen bezala geratzen da.",
     "help.form.prototype.commit": "Forma modutik ateratzen da eta kaiola CAD gisa doitzen du: kaiola itxia solido bihurtzen da eta irekia gainazal. Editatu forma eragiketa geroago haren itxura aldatzeko.",
     "help.form.prototype.insert_edge": "Kaiolan zeharreko ertz-begizta bat gehitzen du klik egiten duzun lekuan. Erabili xehetasunak gehitzeko formak kontrol gehiago behar duen tokian.",

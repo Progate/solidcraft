@@ -126,7 +126,7 @@ fn name_pieces(s: &mut Session, saved: Option<&SavedModel>) -> Vec<String> {
     // One line for each body, however many steps split it.
     let bodies: BTreeSet<&str> = unsure.iter().map(|(_, split)| whole(split)).collect();
     let checks = bodies.iter().filter_map(|body| {
-        to_check(s, &unsure.iter().filter(|(_, split)| whole(split) == *body).collect::<Vec<_>>(), "The version of SolidCraft that saved this design")
+        to_check(s, &unsure.iter().filter(|(_, split)| whole(split) == *body).collect::<Vec<_>>(), "The version of Progate 3D CAD that saved this design")
     });
     kept_one.into_iter().chain(checks).collect()
 }
@@ -219,7 +219,7 @@ pub(crate) fn brought_back(s: &Session, was: &Document) -> Vec<String> {
     }
     let bodies: BTreeSet<&str> = splits.iter().map(|(_, split)| whole(split)).collect();
     let of = |body: &str| splits.iter().filter(|(_, split)| whole(split) == body).collect::<Vec<_>>();
-    bodies.iter().filter_map(|body| to_check(s, &of(body), "An older version of SolidCraft")).collect()
+    bodies.iter().filter_map(|body| to_check(s, &of(body), "An older version of Progate 3D CAD")).collect()
 }
 
 /// Add `notes` to the warnings of a command's reply.

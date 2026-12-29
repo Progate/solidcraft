@@ -4124,8 +4124,8 @@ impl WindowTitle {
         self.kernel = kernel.map(str::to_owned);
         // The kernel the designs are built on, when it is not solidcore (Preferences' Kernel).
         let app = match kernel {
-            Some(kernel) => format!("SolidCraft ({kernel})"),
-            None => "SolidCraft".into(),
+            Some(kernel) => format!("Progate 3D CAD ({kernel})"),
+            None => "Progate 3D CAD".into(),
         };
         Some(match name {
             Some(name) => {
@@ -6039,36 +6039,36 @@ mod tests {
         let mut a = app();
         a.home.open = false;
         let initial = a.session.doc.name.clone();
-        assert_eq!(title_commands(&mut a), [format!("{initial} — SolidCraft")]);
+        assert_eq!(title_commands(&mut a), [format!("{initial} — Progate 3D CAD")]);
         assert!(title_commands(&mut a).is_empty(), "unchanged frames send no command");
         a.session.execute("component.rename", &json!({"component": 0, "name": "Bracket"})).unwrap();
-        assert_eq!(title_commands(&mut a), ["Bracket * — SolidCraft"]);
+        assert_eq!(title_commands(&mut a), ["Bracket * — Progate 3D CAD"]);
         let path = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-window-title-{}.solidcraft", std::process::id()));
         let path = path.to_string_lossy().into_owned();
         a.session.execute("file.save", &json!({"path": path})).unwrap();
         let saved = a.session.doc.name.clone();
-        assert_eq!(title_commands(&mut a), [format!("{saved} — SolidCraft")]);
+        assert_eq!(title_commands(&mut a), [format!("{saved} — Progate 3D CAD")]);
         a.session.execute("component.rename", &json!({"component": 0, "name": "Housing"})).unwrap();
-        assert_eq!(title_commands(&mut a), ["Housing * — SolidCraft"]);
+        assert_eq!(title_commands(&mut a), ["Housing * — Progate 3D CAD"]);
         a.session.execute("edit.undo", &json!({})).unwrap();
-        assert_eq!(title_commands(&mut a), [format!("{saved} — SolidCraft")]);
+        assert_eq!(title_commands(&mut a), [format!("{saved} — Progate 3D CAD")]);
         new_tab(&mut a);
         let blank = a.session.doc.name.clone();
-        assert_eq!(title_commands(&mut a), [format!("{blank} — SolidCraft")]);
+        assert_eq!(title_commands(&mut a), [format!("{blank} — Progate 3D CAD")]);
         switch(&mut a, 0);
-        assert_eq!(title_commands(&mut a), [format!("{saved} — SolidCraft")]);
+        assert_eq!(title_commands(&mut a), [format!("{saved} — Progate 3D CAD")]);
         switch(&mut a, 1);
         title_commands(&mut a);
         a.open_path(&path);
-        assert_eq!(title_commands(&mut a), [format!("{saved} — SolidCraft")]);
+        assert_eq!(title_commands(&mut a), [format!("{saved} — Progate 3D CAD")]);
         a.session.execute("component.rename", &json!({"component": 0, "name": "Saved copy"})).unwrap();
-        assert_eq!(title_commands(&mut a), ["Saved copy * — SolidCraft"]);
+        assert_eq!(title_commands(&mut a), ["Saved copy * — Progate 3D CAD"]);
         let copy = format!("{path}.copy.solidcraft");
         a.session.execute("file.save_as", &json!({"path": copy})).unwrap();
         let copy_name = std::path::Path::new(&copy).file_stem().unwrap().to_str().unwrap();
-        assert_eq!(title_commands(&mut a), [format!("{copy_name} — SolidCraft")]);
+        assert_eq!(title_commands(&mut a), [format!("{copy_name} — Progate 3D CAD")]);
         a.open_path(&path);
-        assert_eq!(title_commands(&mut a), [format!("{saved} — SolidCraft")]);
+        assert_eq!(title_commands(&mut a), [format!("{saved} — Progate 3D CAD")]);
         std::fs::remove_file(copy).unwrap();
         std::fs::remove_file(path).unwrap();
     }
@@ -6077,11 +6077,11 @@ mod tests {
     fn window_title_respects_home_and_embedded_hosts() {
         let mut a = app();
         a.home.open = true;
-        assert_eq!(title_commands(&mut a), ["SolidCraft"]);
+        assert_eq!(title_commands(&mut a), ["Progate 3D CAD"]);
         assert!(title_commands(&mut a).is_empty());
         a.home.open = false;
         let name = a.session.doc.name.clone();
-        assert_eq!(title_commands(&mut a), [format!("{name} — SolidCraft")]);
+        assert_eq!(title_commands(&mut a), [format!("{name} — Progate 3D CAD")]);
         for editor in [false, true] {
             let mut embedded = app();
             embedded.home.open = false;
@@ -6096,26 +6096,26 @@ mod tests {
         let mut a = app();
         a.home.open = false;
         a.session.execute("component.rename", &json!({"component": 0, "name": "Bracket"})).unwrap();
-        assert_eq!(title_commands(&mut a), ["Bracket * — SolidCraft"]);
+        assert_eq!(title_commands(&mut a), ["Bracket * — Progate 3D CAD"]);
         a.home.open = true;
         assert!(title_commands(&mut a).is_empty(), "opening the start page does not close the design");
         close(&mut a, 0, true);
-        assert_eq!(title_commands(&mut a), ["SolidCraft"], "closing the last design leaves only the blank placeholder");
+        assert_eq!(title_commands(&mut a), ["Progate 3D CAD"], "closing the last design leaves only the blank placeholder");
     }
 
     #[test]
     fn window_title_formats_dirty_state_and_suppresses_unchanged_titles() {
         let mut title = WindowTitle::default();
-        assert_eq!(title.update(Some("Plate"), false, "en", None).as_deref(), Some("Plate — SolidCraft"));
+        assert_eq!(title.update(Some("Plate"), false, "en", None).as_deref(), Some("Plate — Progate 3D CAD"));
         assert!(title.update(Some("Plate"), false, "en", None).is_none());
-        assert_eq!(title.update(Some("Plate"), true, "en", None).as_deref(), Some("Plate * — SolidCraft"));
-        assert_eq!(title.update(None, true, "en", None).as_deref(), Some("SolidCraft"));
+        assert_eq!(title.update(Some("Plate"), true, "en", None).as_deref(), Some("Plate * — Progate 3D CAD"));
+        assert_eq!(title.update(None, true, "en", None).as_deref(), Some("Progate 3D CAD"));
         assert!(title.update(None, false, "fr", None).is_none());
         // The kernel the designs are built on, when it is not solidcore, and back.
-        assert_eq!(title.update(Some("Plate"), false, "en", Some("other")).as_deref(), Some("Plate — SolidCraft (other)"));
+        assert_eq!(title.update(Some("Plate"), false, "en", Some("other")).as_deref(), Some("Plate — Progate 3D CAD (other)"));
         assert!(title.update(Some("Plate"), false, "en", Some("other")).is_none());
-        assert_eq!(title.update(Some("Plate"), false, "en", None).as_deref(), Some("Plate — SolidCraft"));
-        assert_eq!(title.update(None, false, "en", Some("other")).as_deref(), Some("SolidCraft (other)"));
+        assert_eq!(title.update(Some("Plate"), false, "en", None).as_deref(), Some("Plate — Progate 3D CAD"));
+        assert_eq!(title.update(None, false, "en", Some("other")).as_deref(), Some("Progate 3D CAD (other)"));
     }
 
     #[test]
@@ -10024,7 +10024,7 @@ mod tests {
         src.run("solid.box", json!({"length": 10, "width": 40, "height": 5})).unwrap();
         src.run("file.export", json!({"path": path})).unwrap();
         let text = std::fs::read_to_string(&path).unwrap();
-        std::fs::write(&path, text.replace("'SolidCraft','SolidCraft'", "'SolidCraft','Example CAD'")).unwrap();
+        std::fs::write(&path, text.replace("'Progate 3D CAD','Progate 3D CAD'", "'Progate 3D CAD','Example CAD'")).unwrap();
         let tall = |a: &SolveApp| {
             let b = solidcraft_engine::view::bounds(&a.session).unwrap();
             b.max.z - b.min.z

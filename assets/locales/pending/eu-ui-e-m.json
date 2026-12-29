@@ -145,7 +145,7 @@
     "ui.generator.type_a_code": "Idatzi eskaera-kode bat zer sortzen duen ikusteko.",
     "ui.generator.written_as": "Honela idatzita",
     "ui.glb_export_hierarchy": "GLB esportazioak multzoaren piezak mantentzen ditu",
-    "ui.glb_export_hierarchy_help": "Osagaiaren kokapen bakoitza izendatutako nodo bihurtzen da bere piezaren gorputzekin; horrela, PowerPoint edo Blender bezalako ikustaileek pieza bakoitza bere aldetik mugi dezakete. Desaktibatuta: gorputz guztiak munduko koordenatuetan idazten dira erro bakar baten azpian, SolidCraft 0.40k egiten zuen bezala.",
+    "ui.glb_export_hierarchy_help": "Osagaiaren kokapen bakoitza izendatutako nodo bihurtzen da bere piezaren gorputzekin; horrela, PowerPoint edo Blender bezalako ikustaileek pieza bakoitza bere aldetik mugi dezakete. Desaktibatuta: gorputz guztiak munduko koordenatuetan idazten dira erro bakar baten azpian, Progate 3D CAD 0.40k egiten zuen bezala.",
     "ui.gpu_memory_lowered": "Txartel grafikoak ez du memoriarik: ikuspegia kalitate baxuagoan marrazten da.",
     "ui.graphics": "Grafikoak",
     "ui.graphics_custom": "Pertsonalizatua",

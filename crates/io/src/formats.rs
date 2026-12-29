@@ -349,7 +349,7 @@ pub static DESIGN_SAVE_OPTIONS: &[OptionSpec] = &[
     OptionSpec {
         param: "format",
         label: "Format",
-        kind: OptionKind::Choice { choices: &[("container", "SolidCraft container"), ("json", "Plain JSON design")], default: 0 },
+        kind: OptionKind::Choice { choices: &[("container", "Progate 3D CAD container"), ("json", "Plain JSON design")], default: 0 },
     },
     OptionSpec {
         param: "compression",
@@ -374,7 +374,7 @@ const fn from_design(
 static DESIGN_KIND: WriteKind = from_design(
     &["json", crate::DESIGN_EXTS[0], crate::DESIGN_EXTS[1], crate::DESIGN_EXTS[2], crate::DESIGN_EXTS[3]],
     "Design",
-    "SolidCraft design",
+    "Progate 3D CAD design",
     &[],
     &write::FromDesign("sc (save the document instead)"),
 );
@@ -390,7 +390,7 @@ static MJCF_KIND: WriteKind = from_design(&["mjcf"], "Mjcf", "MJCF", &[], &write
 
 static DESIGN: FormatSpec = FormatSpec {
     id: "design",
-    label: "SolidCraft design",
+    label: "Progate 3D CAD design",
     extensions: &[crate::DESIGN_EXTS[0], crate::DESIGN_EXTS[1], crate::DESIGN_EXTS[2], crate::DESIGN_EXTS[3], "json"],
     role: Role::Design,
     writes: &[],
@@ -400,7 +400,7 @@ static DESIGN: FormatSpec = FormatSpec {
 
 static DRAWING: FormatSpec = FormatSpec {
     id: "drawing",
-    label: "SolidCraft drawing",
+    label: "Progate 3D CAD drawing",
     extensions: &[crate::DRAWING_EXT],
     role: Role::Design,
     writes: &[],
@@ -669,7 +669,7 @@ pub fn import_filters(native: bool) -> Vec<(String, Vec<&'static str>)> {
     for f in importable(native) {
         let Some(import) = f.import.as_ref() else { continue };
         match import.target {
-            ImportTarget::Design => add("SolidCraft design (container or JSON)", f.extensions),
+            ImportTarget::Design => add("Progate 3D CAD design (container or JSON)", f.extensions),
             ImportTarget::Drawing => add(f.label, f.extensions),
             ImportTarget::Brep if f.id == "creo" => add(f.label, f.extensions),
             ImportTarget::Brep if import.native_only => add("FreeCAD and Rhino", f.extensions),
@@ -695,10 +695,10 @@ pub const DESIGN_SAVE_EXTS: [&str; 4] = [crate::SAVED_DESIGN_EXTS[0], crate::SAV
 pub fn design_type_label(ext: &str) -> &'static str {
     match ext.to_ascii_lowercase().as_str() {
         "json" => "Plain JSON design",
-        e if e == crate::PART_EXT => "SolidCraft Part",
-        e if e == crate::ASSEMBLY_EXT => "SolidCraft Assembly",
-        e if e == crate::DRAWING_EXT => "SolidCraft Drawing",
-        _ => "SolidCraft design",
+        e if e == crate::PART_EXT => "Progate 3D CAD Part",
+        e if e == crate::ASSEMBLY_EXT => "Progate 3D CAD Assembly",
+        e if e == crate::DRAWING_EXT => "Progate 3D CAD Drawing",
+        _ => "Progate 3D CAD design",
     }
 }
 
@@ -818,7 +818,7 @@ mod tests {
         assert_eq!(exts("Frame.SCASM"), ["scasm", "sc", "scprt", "json"]);
         assert_eq!(exts("Plate.json"), ["json", "sc", "scprt", "scasm"]);
         assert_eq!(exts("Plate"), ["sc", "scprt", "scasm", "json"]);
-        assert_eq!(design_save_filters("Plate.scprt")[0], ("SolidCraft Part", "scprt"));
+        assert_eq!(design_save_filters("Plate.scprt")[0], ("Progate 3D CAD Part", "scprt"));
         assert_eq!(import_for_path("a.SCDWG").and_then(|f| f.import.as_ref()).map(|i| i.target), Some(ImportTarget::Drawing));
         assert!(open_extensions(true).contains(&"scdwg") && !import_extensions(true).contains(&"scdwg"));
     }
@@ -901,8 +901,8 @@ mod tests {
     fn import_filter_groups_hold_the_expected_extensions() {
         let native = import_filters(true);
         let find = |label: &str| native.iter().find(|(l, _)| *l == label).map(|(_, e)| e.clone()).unwrap_or_default();
-        assert_eq!(find("SolidCraft design (container or JSON)"), vec!["sc", "scprt", "scasm", "solidcraft", "json"]);
-        assert_eq!(find("SolidCraft drawing"), vec!["scdwg"]);
+        assert_eq!(find("Progate 3D CAD design (container or JSON)"), vec!["sc", "scprt", "scasm", "solidcraft", "json"]);
+        assert_eq!(find("Progate 3D CAD drawing"), vec!["scdwg"]);
         assert_eq!(find("STEP"), vec!["step", "stp", "stpz", "stepz", "step.gz", "stp.gz"]);
         assert_eq!(find("IGES"), vec!["igs", "iges"]);
         assert_eq!(find("FreeCAD and Rhino"), vec!["fcstd", "3dm"]);

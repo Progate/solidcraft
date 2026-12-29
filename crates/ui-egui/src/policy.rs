@@ -20,7 +20,7 @@ use crate::SolveApp;
 use std::collections::BTreeMap;
 
 /// The registry key of the mandatory values, under either hive.
-pub const KEY: &str = r"Software\Policies\SolidCraft";
+pub const KEY: &str = r"Software\Policies\Progate 3D CAD";
 
 /// The subkey of [`KEY`] with the recommended values.
 pub const RECOMMENDED: &str = "Recommended";
@@ -654,6 +654,10 @@ impl Policy {
     /// Whether the feature (one of [`ALLOWS`]) may run: false only when a mandatory value turns
     /// it off.
     pub fn allows(&self, feature: &str) -> bool {
+        // Problem reports go to the upstream project, which does not support this modified program.
+        if feature == "problem_reports" {
+            return false;
+        }
         self.mandatory.allowed.get(feature) != Some(&false)
     }
 
@@ -1418,7 +1422,7 @@ mod tests {
     #[test]
     fn the_log_folder_is_a_full_path_on_one_line_and_anything_else_is_not_set() {
         let folder = |v: Value| layer(&[(LOG_FOLDER, v)]).log_folder;
-        let full = if cfg!(windows) { r"C:\ProgramData\ACME\SolidCraft logs" } else { "/var/log/acme/solidcraft" };
+        let full = if cfg!(windows) { r"C:\ProgramData\ACME\Progate 3D CAD logs" } else { "/var/log/acme/solidcraft" };
         assert_eq!(folder(Value::Text(format!("  {full} "))).as_deref(), Some(std::path::Path::new(full)));
         for hostile in [
             Value::Text(String::new()),
@@ -2323,7 +2327,7 @@ mod update_max_version_tests {
         let policy = admx.split("<policy name=\"UpdateMaxVersion\"").nth(1).unwrap().split("</policy>").next().unwrap();
         assert!(policy.contains("SUPPORTED_SolidCraft_0_70"));
         let adml = include_str!("../../../packaging/windows/policies/en-US/solidcraft.adml");
-        assert!(adml.contains("id=\"SUPPORTED_SolidCraft_0_70\">SolidCraft 0.70 or later"));
+        assert!(adml.contains("id=\"SUPPORTED_SolidCraft_0_70\">Progate 3D CAD 0.70 or later"));
     }
 
     #[test]

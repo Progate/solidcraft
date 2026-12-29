@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Reload</title>
-  <path d="M15.1 25.8A18 18 0 0 1 48.9 25.8M48.9 38.2A18 18 0 0 1 15.1 38.2" fill="none" stroke="currentColor" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M53.5 21.6L50.5 30.1L42.7 25.6M10.5 42.4L13.5 33.9L21.3 38.4" fill="none" stroke="currentColor" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M49.32 23L50.55 25.53L51.42 28.2L51.9 30.97L51.98 33.78L51.68 36.57L50.98 39.29L49.92 41.89L48.49 44.31L46.75 46.51L44.71 48.44L42.42 50.07L39.92 51.36L37.27 52.29L34.51 52.84L31.71 53L28.91 52.76L26.17 52.13L23.55 51.13L21.09 49.76L18.85 48.07L16.87 46.08L15.18 43.83L13.83 41.36L12.84 38.74L12.23 35.99L12 33.19L12.17 30.39L12.73 27.64L13.67 24.99L14.98 22.5L16.62 20.22L18.56 18.19L20.77 16.45L23.2 15.04L25.8 13.98L28.53 13.3" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M35 24L50 23L52 9" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

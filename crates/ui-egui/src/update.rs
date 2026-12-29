@@ -303,7 +303,7 @@ pub fn this_install() -> InstallKind {
 #[cfg(windows)]
 fn msi_install_dir(machine: bool) -> Option<PathBuf> {
     let hive = if machine { winreg::enums::HKEY_LOCAL_MACHINE } else { winreg::enums::HKEY_CURRENT_USER };
-    let key = winreg::RegKey::predef(hive).open_subkey(r"Software\SolidCraft").ok()?;
+    let key = winreg::RegKey::predef(hive).open_subkey(r"Software\Progate 3D CAD").ok()?;
     key.get_value::<String, _>("InstallDir").ok().map(PathBuf::from)
 }
 
@@ -622,7 +622,7 @@ impl Release {
             })
             .collect();
         Ok(Release {
-            name: Some(s("name")).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| format!("SolidCraft {tag}")),
+            name: Some(s("name")).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| format!("Progate 3D CAD {tag}")),
             tag,
             notes,
             page,
@@ -1245,7 +1245,7 @@ fn close_others(app: &mut SolveApp, windows: bool) {
         Ok(_) => app.updater.closing = Some(rx),
         Err(e) => {
             // Without the check, the update goes on as before: the installer closes what it can.
-            log::warn!("update: cannot look for other SolidCraft programs: {e}");
+            log::warn!("update: cannot look for other Progate 3D CAD programs: {e}");
             finish_hand_off(app);
         }
     }
@@ -1262,7 +1262,7 @@ fn poll_closing(app: &mut SolveApp) {
     if still.is_empty() {
         finish_hand_off(app);
     } else {
-        log::info!("update: waiting for other SolidCraft programs: {}", others::describe(&still));
+        log::info!("update: waiting for other Progate 3D CAD programs: {}", others::describe(&still));
         app.updater.blocked = still;
         app.updater.open = true;
     }

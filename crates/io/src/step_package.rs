@@ -178,9 +178,9 @@ pub fn unpacked_name(path: &str) -> &str {
 pub fn unread_kind(path: &str) -> Option<&'static str> {
     match crate::cad_extension(path)?.as_str() {
         "stpa" => Some(
-            "a .stpA archive holds several STEP files that belong together, and SolidCraft does not read it yet; unpack it and open the STEP file you need",
+            "a .stpA archive holds several STEP files that belong together, and Progate 3D CAD does not read it yet; unpack it and open the STEP file you need",
         ),
-        "stpx" | "stpxz" => Some("a .stpx or .stpxZ file holds STEP data as XML, and SolidCraft does not read it yet; ask for a .step or .stp file"),
+        "stpx" | "stpxz" => Some("a .stpx or .stpxZ file holds STEP data as XML, and Progate 3D CAD does not read it yet; ask for a .step or .stp file"),
         _ => None,
     }
 }

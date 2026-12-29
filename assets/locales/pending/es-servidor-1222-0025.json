@@ -8,7 +8,7 @@
     "nav.level_key.taken_holding": "{key} ya la usa «{setting}».",
     "nav.level_key.taken_mouse": "{key} ya la usan tus ajustes del ratón para {action}.",
     "nav.level_key.taken_shortcut": "{key} ya es el atajo de {command}.",
-    "nav.level_key.unusable": "{key} no se puede usar aquí porque la usa el propio SolidCraft. Pulsa otra tecla.",
+    "nav.level_key.unusable": "{key} no se puede usar aquí porque la usa el propio Progate 3D CAD. Pulsa otra tecla.",
     "plugin_install.entry_details": "Detalles",
     "sketch.hint.project_to_surface": "Proyectar sobre superficie: haz clic en curvas de otros bocetos y luego en la cara sobre la que proyectarlas",
     "sketch.hint.project_to_surface.curves_first": "Proyectar sobre superficie: haz clic primero en curvas de otros bocetos y después en la cara",

@@ -2810,7 +2810,7 @@ mod tests {
                 assert!(read.is_ok(), "{font:?}: {:?}", read.err());
                 assert!(super::check(&font.to_string_lossy()).is_err());
                 // By family name, as a sketch text asks for it: a family only that folder has.
-                let named = solidcraft_doc::sketch::font_data(Some("SolidCraft Drawing Symbols"));
+                let named = solidcraft_doc::sketch::font_data(Some("Progate 3D CAD Drawing Symbols"));
                 let symbols = std::path::Path::new(&folder).join("Symbols.ttf");
                 assert_eq!(named.ok().and_then(|data| data.path().map(std::path::Path::to_path_buf)), Some(symbols));
             });

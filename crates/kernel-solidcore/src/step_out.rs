@@ -30,9 +30,9 @@ fn product_header(h: &StepHeader) -> product::Header {
         time_stamp: h.time_stamp.clone(),
         author: h.author.clone(),
         organization: h.organization.clone(),
-        description: if h.description.is_empty() { "SolidCraft model".into() } else { h.description.clone() },
+        description: if h.description.is_empty() { "Progate 3D CAD model".into() } else { h.description.clone() },
         preprocessor_version: product::PREPROCESSOR.into(),
-        originating_system: "SolidCraft".into(),
+        originating_system: "Progate 3D CAD".into(),
         edition: h.edition,
     }
 }
@@ -1329,8 +1329,8 @@ mod tests {
         assert!((area - want).abs() < 1e-6 * want, "{area} vs {want}");
         // The same surface model in another system's file is the solid it encloses, as other
         // systems read a closed shell: pi r^2 h.
-        assert_eq!(text.matches("'SolidCraft','SolidCraft'").count(), 1, "{text}");
-        let foreign = text.replacen("'SolidCraft','SolidCraft'", "'Other','Other'", 1);
+        assert_eq!(text.matches("'Progate 3D CAD','Progate 3D CAD'").count(), 1, "{text}");
+        let foreign = text.replacen("'Progate 3D CAD','Progate 3D CAD'", "'Other','Other'", 1);
         let read = crate::step_import(&foreign).unwrap();
         assert_eq!(read.bodies.len(), 1, "{:?}", read.warnings);
         assert!(!read.bodies[0].body.is_surface(), "another system's closed shell is a solid");

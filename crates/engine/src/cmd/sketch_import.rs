@@ -448,7 +448,7 @@ fn read_drawing(p: &Value, cmd: &str, svg: bool) -> Result<Drawing> {
     }
     .map_err(|e| drawing_error(p, svg, e.to_string()))?;
     let Some(bounds) = bounds_of(&geom) else {
-        let why = if svg { solidcraft_io::svg_nothing_to_import(&text) } else { "the DXF has no entities SolidCraft reads".to_string() };
+        let why = if svg { solidcraft_io::svg_nothing_to_import(&text) } else { "the DXF has no entities Progate 3D CAD reads".to_string() };
         return Err(drawing_error(p, svg, why));
     };
     Ok((geom, bounds, text, warnings))
@@ -1880,7 +1880,7 @@ mod tests {
         // A file of nothing the import reads, and an empty one, are refused as before.
         for text in [file("9\n$INSUNITS\n70\n99\n", "0\nHATCH\n"), file("", "")] {
             let err = insert(&text).unwrap_err().to_string();
-            assert!(err.contains("no entities SolidCraft reads"), "{err}");
+            assert!(err.contains("no entities Progate 3D CAD reads"), "{err}");
         }
     }
 

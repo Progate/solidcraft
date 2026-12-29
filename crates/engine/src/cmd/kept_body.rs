@@ -919,7 +919,7 @@ fn chosen_bodies(kept: &[KeptBody], names: Option<&Value>, model: &solidcraft_do
     let list = |names: Vec<&str>| names.iter().map(|n| format!("`{n}`")).collect::<Vec<_>>().join(", ");
     let no_longer = |names: Vec<&str>| {
         format!(
-            "this version of SolidCraft no longer builds {} from the features before it, so there is no rebuilt body to use; deleting its Saved Model feature takes the saved body away",
+            "this version of Progate 3D CAD no longer builds {} from the features before it, so there is no rebuilt body to use; deleting its Saved Model feature takes the saved body away",
             list(names)
         )
     };

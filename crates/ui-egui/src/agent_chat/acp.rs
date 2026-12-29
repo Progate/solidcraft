@@ -151,7 +151,7 @@ pub fn initialize_params(version: &str) -> Value {
             "auth": {"terminal": true},
             "_meta": {"terminal-auth": true},
         },
-        "clientInfo": {"name": "solidcraft", "title": "SolidCraft", "version": version},
+        "clientInfo": {"name": "solidcraft", "title": "Progate 3D CAD", "version": version},
     })
 }
 
@@ -371,7 +371,7 @@ fn bridge_env(xdg_data_home: Option<std::ffi::OsString>, control_dir: Option<std
 
 /// What every session is told about where it is. An agent with no route for it in
 /// [`session_new_params`] doesn't get it.
-pub const SYSTEM_NOTE: &str = "You are running inside SolidCraft, a parametric 3D CAD application, as the user's assistant. \
+pub const SYSTEM_NOTE: &str = "You are running inside Progate 3D CAD, a parametric 3D CAD application, as the user's assistant. \
 The open design is reachable through the `solidcraft-app` MCP server. Call each of its tools by exactly the name your tool list \
 gives it: in Claude Code that is the full name (`mcp__solidcraft-app__inspect_design`, `mcp__solidcraft-app__batch` and so on), \
 not the short name this note and the server's instructions use; where your list gives the short name, use that. Its tools (find_commands, call_command, batch, inspect_design, measure, \
@@ -384,7 +384,7 @@ walls, clearance, joint travel, manufacturability), then build, run them, fix an
 change and compare with what it did; after each step judge it (a refusal, a failing feature, or a wrong result that succeeded), \
 name the cause in one line and fix that. Report the results, say plainly what still fails, and never say done without a \
 passing check. Prefer one `batch` over many small calls. Saving, opening or exporting files waits for the user's approval in \
-the chat, and each message allows a limited number of changes. Don't use shell tools and don't write files: work through the SolidCraft \
+the chat, and each message allows a limited number of changes. Don't use shell tools and don't write files: work through the Progate 3D CAD \
 tools. Read a file or folder with your own read tools only when the user attached it by path or allowed its folder in Preferences; to read another, ask the user to attach it. \
 For a simple Hole whose placement is uncertain, or if the user asks to review it before applying, use call_command with id `assistant.review_hole` \
 and params {target: exact body name, position: [x,y,z] on its face, diameter, depth?}. All numbers are in millimetres; omit depth for through all. \
@@ -413,7 +413,7 @@ pub fn system_note(instructions: &str) -> String {
     if text.is_empty() {
         return SYSTEM_NOTE.to_string();
     }
-    format!("{SYSTEM_NOTE}\n\nThe user's custom instructions, set in SolidCraft's preferences:\n{text}")
+    format!("{SYSTEM_NOTE}\n\nThe user's custom instructions, set in Progate 3D CAD's preferences:\n{text}")
 }
 
 /// Note prepended to the next prompt of a running ACP session when the user edits or clears
@@ -421,10 +421,10 @@ pub fn system_note(instructions: &str) -> String {
 pub fn instructions_update_note(instructions: &str) -> String {
     let text = normalized_instructions(instructions);
     if text.is_empty() {
-        "[SolidCraft preferences update] The user cleared their custom instructions in SolidCraft's preferences. Disregard any earlier custom instructions for the rest of this conversation.".to_string()
+        "[Progate 3D CAD preferences update] The user cleared their custom instructions in Progate 3D CAD's preferences. Disregard any earlier custom instructions for the rest of this conversation.".to_string()
     } else {
         format!(
-            "[SolidCraft preferences update] The user updated their custom instructions in SolidCraft's preferences. Follow these updated custom instructions for the rest of this conversation (replacing any earlier custom instructions):\n{text}"
+            "[Progate 3D CAD preferences update] The user updated their custom instructions in Progate 3D CAD's preferences. Follow these updated custom instructions for the rest of this conversation (replacing any earlier custom instructions):\n{text}"
         )
     }
 }
@@ -1272,7 +1272,7 @@ mod tests {
         for title in [
             "",
             "solidcraft",
-            "SolidCraft",
+            "Progate 3D CAD",
             "run solidcraft-cli; ls",
             "solidcraft-cli --version",
             "Edit ~/.local/share/solidcraft/agent-chat/work/notes.txt",
@@ -1420,15 +1420,15 @@ mod tests {
         assert!(!runs_in_wsl(&[]));
 
         let wsl = |p: &str| wsl_path(std::path::Path::new(p)).to_string_lossy().into_owned();
-        assert_eq!(wsl(r"C:\Users\u\AppData\Local\SolidCraft\agent-chat\work"), "/mnt/c/Users/u/AppData/Local/SolidCraft/agent-chat/work");
-        assert_eq!(wsl(r"\\?\D:\Program Files\SolidCraft\solidcraft-cli.exe"), "/mnt/d/Program Files/SolidCraft/solidcraft-cli.exe");
+        assert_eq!(wsl(r"C:\Users\u\AppData\Local\Progate 3D CAD\agent-chat\work"), "/mnt/c/Users/u/AppData/Local/SolidCraft/agent-chat/work");
+        assert_eq!(wsl(r"\\?\D:\Program Files\Progate 3D CAD\solidcraft-cli.exe"), "/mnt/d/Program Files/SolidCraft/solidcraft-cli.exe");
         assert_eq!(wsl("E:/designs"), "/mnt/e/designs");
         assert_eq!(wsl("C:"), "/mnt/c/");
         assert_eq!(wsl("/home/u/designs"), "/home/u/designs");
         assert_eq!(wsl(r"\\server\share\x"), r"\\server\share\x");
 
         let b = McpBridge {
-            cli: r"C:\Program Files\SolidCraft\solidcraft.exe".into(),
+            cli: r"C:\Program Files\Progate 3D CAD\solidcraft.exe".into(),
             cli_args: vec!["--cli".into()],
             port: 41234,
             allow_paths: vec![r"D:\Projects\CAD".into()],

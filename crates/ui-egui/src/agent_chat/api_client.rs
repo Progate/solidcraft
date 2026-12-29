@@ -1257,7 +1257,7 @@ impl Worker {
     /// limit, is cancelled in the server too, which would otherwise run it to its end (#39579);
     /// what it answers within `stop_limit` (its steps undone, or done after all) is the result.
     fn mcp_call_within(&mut self, method: &str, params: Value, limit: Duration, stop_limit: Duration) -> Result<Value, String> {
-        let Some(m) = self.mcp.as_ref() else { return Err("no SolidCraft tools in this session".into()) };
+        let Some(m) = self.mcp.as_ref() else { return Err("no Progate 3D CAD tools in this session".into()) };
         self.next += 1;
         let id = self.next;
         if method == "tools/call" {
@@ -1272,7 +1272,7 @@ impl Worker {
             let why = if given_up.is_none() && self.cancel.load(Ordering::Relaxed) {
                 Some(CANCELLED)
             } else if std::time::Instant::now() >= deadline {
-                Some("the SolidCraft tools did not answer")
+                Some("the Progate 3D CAD tools did not answer")
             } else {
                 None
             };
@@ -1300,9 +1300,9 @@ impl Worker {
                     }
                     return Ok(v.get("result").cloned().unwrap_or(Value::Null));
                 }
-                Ok(FromAgent::Exited(_)) => return Err("the SolidCraft tools stopped".into()),
+                Ok(FromAgent::Exited(_)) => return Err("the Progate 3D CAD tools stopped".into()),
                 Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
-                Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => return Err("the SolidCraft tools did not answer".into()),
+                Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => return Err("the Progate 3D CAD tools did not answer".into()),
             }
         }
     }
@@ -4823,7 +4823,7 @@ mod tests {
         assert!(start.elapsed() < STOP_TIMEOUT / 2, "listing the tools has nothing to undo");
         worker.cancel.store(false, Ordering::Relaxed);
         let late = worker.mcp_call_within("tools/call", json!({"name": "run_script"}), short, short).unwrap_err();
-        assert_eq!(late, "the SolidCraft tools did not answer");
+        assert_eq!(late, "the Progate 3D CAD tools did not answer");
     }
 
     /// #26214: a model request the operating system has no thread for fails with that reason, plain
@@ -4893,7 +4893,7 @@ mod tests {
         assert_eq!(bodies[1]["input"][3], call);
         assert_eq!(
             bodies[1]["input"][4],
-            json!({"type": "function_call_output", "call_id": "call_1", "output": "no SolidCraft tools in this session"})
+            json!({"type": "function_call_output", "call_id": "call_1", "output": "no Progate 3D CAD tools in this session"})
         );
         let events: Vec<_> = rx.try_iter().collect();
         assert!(events.iter().any(|event| matches!(event, Event::Text { text, .. } if text == "Done")));

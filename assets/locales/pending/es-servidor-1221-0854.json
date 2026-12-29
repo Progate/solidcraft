@@ -23,6 +23,6 @@
     "ui.material_review.proof_stress": "Límite elástico convencional",
     "ui.material_review.similar_to": "Similar a",
     "ui.material_review.tensile_modulus": "Módulo de tracción",
-    "ui.nav_bridge_tip_state": "Si el programa lo pide, SolidCraft también le indica qué pestaña está abierta y cuáles de los comandos de sus teclas no pueden iniciarse ahora. Esto también se queda en este equipo."
+    "ui.nav_bridge_tip_state": "Si el programa lo pide, Progate 3D CAD también le indica qué pestaña está abierta y cuáles de los comandos de sus teclas no pueden iniciarse ahora. Esto también se queda en este equipo."
   }
 }

@@ -249,7 +249,7 @@ const BROWSER_NOTE: &str = "the web app can't open larger files: a browser tab c
 /// How to raise a limit, for the messages that refuse a file.
 pub fn how_to_raise() -> &'static str {
     if ADJUSTABLE {
-        "Raise the limit in Preferences > General > File size limits, or start SolidCraft with --max-file-size (for example --max-file-size 2GB)."
+        "Raise the limit in Preferences > General > File size limits, or start Progate 3D CAD with --max-file-size (for example --max-file-size 2GB)."
     } else {
         "The web app can't open larger files; the desktop app can raise the limit."
     }
@@ -258,8 +258,8 @@ pub fn how_to_raise() -> &'static str {
 // The UI gets the engine error as text, often with a path or a command in front. Keep the
 // actionable ending specific to imports. A design, a fixed cap or a filename is not a reason
 // to point at the import field.
-const IMPORT_HELP: &str = "Raise the limit in Preferences > General > File size limits > STEP and import, or start SolidCraft with --max-file-size.";
-const MEMORY_LIMIT: &str = "SolidCraft reached the import memory limit.";
+const IMPORT_HELP: &str = "Raise the limit in Preferences > General > File size limits > STEP and import, or start Progate 3D CAD with --max-file-size.";
+const MEMORY_LIMIT: &str = "Progate 3D CAD reached the import memory limit.";
 
 fn import_guidance(limit: u64, required: Option<u64>, flag: Option<u64>) -> &'static str {
     if !ADJUSTABLE {
@@ -267,7 +267,7 @@ fn import_guidance(limit: u64, required: Option<u64>, flag: Option<u64>) -> &'st
     } else if limit >= ceiling() || required.is_some_and(|size| size > ceiling()) {
         "This import exceeds the maximum supported limit."
     } else if flag.is_some() {
-        "The --max-file-size option overrides Preferences. Restart SolidCraft with a higher --max-file-size value."
+        "The --max-file-size option overrides Preferences. Restart Progate 3D CAD with a higher --max-file-size value."
     } else {
         IMPORT_HELP
     }
@@ -351,7 +351,7 @@ pub fn packed_memory_warning(path: &str, bytes: &[u8]) -> Option<String> {
 
 fn warn_of_memory(path: &str, (needed, available): (u64, u64)) -> String {
     let message = format!(
-        "{}; opening it anyway, but SolidCraft may slow down or run out of memory",
+        "{}; opening it anyway, but Progate 3D CAD may slow down or run out of memory",
         solidcraft_kernel::api::record::step::p21::Error::NeedsMemory { needed: needed as usize, available: available as usize }
     );
     log::warn!("{path}: {message}");
